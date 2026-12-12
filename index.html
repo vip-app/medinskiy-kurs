@@ -1,1 +1,590 @@
-<h1>hello</h1>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Изучаем арабский — Главная</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #58cc02;
+            --primary-hover: #4caf00;
+            --primary-shadow: #46a302;
+            --bg-color: #f7f7f7;
+            --text-color: #3c3c3c;
+            --text-muted: #7a7a7a;
+            --border-color: #e5e5e5;
+            --blue-color: #1cb0f6;
+            --blue-bg: #ddf4ff;
+            --gold-color: #ffc800;
+            --purple-color: #ce82ff;
+            --purple-bg: #f3e0ff;
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---------- HEADER ---------- */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: white;
+            border-bottom: 2px solid var(--border-color);
+            backdrop-filter: blur(8px);
+        }
+        .topbar-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-color);
+            flex-shrink: 0;
+        }
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary-color), #7ed321);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: 1.6em;
+            font-weight: 700;
+            box-shadow: 0 2px 0 var(--primary-shadow);
+        }
+        .brand-name {
+            font-weight: 900;
+            font-size: 1.3em;
+            letter-spacing: -0.02em;
+        }
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95em;
+            transition: all 0.15s;
+        }
+        .nav-link:hover { background: var(--bg-color); color: var(--text-color); }
+        .nav-link.active { color: var(--primary-color); background: #eefbe3; }
+        .stats {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-left: auto;
+        }
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 800;
+            font-size: 0.95em;
+        }
+        .stat-icon { font-size: 1.1em; }
+
+        /* ---------- CONTAINER ---------- */
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 32px 24px 64px;
+        }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fbe8 100%);
+            border: 2px solid #e8f7dc;
+            border-radius: 24px;
+            padding: 48px 40px;
+            margin-bottom: 48px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+        .hero::before {
+            content: 'ع';
+            position: absolute;
+            right: -40px;
+            top: -60px;
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: 22em;
+            font-weight: 700;
+            color: rgba(88, 204, 2, 0.07);
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            right: 8%;
+            bottom: -80px;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(28,176,246,0.12), transparent 70%);
+            pointer-events: none;
+        }
+        .hero-text {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            min-width: 0;
+        }
+        .arabic-greeting {
+            font-family: 'Noto Naskh Arabic', serif;
+            direction: rtl;
+            font-size: 1.9em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+        .hero h1 {
+            font-size: 2.6em;
+            font-weight: 900;
+            margin: 0 0 12px;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        .hero-subtitle {
+            font-size: 1.1em;
+            color: var(--text-muted);
+            margin: 0 0 28px;
+            max-width: 520px;
+            line-height: 1.5;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 24px;
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: 800;
+            text-decoration: none;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.01em;
+        }
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 0 var(--primary-shadow);
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:active { transform: translateY(4px); box-shadow: none; }
+        .btn-secondary {
+            background: white;
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            box-shadow: 0 4px 0 var(--border-color);
+        }
+        .btn-secondary:hover { background: #fafafa; }
+        .btn-secondary:active { transform: translateY(4px); box-shadow: none; }
+
+        /* ---------- LESSONS ---------- */
+        .lessons-section { animation: fadeInUp 0.6s ease-out 0.1s backwards; }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .section-header h2 {
+            font-size: 1.9em;
+            font-weight: 900;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+        .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pill {
+            background: white;
+            border: 2px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.9em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .pill:hover { border-color: #d0d0d0; }
+        .pill.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .lessons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .lesson-card {
+            position: relative;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--card-shadow);
+        }
+        .lesson-card:hover:not(.is-locked) {
+            transform: translateY(-3px);
+            border-color: var(--primary-color);
+            box-shadow: 0 6px 20px rgba(88,204,2,0.15);
+        }
+        .lesson-card.is-current {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, #ffffff 0%, #f4fde9 100%);
+        }
+        .lesson-card.is-locked {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .lesson-badge {
+            flex-shrink: 0;
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            background: var(--bg-color);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.3em;
+            transition: all 0.2s;
+        }
+        .lesson-badge.badge-current {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 3px 0 var(--primary-shadow);
+        }
+        .lesson-content { flex: 1; min-width: 0; }
+        .lesson-arabic {
+            font-family: 'Noto Naskh Arabic', serif;
+            direction: rtl;
+            font-size: 1.15em;
+            color: var(--blue-color);
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        .lesson-title {
+            font-size: 1.1em;
+            font-weight: 800;
+            margin: 0 0 4px;
+            line-height: 1.25;
+        }
+        .lesson-desc {
+            font-size: 0.88em;
+            color: var(--text-muted);
+            margin: 0 0 10px;
+            line-height: 1.35;
+        }
+        .lesson-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 0.82em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .current-tag {
+            color: var(--primary-color);
+            font-weight: 900;
+        }
+        .locked-tag {
+            color: #b0b0b0;
+            font-weight: 800;
+        }
+        .lesson-arrow {
+            flex-shrink: 0;
+            font-size: 1.5em;
+            color: var(--primary-color);
+            font-weight: 900;
+            transition: transform 0.2s;
+        }
+        .lesson-card:hover:not(.is-locked) .lesson-arrow { transform: translateX(4px); }
+
+        /* ---------- FOOTER ---------- */
+        .footer {
+            border-top: 2px solid var(--border-color);
+            background: white;
+            padding: 32px 24px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        /* ---------- ANIMATIONS ---------- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 780px) {
+            .topbar-inner { padding: 12px 16px; gap: 12px; }
+            .nav-links { display: none; }
+            .brand-name { font-size: 1.1em; }
+            .container { padding: 20px 16px 48px; }
+            .hero { padding: 32px 24px; margin-bottom: 32px; }
+            .hero h1 { font-size: 2em; }
+            .arabic-greeting { font-size: 1.5em; }
+            .hero-subtitle { font-size: 1em; }
+            .lessons-grid { grid-template-columns: 1fr; }
+            .section-header h2 { font-size: 1.5em; }
+            .filter-pills { display: none; }
+        }
+        @media (max-width: 400px) {
+            .lesson-card { padding: 16px; gap: 12px; }
+            .lesson-badge { width: 44px; height: 44px; font-size: 1.1em; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+
+    <!-- ===== HEADER ===== -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">ع</span>
+                <span class="brand-name">Арабский</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#lessons" class="nav-link active">Уроки</a>
+                <a href="#" class="nav-link">Словарь</a>
+                <a href="#" class="nav-link">Профиль</a>
+            </nav>
+            <div class="stats">
+                <div class="stat"><span class="stat-icon">🔥</span> {{ streak }}</div>
+                <div class="stat"><span class="stat-icon">❤️</span> {{ hearts }}</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ===== HERO ===== -->
+        <section class="hero">
+            <div class="hero-text">
+                <div class="arabic-greeting">أَهْلاً وَسَهْلاً</div>
+                <h1>Добро пожаловать!</h1>
+                <p class="hero-subtitle">
+                    Продолжайте изучать арабский язык. Уроки построены от простого к сложному — учитесь в своём темпе и следите за прогрессом.
+                </p>
+                <div class="hero-actions">
+                    <a :href="currentLesson.file" class="btn btn-primary">
+                        Продолжить обучение →
+                    </a>
+                    <a href="#lessons" class="btn btn-secondary">
+                        Все уроки
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== LESSONS ===== -->
+        <section id="lessons" class="lessons-section">
+            <div class="section-header">
+                <h2>Все уроки</h2>
+                <div class="filter-pills">
+                    <button class="pill active">Все</button>
+                    <button class="pill">В процессе</button>
+                    <button class="pill">Завершено</button>
+                </div>
+            </div>
+
+            <div class="lessons-grid">
+                <div
+                    v-for="lesson in lessons"
+                    :key="lesson.id"
+                    class="lesson-card"
+                    :class="{ 'is-current': lesson.current, 'is-locked': !lesson.available }"
+                    @click="goToLesson(lesson)"
+                >
+                    <div class="lesson-badge" :class="{ 'badge-current': lesson.current }">
+                        {{ lesson.id }}
+                    </div>
+                    <div class="lesson-content">
+                        <div class="lesson-arabic">{{ lesson.arabic }}</div>
+                        <h3 class="lesson-title">{{ lesson.title }}</h3>
+                        <p class="lesson-desc">{{ lesson.description }}</p>
+                        <div class="lesson-meta">
+                            <span>📝 {{ lesson.exercises }} упражнений</span>
+                            <span v-if="lesson.current" class="current-tag">← Текущий</span>
+                            <span v-if="!lesson.available" class="locked-tag">🔒 Скоро</span>
+                        </div>
+                    </div>
+                    <div class="lesson-arrow" v-if="lesson.available">→</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <p>© 2024 Изучаем арабский · Учитесь с удовольствием 🌙</p>
+    </footer>
+
+</div>
+
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            streak: 3,
+            hearts: 5,
+            lessons: [
+                {
+                    id: 1,
+                    title: 'Приветствие и знакомство',
+                    description: 'Базовые приветствия, как представиться и спросить имя',
+                    arabic: 'التَّحِيَّات',
+                    exercises: 8,
+                    available: true,
+                    current: false,
+                    file: 'lesson1.html'
+                },
+                {
+                    id: 2,
+                    title: 'Цифры и числа',
+                    description: 'Счёт от 1 до 10, базовые числа и арифметика',
+                    arabic: 'الأَرْقَام',
+                    exercises: 10,
+                    available: true,
+                    current: false,
+                    file: 'lesson2.html'
+                },
+                {
+                    id: 3,
+                    title: 'Дом и комнаты',
+                    description: 'Названия комнат, предметов интерьера и мебели',
+                    arabic: 'الْبَيْت',
+                    exercises: 9,
+                    available: true,
+                    current: false,
+                    file: 'lesson3.html'
+                },
+                {
+                    id: 4,
+                    title: 'Еда и напитки',
+                    description: 'Лексика для кафе и ресторана, заказ еды',
+                    arabic: 'الطَّعَام',
+                    exercises: 12,
+                    available: true,
+                    current: false,
+                    file: 'lesson4.html'
+                },
+                {
+                    id: 5,
+                    title: 'Семья и притяжательные местоимения',
+                    description: 'Члены семьи, суффиксы ـِي، ـكَ، ـهُ',
+                    arabic: 'الْعَائِلَة',
+                    exercises: 7,
+                    available: true,
+                    current: true,
+                    file: 'lesson5.html'
+                },
+                {
+                    id: 6,
+                    title: 'Глаголы и действия',
+                    description: 'Базовые глаголы настоящего времени',
+                    arabic: 'الأَفْعَال',
+                    exercises: 10,
+                    available: false,
+                    current: false,
+                    file: 'lesson6.html'
+                },
+                {
+                    id: 7,
+                    title: 'Путешествия и транспорт',
+                    description: 'Как добраться куда-либо, виды транспорта',
+                    arabic: 'السَّفَر',
+                    exercises: 11,
+                    available: false,
+                    current: false,
+                    file: 'lesson7.html'
+                },
+                {
+                    id: 8,
+                    title: 'Цвета и одежда',
+                    description: 'Описание предметов и людей, цвета',
+                    arabic: 'الأَلْوَان',
+                    exercises: 9,
+                    available: false,
+                    current: false,
+                    file: 'lesson8.html'
+                }
+            ]
+        },
+        computed: {
+            currentLesson() {
+                return this.lessons.find(l => l.current) || this.lessons[0];
+            }
+        },
+        methods: {
+            goToLesson(lesson) {
+                if (lesson.available) {
+                    window.location.href = lesson.file;
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
