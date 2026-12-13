@@ -5,492 +5,193 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Урок 2 — Изучаем арабский (Мединский курс)</title>
 <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="progress.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
-  --primary-color: #58cc02;
-  --primary-hover: #4caf00;
-  --primary-shadow: #46a302;
-  --bg-color: #f7f7f7;
-  --text-color: #3c3c3c;
-  --text-muted: #7a7a7a;
-  --border-color: #e5e5e5;
-  --correct-color: #d7ffb8;
-  --correct-text: #58a700;
-  --wrong-color: #ffdfe0;
-  --wrong-text: #ea2b2b;
-  --blue-color: #1cb0f6;
-  --blue-bg: #ddf4ff;
-  --gold-color: #ffc800;
+  --primary-color: #58cc02; --primary-hover: #4caf00; --primary-shadow: #46a302;
+  --bg-color: #f7f7f7; --text-color: #3c3c3c; --text-muted: #7a7a7a;
+  --border-color: #e5e5e5; --correct-color: #d7ffb8; --correct-text: #58a700;
+  --wrong-color: #ffdfe0; --wrong-text: #ea2b2b;
+  --blue-color: #1cb0f6; --blue-bg: #ddf4ff; --gold-color: #ffc800;
 }
 * { box-sizing: border-box; }
-body {
-  font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
-  background: var(--bg-color);
-  color: var(--text-color);
-  margin: 0;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
-}
+body { font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased; }
 #app { max-width: 620px; margin: 0 auto; padding: 20px; min-height: 100vh; }
 
-/* ---------- MENU ---------- */
-.menu-view {
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-  padding: 28px 24px;
-  animation: fadeInUp 0.4s ease-out;
-  position: relative;
+.audio-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--text-color); color: white; padding: 12px 22px;
+  border-radius: 12px; font-weight: 700; font-size: 0.9em; z-index: 1000;
+  max-width: 90%; text-align: center; line-height: 1.4;
+  animation: toastIn 0.3s ease-out; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
 }
-.back-to-index {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-  text-decoration: none;
-  font-size: 0.9em;
-  font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 10px;
-  margin-bottom: 12px;
-  transition: all 0.15s;
-}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+.menu-view { background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 28px 24px; animation: fadeInUp 0.4s ease-out; position: relative; }
+.back-to-index { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); text-decoration: none; font-size: 0.9em; font-weight: 700; padding: 6px 12px; border-radius: 10px; margin-bottom: 12px; transition: all 0.15s; }
 .back-to-index:hover { background: var(--bg-color); color: var(--text-color); }
 .menu-header { text-align: center; margin-bottom: 24px; }
-.menu-arabic {
-  font-family: 'Noto Naskh Arabic', serif;
-  direction: rtl;
-  font-size: 1.6em;
-  color: var(--primary-color);
-  margin-bottom: 4px;
-  font-weight: 700;
-}
+.menu-arabic { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.6em; color: var(--primary-color); margin-bottom: 4px; font-weight: 700; }
 .menu-title { font-size: 2.2em; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
-.menu-subtitle {
-  font-family: 'Noto Naskh Arabic', 'Nunito', serif;
-  font-size: 1em;
-  color: var(--text-muted);
-  margin-top: 8px;
-  direction: rtl;
-}
-.menu-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg-color);
-  border-radius: 12px;
-  padding: 12px 16px;
-  margin-bottom: 20px;
-  font-size: 0.9em;
-  font-weight: 700;
-  color: var(--text-color);
-}
-.menu-progress-bar {
-  flex: 1;
-  height: 10px;
-  background: var(--border-color);
-  border-radius: 5px;
-  overflow: hidden;
-}
-.menu-progress-fill {
-  height: 100%;
-  background: var(--primary-color);
-  transition: width 0.4s;
-}
+.menu-subtitle { font-family: 'Noto Naskh Arabic', 'Nunito', serif; font-size: 1em; color: var(--text-muted); margin-top: 8px; direction: rtl; }
+.menu-progress { display: flex; align-items: center; gap: 10px; background: var(--bg-color); border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.9em; font-weight: 700; }
+.menu-progress-bar { flex: 1; height: 10px; background: var(--border-color); border-radius: 5px; overflow: hidden; }
+.menu-progress-fill { height: 100%; background: var(--primary-color); transition: width 0.4s; }
 .sublesson-grid { display: flex; flex-direction: column; gap: 12px; }
-.sublesson-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  border: 2px solid var(--border-color);
-  border-radius: 16px;
-  background: white;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.sublesson-card:hover {
-  border-color: var(--primary-color);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(88,204,2,0.15);
-}
-.sublesson-card.completed {
-  border-color: var(--primary-color);
-  background: linear-gradient(135deg, #fff 0%, #f4fde9 100%);
-}
-.sublesson-icon {
-  flex-shrink: 0;
-  width: 52px; height: 52px;
-  border-radius: 14px;
-  background: var(--bg-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.6em;
-  transition: all 0.2s;
-}
-.sublesson-card.completed .sublesson-icon {
-  background: var(--primary-color);
-  box-shadow: 0 3px 0 var(--primary-shadow);
-}
+.sublesson-card { display: flex; align-items: center; gap: 16px; padding: 16px; border: 2px solid var(--border-color); border-radius: 16px; background: white; cursor: pointer; transition: all 0.2s; }
+.sublesson-card:hover { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(88,204,2,0.15); }
+.sublesson-card.completed { border-color: var(--primary-color); background: linear-gradient(135deg, #fff 0%, #f4fde9 100%); }
+.sublesson-icon { flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px; background: var(--bg-color); display: flex; align-items: center; justify-content: center; font-size: 1.6em; transition: all 0.2s; }
+.sublesson-card.completed .sublesson-icon { background: var(--primary-color); box-shadow: 0 3px 0 var(--primary-shadow); }
 .sublesson-content { flex: 1; min-width: 0; }
-.sublesson-title {
-  font-size: 1.05em;
-  font-weight: 800;
-  margin-bottom: 2px;
-  font-family: 'Noto Naskh Arabic', 'Nunito', sans-serif;
-}
-.sublesson-subtitle {
-  font-size: 0.85em;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-  font-weight: 600;
-}
+.sublesson-title { font-size: 1.05em; font-weight: 800; margin-bottom: 2px; font-family: 'Noto Naskh Arabic', 'Nunito', sans-serif; }
+.sublesson-subtitle { font-size: 0.85em; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
 .sublesson-desc { font-size: 0.8em; color: #9a9a9a; line-height: 1.3; }
 .sublesson-arrow { flex-shrink: 0; font-size: 1.4em; color: var(--primary-color); font-weight: 900; }
 .check-icon { font-size: 1.3em; }
+.progress-badge { font-size: 0.75em; font-weight: 800; color: var(--primary-color); background: rgba(88,204,2,0.1); padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
 
-/* ---------- LESSON APP ---------- */
-.app-container {
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 40px);
-  max-height: 800px;
-  overflow: hidden;
-  animation: fadeInUp 0.3s ease-out;
-}
-.header {
-  padding: 18px 24px;
-  border-bottom: 2px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.back-btn {
-  background: none;
-  border: none;
-  font-size: 1.3em;
-  cursor: pointer;
-  color: var(--text-muted);
-  padding: 4px 8px;
-  border-radius: 8px;
-  transition: background 0.15s;
-}
+.app-container { background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); display: flex; flex-direction: column; height: calc(100vh - 40px); max-height: 820px; overflow: hidden; animation: fadeInUp 0.3s ease-out; }
+.header { padding: 14px 20px; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; gap: 10px; }
+.back-btn { background: none; border: none; font-size: 1.3em; cursor: pointer; color: var(--text-muted); padding: 4px 8px; border-radius: 8px; transition: background 0.15s; }
 .back-btn:hover { background: var(--bg-color); }
-.progress-bar {
-  flex-grow: 1;
-  height: 16px;
-  background: var(--border-color);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.progress-fill {
-  height: 100%;
-  background: var(--primary-color);
-  width: 0%;
-  transition: width 0.3s ease;
-}
+.progress-bar { flex-grow: 1; height: 14px; background: var(--border-color); border-radius: 7px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--primary-color); width: 0%; transition: width 0.3s ease; }
 .hearts { color: #ff4b4b; font-size: 1.1em; font-weight: 800; white-space: nowrap; }
+.sound-toggle { background: none; border: none; font-size: 1.2em; cursor: pointer; padding: 4px 6px; border-radius: 8px; transition: background 0.15s; opacity: 0.8; }
+.sound-toggle:hover { background: var(--bg-color); opacity: 1; }
 
-.main-content {
-  flex-grow: 1;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  overflow-y: auto;
-}
-.question-title { font-size: 1.35em; margin-bottom: 16px; font-weight: 800; line-height: 1.3; }
-.arabic-question { text-align: center; margin-bottom: 16px; }
-.arabic-text {
-  font-family: 'Noto Naskh Arabic', serif;
-  direction: rtl;
-  font-size: 2em;
-  color: var(--blue-color);
-  font-weight: 700;
-  display: inline-block;
-  line-height: 1.4;
-}
-.audio-btn {
-  background: none;
-  border: 2px solid var(--blue-color);
-  color: var(--blue-color);
-  border-radius: 50%;
-  width: 42px; height: 42px;
-  font-size: 1.1em;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 10px;
-  transition: all 0.2s;
-  vertical-align: middle;
-}
+.main-content { flex-grow: 1; padding: 20px 24px; display: flex; flex-direction: column; justify-content: flex-start; overflow-y: auto; }
+.question-meta { display: inline-block; background: var(--bg-color); color: var(--text-muted); padding: 4px 12px; border-radius: 999px; font-size: 0.78em; font-weight: 700; margin-bottom: 12px; }
+.question-title { font-size: 1.25em; margin-bottom: 14px; font-weight: 800; line-height: 1.3; }
+.arabic-question { text-align: center; margin-bottom: 14px; }
+.arabic-text { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 2em; color: var(--blue-color); font-weight: 700; display: inline-block; line-height: 1.4; }
+.audio-btn { background: none; border: 2px solid var(--blue-color); color: var(--blue-color); border-radius: 50%; width: 40px; height: 40px; font-size: 1.05em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin-left: 8px; transition: all 0.2s; vertical-align: middle; }
 .audio-btn:hover { background: var(--blue-bg); transform: scale(1.08); }
+.audio-btn:active { transform: scale(0.95); }
+.question-visual { font-size: 4.5em; text-align: center; margin: 8px 0 16px; line-height: 1; animation: popIn 0.35s ease-out; }
+@keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-.question-visual {
-  font-size: 5em;
-  text-align: center;
-  margin: 8px 0 20px;
-  line-height: 1;
-  animation: popIn 0.35s ease-out;
-}
-@keyframes popIn {
-  0% { transform: scale(0.5); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
+.goals-card { background: linear-gradient(135deg, #fff 0%, #f0fbe8 100%); border: 2px solid #c8e6a0; border-radius: 16px; padding: 22px; animation: fadeInUp 0.3s ease-out; }
+.goals-title { font-size: 1.15em; font-weight: 900; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.goals-list { list-style: none; padding: 0; margin: 0; }
+.goals-list li { padding: 10px 0; display: flex; gap: 12px; align-items: flex-start; font-size: 0.98em; font-weight: 600; line-height: 1.4; border-bottom: 1px solid #e8f5db; }
+.goals-list li:last-child { border: none; padding-bottom: 0; }
+.goals-list li::before { content: '✓'; color: var(--primary-color); font-weight: 900; font-size: 1.15em; flex-shrink: 0; line-height: 1.3; }
+.goals-meta { margin-top: 14px; padding-top: 14px; border-top: 2px solid #e8f5db; color: var(--text-muted); font-size: 0.88em; font-weight: 700; text-align: center; }
 
-/* ---------- INFO CARD ---------- */
-.info-card {
-  background: linear-gradient(135deg, #fff 0%, var(--blue-bg) 100%);
-  border: 2px solid #bde7fd;
-  border-radius: 16px;
-  padding: 20px;
-  animation: fadeInUp 0.3s ease-out;
-}
+.info-card { background: linear-gradient(135deg, #fff 0%, var(--blue-bg) 100%); border: 2px solid #bde7fd; border-radius: 16px; padding: 20px; animation: fadeInUp 0.3s ease-out; }
 .info-icon { font-size: 2em; margin-bottom: 8px; }
-.info-title { font-size: 1.15em; font-weight: 900; margin: 0 0 12px; color: var(--text-color); }
-.info-body { font-size: 1em; line-height: 1.6; color: var(--text-color); }
+.info-title { font-size: 1.15em; font-weight: 900; margin: 0 0 12px; }
+.info-body { font-size: 1em; line-height: 1.6; }
 .info-body p { margin: 8px 0; }
 .info-body ul { margin: 8px 0; padding-right: 20px; padding-left: 0; }
 .info-body li { margin: 6px 0; }
-.info-body .ar {
-  font-family: 'Noto Naskh Arabic', serif;
-  direction: rtl;
-  font-size: 1.25em;
-  color: var(--blue-color);
-  font-weight: 700;
-  display: inline-block;
-  padding: 0 4px;
-}
-.info-example {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  background: white;
-  border: 1px solid #e0f2ff;
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin: 8px 0;
-  flex-wrap: wrap;
-}
-.info-example-ar {
-  font-family: 'Noto Naskh Arabic', serif;
-  direction: rtl;
-  font-size: 1.3em;
-  color: var(--blue-color);
-  font-weight: 700;
-}
+.info-body .ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.25em; color: var(--blue-color); font-weight: 700; display: inline-block; padding: 0 4px; }
+.info-example { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: white; border: 1px solid #e0f2ff; border-radius: 10px; padding: 10px 14px; margin: 8px 0; flex-wrap: wrap; }
+.info-example-ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.3em; color: var(--blue-color); font-weight: 700; }
 .info-example-ru { color: var(--text-muted); font-weight: 600; font-size: 0.95em; }
-.info-note {
-  margin-top: 14px;
-  padding: 10px 14px;
-  background: rgba(255, 200, 0, 0.12);
-  border-right: 4px solid var(--gold-color);
-  border-radius: 8px;
-  font-size: 0.9em;
-}
+.info-note { margin-top: 14px; padding: 10px 14px; background: rgba(255, 200, 0, 0.12); border-right: 4px solid var(--gold-color); border-radius: 8px; font-size: 0.9em; }
+.info-note-green { margin-top: 14px; padding: 10px 14px; background: rgba(88, 204, 2, 0.1); border-right: 4px solid var(--primary-color); border-radius: 8px; font-size: 0.9em; }
+.pairs-table { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pair-box { background: white; border: 1px solid #e0f2ff; border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.pair-box-ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.2em; color: var(--blue-color); font-weight: 700; }
+.pair-box-ru { color: var(--text-muted); font-weight: 600; font-size: 0.85em; }
 
-/* ---------- OPTIONS ---------- */
-.options-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 8px;
-}
-.option-btn {
-  padding: 14px;
-  border: 2px solid var(--border-color);
-  border-radius: 12px;
-  background: white;
-  font-family: inherit;
-  font-size: 1em;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
-  text-align: center;
-  color: var(--text-color);
-  line-height: 1.35;
-}
-.option-btn:hover:not(:disabled) { background: #f0f0f0; }
+.fill-blank-hint { font-size: 0.88em; color: var(--text-muted); font-weight: 700; margin: 10px 0 8px; text-align: center; }
+.fill-blank-sentence { background: var(--blue-bg); border: 2px solid #bde7fd; border-radius: 14px; padding: 22px 16px; margin: 12px 0 16px; text-align: center; font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.55em; font-weight: 700; color: var(--text-color); line-height: 1.8; }
+.fill-blank-gap { display: inline-block; min-width: 80px; border-bottom: 3px dashed var(--blue-color); color: var(--blue-color); padding: 0 10px; margin: 0 6px; text-align: center; font-weight: 800; transition: all 0.2s; }
+.fill-blank-gap.is-correct { border-bottom-color: var(--correct-text); color: var(--correct-text); border-bottom-style: solid; }
+.fill-blank-gap.is-wrong { border-bottom-color: var(--wrong-text); color: var(--wrong-text); }
+
+.error-sentence-wrap { text-align: center; margin: 12px 0 16px; }
+.error-sentence-label { color: var(--text-muted); font-size: 0.85em; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.error-sentence { display: inline-block; background: var(--wrong-color); border: 2px solid #ffb8ba; border-radius: 14px; padding: 16px 24px; font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.5em; font-weight: 700; color: var(--wrong-text); }
+
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.option-btn { padding: 14px; border: 2px solid var(--border-color); border-radius: 12px; background: white; font-family: inherit; font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; color: var(--text-color); line-height: 1.35; min-height: 56px; display: flex; align-items: center; justify-content: center; }
+.option-btn:hover:not(.is-disabled) { background: #f0f0f0; }
 .option-btn.selected { border-color: var(--blue-color); background: var(--blue-bg); color: var(--blue-color); }
 .option-btn.correct { border-color: var(--correct-text); background: var(--correct-color); color: var(--correct-text); }
 .option-btn.wrong { border-color: var(--wrong-text); background: var(--wrong-color); color: var(--wrong-text); }
-.option-btn .arabic-text { font-size: 1.25em; color: inherit; }
+.option-btn.is-disabled { cursor: not-allowed; }
+.option-btn .arabic-text { font-size: 1.2em; color: inherit; direction: rtl; }
 
-/* ---------- WORD BANK ---------- */
-.word-bank-answer {
-  min-height: 64px;
-  border-bottom: 2px solid var(--border-color);
-  margin-bottom: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-bottom: 10px;
-  align-items: flex-start;
-}
-.word-bank-available { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.word-btn {
-  padding: 10px 14px;
-  border: 2px solid var(--border-color);
-  border-radius: 12px;
-  background: white;
-  font-family: inherit;
-  font-size: 1em;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-  box-shadow: 0 2px 0 var(--border-color);
-  color: var(--text-color);
-}
+.word-bank-answer { min-height: 64px; border-bottom: 2px solid var(--border-color); margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 4px 12px; align-items: flex-start; min-width: 0; }
+.word-bank-answer.is-rtl, .word-bank-available.is-rtl { direction: rtl; }
+.word-bank-label { font-size: 0.8em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+.word-bank-available { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; padding: 4px 0; }
+.word-btn { padding: 10px 14px; border: 2px solid var(--border-color); border-radius: 12px; background: white; font-family: inherit; font-size: 1em; font-weight: 700; cursor: pointer; transition: background 0.2s; box-shadow: 0 2px 0 var(--border-color); color: var(--text-color); }
 .word-btn:active:not(:disabled) { box-shadow: none; transform: translateY(2px); }
-.word-btn.arabic {
-  font-family: 'Noto Naskh Arabic', serif;
-  direction: rtl;
-  font-size: 1.4em;
-  line-height: 1;
-  padding: 8px 14px;
-}
+.word-btn.arabic { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.4em; line-height: 1; padding: 8px 14px; }
 .word-btn.disabled { background: #f0f0f0; color: #ccc; border-color: #e5e5e5; box-shadow: none; cursor: default; }
 
-/* ---------- MATCHING ---------- */
-.matching-container { display: flex; gap: 14px; margin-top: 16px; }
+.matching-container { display: flex; gap: 14px; margin-top: 12px; }
 .matching-column { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.matching-item {
-  padding: 12px;
-  border: 2px solid var(--border-color);
-  border-radius: 12px;
-  background: white;
-  cursor: pointer;
-  text-align: center;
-  font-size: 1em;
-  font-weight: 700;
-  transition: all 0.2s;
-  user-select: none;
-  color: var(--text-color);
-  min-height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.matching-item { padding: 12px; border: 2px solid var(--border-color); border-radius: 12px; background: white; cursor: pointer; text-align: center; font-size: 1em; font-weight: 700; transition: all 0.2s; user-select: none; color: var(--text-color); min-height: 52px; display: flex; align-items: center; justify-content: center; }
 .matching-item:hover:not(.matched) { background: #f0f0f0; }
 .matching-item.selected { border-color: var(--blue-color); background: var(--blue-bg); color: var(--blue-color); }
-.matching-item.matched {
-  border-color: var(--correct-text);
-  background: var(--correct-color);
-  color: transparent;
-  pointer-events: none;
-  position: relative;
-}
-.matching-item.matched::after {
-  content: '✓';
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--correct-text);
-  font-size: 1.4em;
-  font-weight: bold;
-}
+.matching-item.matched { border-color: var(--correct-text); background: var(--correct-color); color: transparent; pointer-events: none; position: relative; }
+.matching-item.matched::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--correct-text); font-size: 1.4em; font-weight: bold; }
 .matching-item.shake { animation: shake 0.35s; border-color: var(--wrong-text); background: var(--wrong-color); }
-@keyframes shake {
-  0%,100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  75% { transform: translateX(6px); }
-}
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-/* ---------- FOOTER ---------- */
-.footer {
-  padding: 16px 24px;
-  border-top: 2px solid var(--border-color);
-  background: white;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.feedback { font-size: 1.05em; font-weight: 800; flex: 1; }
+.footer { padding: 14px 24px; border-top: 2px solid var(--border-color); background: white; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.feedback { font-size: 0.98em; font-weight: 800; flex: 1; line-height: 1.4; }
 .feedback.correct { color: var(--correct-text); }
 .feedback.wrong { color: var(--wrong-text); }
-.feedback-hint { color: var(--text-muted); font-weight: 600; font-size: 0.9em; flex: 1; }
-.check-btn {
-  background: var(--primary-color);
-  color: white;
-  border: none;
-  padding: 14px 26px;
-  font-family: inherit;
-  font-size: 1em;
-  font-weight: 800;
-  border-radius: 12px;
-  cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  transition: background 0.2s;
-  box-shadow: 0 4px 0 var(--primary-shadow);
-  white-space: nowrap;
-}
+.feedback .explanation { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid currentColor; opacity: 0.85; font-size: 0.85em; font-weight: 600; line-height: 1.4; }
+.feedback-hint { color: var(--text-muted); font-weight: 600; font-size: 0.88em; flex: 1; padding-top: 10px; }
+.check-btn { background: var(--primary-color); color: white; border: none; padding: 14px 24px; font-family: inherit; font-size: 0.95em; font-weight: 800; border-radius: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.03em; transition: background 0.2s; box-shadow: 0 4px 0 var(--primary-shadow); white-space: nowrap; align-self: center; }
 .check-btn:active:not(:disabled) { box-shadow: none; transform: translateY(4px); }
 .check-btn:disabled { background: var(--border-color); color: #afafaf; box-shadow: none; transform: none; cursor: not-allowed; }
 
-/* ---------- COMPLETE / GAMEOVER ---------- */
-.complete-view, .gameover-view {
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-  padding: 48px 28px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  min-height: 60vh;
-  animation: fadeInUp 0.4s ease-out;
-}
-.celebrate { font-size: 4.5em; animation: popIn 0.4s ease-out; }
-.complete-title { font-size: 2em; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
-.complete-subtitle { font-size: 1.05em; color: var(--text-muted); margin: 0; line-height: 1.5; }
-.complete-stats { display: flex; gap: 16px; margin: 8px 0 12px; font-weight: 800; font-size: 1em; }
-.complete-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 300px; margin-top: 12px; }
-.btn-primary, .btn-secondary {
-  padding: 14px 24px;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 1em;
-  font-weight: 800;
-  cursor: pointer;
-  border: none;
-  transition: all 0.15s;
-}
+.result-view { background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 32px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 60vh; animation: fadeInUp 0.4s ease-out; }
+.result-emoji { font-size: 4em; animation: popIn 0.4s ease-out; }
+.result-title { font-size: 1.8em; font-weight: 900; margin: 0; }
+.result-subtitle { color: var(--text-muted); font-size: 1em; margin: 0 0 8px; line-height: 1.5; max-width: 400px; }
+.result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 360px; margin: 8px 0; }
+.stat-card { background: var(--bg-color); border-radius: 12px; padding: 14px; text-align: center; }
+.stat-value { font-size: 1.5em; font-weight: 900; margin-bottom: 4px; }
+.stat-value.correct { color: var(--correct-text); }
+.stat-value.wrong { color: var(--wrong-text); }
+.stat-value.hearts { color: #ff4b4b; }
+.stat-value.time { color: var(--blue-color); }
+.stat-label { font-size: 0.72em; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.result-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; margin-top: 12px; }
+.btn-primary, .btn-secondary { padding: 14px 24px; border-radius: 12px; font-family: inherit; font-size: 1em; font-weight: 800; cursor: pointer; border: none; transition: all 0.15s; }
 .btn-primary { background: var(--primary-color); color: white; box-shadow: 0 4px 0 var(--primary-shadow); }
 .btn-primary:active { box-shadow: none; transform: translateY(4px); }
 .btn-secondary { background: white; color: var(--text-color); border: 2px solid var(--border-color); box-shadow: 0 4px 0 var(--border-color); }
 .btn-secondary:active { box-shadow: none; transform: translateY(4px); }
+.btn-review { background: var(--gold-color); color: #663c00; box-shadow: 0 4px 0 #cc9f00; }
+.btn-review:active { box-shadow: none; transform: translateY(4px); }
 
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.gameover-view { background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 48px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 60vh; animation: fadeInUp 0.4s ease-out; }
+.gameover-emoji { font-size: 4.5em; animation: popIn 0.4s ease-out; }
+.gameover-title { font-size: 2em; font-weight: 900; margin: 0; }
+
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 500px) {
   #app { padding: 12px; }
   .app-container { height: calc(100vh - 24px); border-radius: 16px; }
   .main-content { padding: 16px; }
-  .question-title { font-size: 1.15em; }
+  .question-title { font-size: 1.1em; }
   .arabic-text { font-size: 1.7em; }
   .question-visual { font-size: 4em; }
+  .fill-blank-sentence { font-size: 1.35em; padding: 18px 12px; }
   .options-grid { grid-template-columns: 1fr; }
   .info-card { padding: 16px; }
+  .goals-card { padding: 18px; }
   .menu-title { font-size: 1.7em; }
-  .header { padding: 14px 16px; }
+  .header { padding: 12px 16px; }
   .footer { padding: 12px 16px; }
-  .check-btn { padding: 12px 18px; font-size: 0.9em; }
+  .check-btn { padding: 12px 18px; font-size: 0.85em; }
   .matching-container { gap: 8px; }
   .matching-item { padding: 10px 6px; font-size: 0.9em; min-height: 46px; }
+  .pairs-table { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -498,744 +199,680 @@ body {
 
 <div id="app">
 
-  <!-- ============ MENU ============ -->
+  <div v-if="audioError" class="audio-toast">{{ audioError }}</div>
+
   <div v-if="view === 'menu'" class="menu-view">
     <a href="index.html" class="back-to-index">← К списку уроков</a>
     <div class="menu-header">
       <div class="menu-arabic">الدَّرْسُ الثَّانِي</div>
       <h1 class="menu-title">Урок 2</h1>
-      <div class="menu-subtitle">ذَلِكَ · تِلْكَ · مَا ذَلِكَ؟ · هَذَا وَ ذَلِكَ</div>
+      <div class="menu-subtitle">ذَلِكَ · تِلْكَ · слова с неизменяемыми харакатами</div>
     </div>
-
     <div class="menu-progress">
       <span>📚 Пройдено</span>
       <div class="menu-progress-bar">
-        <div class="menu-progress-fill" :style="{ width: (completedSubLessons.length / subLessons.length * 100) + '%' }"></div>
+        <div class="menu-progress-fill" :style="{ width: (completedCount / subLessons.length * 100) + '%' }"></div>
       </div>
-      <span>{{ completedSubLessons.length }} / {{ subLessons.length }}</span>
+      <span>{{ completedCount }} / {{ subLessons.length }}</span>
     </div>
-
     <div class="sublesson-grid">
-      <div
-        v-for="(sub, i) in subLessons"
-        :key="i"
-        class="sublesson-card"
-        :class="{ completed: completedSubLessons.includes(i) }"
-        @click="startSubLesson(i)">
+      <div v-for="(sub, i) in subLessons" :key="i" class="sublesson-card"
+           :class="{ completed: subLessonProgress[i] }" @click="startSubLesson(i)">
         <div class="sublesson-icon">{{ sub.icon }}</div>
         <div class="sublesson-content">
-          <div class="sublesson-title">{{ sub.title }}</div>
+          <div class="sublesson-title">
+            {{ sub.title }}
+            <span v-if="subLessonProgress[i]" class="progress-badge">✓ Пройден</span>
+          </div>
           <div class="sublesson-subtitle">{{ sub.subtitle }}</div>
           <div class="sublesson-desc">{{ sub.description }}</div>
         </div>
         <div class="sublesson-arrow">
-          <span v-if="completedSubLessons.includes(i)" class="check-icon">✓</span>
+          <span v-if="subLessonProgress[i]" class="check-icon">✓</span>
           <span v-else>→</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ============ LESSON ============ -->
   <div v-if="view === 'lesson'" class="app-container">
     <div class="header">
-      <button class="back-btn" @click="view = 'menu'" title="К списку">←</button>
+      <button class="back-btn" @click="view = 'menu'; refreshProgress()" title="К списку">←</button>
       <div class="progress-bar">
         <div class="progress-fill" :style="{ width: progressPercentage + '%' }"></div>
       </div>
+      <button class="sound-toggle" @click="toggleSound" :title="soundEnabled ? 'Выключить звуки' : 'Включить звуки'">
+        {{ soundEnabled ? '🔊' : '🔇' }}
+      </button>
       <div class="hearts">❤️ {{ hearts }}</div>
     </div>
 
     <div class="main-content" v-if="currentQuestion">
-      <!-- INFO -->
-      <div v-if="currentQuestion.type === 'info'" class="info-card">
+      <div v-if="currentQuestion.type === 'goals'" class="goals-card">
+        <h3 class="goals-title">🎯 {{ currentQuestion.title }}</h3>
+        <ul class="goals-list">
+          <li v-for="(g, i) in currentQuestion.goals" :key="i">{{ g }}</li>
+        </ul>
+        <div class="goals-meta">📝 {{ currentQuestion.exerciseCount }} упражнений · ~{{ currentQuestion.minutes }} мин</div>
+      </div>
+
+      <div v-else-if="currentQuestion.type === 'info'" class="info-card">
         <div class="info-icon">{{ currentQuestion.icon || '💡' }}</div>
         <h3 class="info-title">{{ currentQuestion.title }}</h3>
         <div class="info-body" v-html="currentQuestion.body"></div>
       </div>
 
       <template v-else>
+        <div class="question-meta">{{ typeIcon(currentQuestion.type) }} {{ typeLabel(currentQuestion.type) }} · Вопрос {{ currentQuestionNumber }} из {{ realQuestionCount }}</div>
         <div class="question-title" v-html="currentQuestion.questionText"></div>
+
+        <div v-if="currentQuestion.type === 'error-correction' && currentQuestion.wrongSentence" class="error-sentence-wrap">
+          <div class="error-sentence-label">В этом предложении есть ошибка</div>
+          <div class="error-sentence">{{ currentQuestion.wrongSentence }}</div>
+        </div>
+
+        <div v-if="currentQuestion.type === 'fill-in-the-blank' && currentQuestion.sentence" class="fill-blank-sentence">
+          <template v-for="(part, i) in questionParts">
+            <span :key="'p'+i">{{ part }}</span>
+            <span v-if="i < questionParts.length - 1" :key="'g'+i"
+              class="fill-blank-gap"
+              :class="{ 'is-correct': isAnswered && feedbackType === 'correct', 'is-wrong': isAnswered && feedbackType === 'wrong' }">
+              {{ getGapDisplay() }}
+            </span>
+          </template>
+        </div>
 
         <div v-if="currentQuestion.visual" class="question-visual">{{ currentQuestion.visual }}</div>
 
-        <div v-if="currentQuestion.arabicText" class="arabic-question">
+        <div v-if="currentQuestion.arabicText && currentQuestion.type !== 'error-correction' && currentQuestion.type !== 'fill-in-the-blank'" class="arabic-question">
           <span class="arabic-text">{{ currentQuestion.arabicText }}</span>
           <button class="audio-btn" @click="speak(currentQuestion.arabicText)" title="Прослушать">🔊</button>
         </div>
 
-        <div v-if="currentQuestion.type === 'multiple-choice'" class="options-grid">
-          <button
-            v-for="(option, index) in currentQuestion.options"
-            :key="index"
-            class="option-btn"
-            :class="getOptionClass(option)"
-            @click="selectOption(option)"
-            :disabled="isAnswered">
+        <div v-if="currentQuestion.type === 'fill-in-the-blank'" class="fill-blank-hint">
+          ✏️ Выберите слово для пропуска
+        </div>
+        <div v-else-if="currentQuestion.type === 'error-correction'" class="fill-blank-hint">
+          ⚠️ Выберите правильный вариант
+        </div>
+
+        <div v-if="['multiple-choice', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(currentQuestion.type)" class="options-grid">
+          <div v-for="(option, index) in currentQuestion.options" :key="index"
+               class="option-btn"
+               :class="getOptionClass(option)"
+               @click="!isAnswered && selectOption(option)">
             <span v-if="currentQuestion.isArabicOptions" class="arabic-text">{{ option }}</span>
             <span v-else>{{ option }}</span>
-          </button>
+          </div>
         </div>
 
         <div v-if="currentQuestion.type === 'word-bank'">
-          <div class="word-bank-answer">
-            <button
-              v-for="(word, index) in selectedWords"
-              :key="'sel-'+index"
-              class="word-btn"
-              :class="{ arabic: currentQuestion.isArabicTarget }"
-              @click="removeWord(index)"
-              :disabled="isAnswered">
-              {{ word }}
-            </button>
+          <div class="word-bank-label">Ваш ответ:</div>
+          <div class="word-bank-answer" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
+            <button v-for="(word, index) in selectedWords" :key="'sel-'+index"
+                    class="word-btn" :class="{ arabic: currentQuestion.isArabicTarget }"
+                    @click="removeWord(index)" :disabled="isAnswered">{{ word }}</button>
           </div>
-          <div class="word-bank-available">
-            <button
-              v-for="(word, index) in availableWords"
-              :key="'avail-'+index"
-              class="word-btn"
-              :class="{ arabic: currentQuestion.isArabicTarget, disabled: word === null }"
-              @click="selectWord(index)"
-              :disabled="word === null || isAnswered">
-              {{ word }}
-            </button>
+          <div class="word-bank-label">Доступные слова:</div>
+          <div class="word-bank-available" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
+            <button v-for="(word, index) in availableWords" :key="'avail-'+index"
+                    class="word-btn" :class="{ arabic: currentQuestion.isArabicTarget, disabled: word === null }"
+                    @click="selectWord(index)" :disabled="word === null || isAnswered">{{ word || '' }}</button>
           </div>
         </div>
 
         <div v-if="currentQuestion.type === 'listening'">
-          <div style="display: flex; justify-content: center; margin: 24px 0;">
-            <button class="audio-btn" style="width: 80px; height: 80px; font-size: 2.2em;" @click="speak(currentQuestion.audioText)" title="Прослушать">🔊</button>
+          <div style="display: flex; justify-content: center; margin: 20px 0;">
+            <button class="audio-btn" style="width: 76px; height: 76px; font-size: 2em;" @click="speak(currentQuestion.audioText)" title="Прослушать">🔊</button>
           </div>
           <div class="options-grid">
-            <button
-              v-for="(option, index) in currentQuestion.options"
-              :key="index"
-              class="option-btn"
-              :class="getOptionClass(option)"
-              @click="selectOption(option)"
-              :disabled="isAnswered">
-              {{ option }}
-            </button>
+            <div v-for="(option, index) in currentQuestion.options" :key="index"
+                 class="option-btn" :class="getOptionClass(option)"
+                 @click="!isAnswered && selectOption(option)">{{ option }}</div>
           </div>
         </div>
 
         <div v-if="currentQuestion.type === 'matching'" class="matching-container">
           <div class="matching-column">
-            <div
-              v-for="item in matchingLeft"
-              :key="'l-'+item.id"
-              class="matching-item"
-              :class="{ selected: selectedLeft === item.id, matched: item.matched, shake: leftShake === item.id }"
-              @click="selectLeft(item.id)">
-              <span class="arabic-text" style="font-size: 1.1em; color: inherit;">{{ item.text }}</span>
+            <div v-for="item in matchingLeft" :key="'l-'+item.id"
+                 class="matching-item"
+                 :class="{ selected: selectedLeft === item.id, matched: item.matched, shake: leftShake === item.id }"
+                 @click="selectLeft(item.id)">
+              <span class="arabic-text" style="font-size: 1.05em; color: inherit;">{{ item.text }}</span>
             </div>
           </div>
           <div class="matching-column">
-            <div
-              v-for="item in matchingRight"
-              :key="'r-'+item.id"
-              class="matching-item"
-              :class="{ selected: selectedRight === item.id, matched: item.matched, shake: rightShake === item.id }"
-              @click="selectRight(item.id)">
-              {{ item.text }}
-            </div>
+            <div v-for="item in matchingRight" :key="'r-'+item.id"
+                 class="matching-item"
+                 :class="{ selected: selectedRight === item.id, matched: item.matched, shake: rightShake === item.id }"
+                 @click="selectRight(item.id)">{{ item.text }}</div>
           </div>
         </div>
       </template>
     </div>
 
     <div class="footer">
-      <div class="feedback" :class="feedbackType" v-if="isAnswered && currentQuestion && currentQuestion.type !== 'info'">
-        {{ feedbackText }}
-      </div>
-      <div class="feedback-hint" v-else-if="currentQuestion && currentQuestion.type === 'info'">
-        Прочитайте правило и нажмите «Дальше»
-      </div>
-      <div v-else style="flex: 1;"></div>
-
-      <button v-if="currentQuestion && currentQuestion.type === 'info'"
-              class="check-btn" @click="nextQuestion">Дальше</button>
-
-      <button v-else-if="!isAnswered && currentQuestion && currentQuestion.type !== 'matching'"
-              class="check-btn" :disabled="!canCheck" @click="checkAnswer">Проверить</button>
-
-      <button v-else-if="isAnswered"
-              class="check-btn" @click="nextQuestion"
-              :style="{ backgroundColor: feedbackType === 'wrong' ? '#ea2b2b' : 'var(--primary-color)', boxShadow: feedbackType === 'wrong' ? '0 4px 0 #c22020' : '' }">
-        Продолжить
-      </button>
+      <template v-if="currentQuestion && currentQuestion.type === 'goals'">
+        <div class="feedback-hint">Прочитайте цели и нажмите «Начать»</div>
+        <button class="check-btn" @click="nextQuestion">Начать</button>
+      </template>
+      <template v-else-if="currentQuestion && currentQuestion.type === 'info'">
+        <div class="feedback-hint">Прочитайте правило и нажмите «Дальше»</div>
+        <button class="check-btn" @click="nextQuestion">Дальше</button>
+      </template>
+      <template v-else-if="currentQuestion">
+        <div v-if="isAnswered" class="feedback" :class="feedbackType">
+          {{ feedbackText }}
+          <span v-if="currentQuestion.explanation" class="explanation">{{ currentQuestion.explanation }}</span>
+        </div>
+        <div v-else class="feedback-hint">
+          {{ currentQuestion.type === 'matching' ? 'Соедините все пары' : 'Выберите ответ и нажмите «Проверить»' }}
+        </div>
+        <button v-if="!isAnswered && currentQuestion.type !== 'matching'"
+                class="check-btn" :disabled="!canCheck" @click="checkAnswer">Проверить</button>
+        <button v-else-if="isAnswered" class="check-btn" @click="nextQuestion"
+                :style="{ backgroundColor: feedbackType === 'wrong' ? '#ea2b2b' : 'var(--primary-color)', boxShadow: feedbackType === 'wrong' ? '0 4px 0 #c22020' : '' }">
+          {{ isLastQuestion ? 'Завершить' : 'Продолжить' }}
+        </button>
+      </template>
     </div>
   </div>
 
-  <!-- ============ COMPLETE ============ -->
-  <div v-if="view === 'complete'" class="complete-view">
-    <div class="celebrate">🎉</div>
-    <h1 class="complete-title">Молодец!</h1>
-    <p class="complete-subtitle" v-if="currentSubLesson">
-      Вы завершили подурок:<br><b>{{ currentSubLesson.title }}</b>
-    </p>
-    <div class="complete-stats">
-      <span>❤️ Жизней осталось: {{ hearts }}</span>
+  <div v-if="view === 'result'" class="result-view">
+    <div class="result-emoji">{{ resultEmoji }}</div>
+    <h1 class="result-title">{{ resultTitle }}</h1>
+    <p class="result-subtitle">{{ resultSubtitle }}</p>
+    <div class="result-stats">
+      <div class="stat-card"><div class="stat-value correct">{{ resultStats.correct }}/{{ resultStats.total }}</div><div class="stat-label">Правильных</div></div>
+      <div class="stat-card"><div class="stat-value wrong">{{ resultStats.wrong }}</div><div class="stat-label">Ошибок</div></div>
+      <div class="stat-card"><div class="stat-value hearts">{{ hearts }}</div><div class="stat-label">Жизней</div></div>
+      <div class="stat-card"><div class="stat-value time">{{ formatTime(resultStats.seconds) }}</div><div class="stat-label">Время</div></div>
     </div>
-    <div class="complete-actions">
-      <button class="btn-primary" @click="view = 'menu'">К списку подуроков</button>
-      <button class="btn-secondary" @click="restartSubLesson">Пройти ещё раз</button>
+    <div class="result-actions">
+      <button v-if="wrongQuestions.length > 0" class="btn-review btn-primary" @click="startReview">🔁 Повторить ошибки ({{ wrongQuestions.length }})</button>
+      <button class="btn-primary" @click="restartSubLesson">↻ Пройти заново</button>
+      <button class="btn-secondary" @click="view = 'menu'; refreshProgress()">← К списку подуроков</button>
     </div>
   </div>
 
-  <!-- ============ GAMEOVER ============ -->
   <div v-if="view === 'gameover'" class="gameover-view">
-    <div class="celebrate">💔</div>
-    <h1 class="complete-title">Жизни закончились</h1>
-    <p class="complete-subtitle">Не расстраивайтесь — попробуйте ещё раз!</p>
-    <div class="complete-actions">
+    <div class="gameover-emoji">💔</div>
+    <h1 class="gameover-title">Жизни закончились</h1>
+    <p class="result-subtitle">Правильных: <b>{{ correctCount }}</b> из {{ realQuestionCount }}. Попробуйте ещё раз!</p>
+    <div class="result-actions">
       <button class="btn-primary" @click="restartSubLesson">Попробовать снова</button>
-      <button class="btn-secondary" @click="view = 'menu'">К списку подуроков</button>
+      <button class="btn-secondary" @click="view = 'menu'">← К списку подуроков</button>
     </div>
   </div>
 
 </div>
 
 <script>
+const LESSON_ID = 2;
+
 new Vue({
   el: '#app',
   data: {
     view: 'menu',
     activeSubLesson: 0,
+    activeQuestions: [],
     questionIndex: 0,
     hearts: 3,
-    completedSubLessons: [],
-
-    selectedOption: null,
-    selectedWords: [],
-    availableWords: [],
-    isAnswered: false,
-    matchingLeft: [],
-    matchingRight: [],
-    selectedLeft: null,
-    selectedRight: null,
-    leftShake: null,
-    rightShake: null,
+    correctCount: 0,
+    wrongQuestions: [],
+    startTime: 0, endTime: 0,
+    isAnswered: false, reviewMode: false,
+    subLessonProgress: [],
+    audioSupported: true, voicesLoaded: false, arabicVoice: null,
+    audioError: null, _toastTimer: null,
+    audioCtx: null, soundEnabled: true,
+    selectedOption: null, selectedWords: [], availableWords: [],
+    matchingLeft: [], matchingRight: [],
+    selectedLeft: null, selectedRight: null,
+    leftShake: null, rightShake: null,
+    resultStats: { correct: 0, wrong: 0, total: 0, seconds: 0 },
 
     subLessons: [
-      // =====================================================
-      // ПОДУРОК 1: ذَلِكَ — «тот» (м.р., далёкий)
-      // =====================================================
+      // ============ ПОДУРОК 1: ذلك — тот (далёкое м.р.) ============
       {
-        icon: '👆',
+        icon: '👈',
         title: 'ذَلِكَ — «тот»',
-        subtitle: 'Указательное местоимение для дальнего (м.р.)',
+        subtitle: 'Указательное для далёкого (м.р.)',
         description: 'Учимся указывать на отдалённые предметы мужского рода',
         questions: [
-          {
-            type: 'info',
-            icon: '💡',
-            title: 'Близко и далеко: هَذَا и ذَلِكَ',
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Узнаете форму ذَلِكَ — «тот» (для далёкого м.р.)',
+              'Поймёте разницу между هَذَا (близко) и ذَلِكَ (далеко)',
+              'Отработаете вопрос مَا ذَلِكَ؟ (что то?)',
+              'Выучите слова: نَجْم، حَجَر، سُكَّر، لَبَن'
+            ],
+            exerciseCount: 14, minutes: 5 },
+          { type: 'info', icon: '💡', title: 'Близко и далеко: هَذَا и ذَلِكَ',
             body: `
-              <p>В арабском языке различают <b>близкие</b> и <b>далёкие</b> предметы:</p>
+              <p>В арабском различают <b>близкие</b> и <b>далёкие</b> предметы:</p>
               <ul>
                 <li><span class="ar">هَذَا</span> — <b>этот</b> (близко, м.р.)</li>
                 <li><span class="ar">ذَلِكَ</span> — <b>тот</b> (далеко, м.р.)</li>
               </ul>
-              <p>Сравните:</p>
-              <div class="info-example">
-                <span class="info-example-ar">هَذَا بَيْتٌ</span>
-                <span class="info-example-ru">этот дом (рядом)</span>
+              <p><b>Сравните:</b></p>
+              <div class="info-example"><span class="info-example-ar">هَذَا بَيْتٌ</span><span class="info-example-ru">этот дом (рядом)</span></div>
+              <div class="info-example"><span class="info-example-ar">ذَلِكَ بَيْتٌ</span><span class="info-example-ru">тот дом (вдали)</span></div>
+              <p><b>Вопрос и ответ:</b></p>
+              <div class="info-example"><span class="info-example-ar">مَا ذَلِكَ؟</span><span class="info-example-ru">Что то?</span></div>
+              <div class="info-example"><span class="info-example-ar">ذَلِكَ نَجْمٌ</span><span class="info-example-ru">То — звезда</span></div>
+              <p class="info-note">📌 <span class="ar">ذَلِكَ</span> — для <b>мужского рода</b>. Для женского — <span class="ar">تِلْكَ</span>.</p>
+              <p class="info-note-green">📖 <b>Новая лексика:</b></p>
+              <div class="pairs-table">
+                <div class="pair-box"><div class="pair-box-ar">نَجْمٌ</div><div class="pair-box-ru">звезда</div></div>
+                <div class="pair-box"><div class="pair-box-ar">حَجَرٌ</div><div class="pair-box-ru">камень</div></div>
+                <div class="pair-box"><div class="pair-box-ar">سُكَّرٌ</div><div class="pair-box-ru">сахар</div></div>
+                <div class="pair-box"><div class="pair-box-ar">لَبَنٌ</div><div class="pair-box-ru">молоко</div></div>
+                <div class="pair-box"><div class="pair-box-ar">مُهَنْدِسٌ</div><div class="pair-box-ru">инженер</div></div>
+                <div class="pair-box"><div class="pair-box-ar">سَرِيرٌ</div><div class="pair-box-ru">кровать</div></div>
               </div>
-              <div class="info-example">
-                <span class="info-example-ar">ذَلِكَ بَيْتٌ</span>
-                <span class="info-example-ru">тот дом (вдали)</span>
-              </div>
-              <p class="info-note">💡 Оба слова — для <b>мужского рода</b>. Для женского — <span class="ar">هَذِهِ</span> и <span class="ar">تِلْكَ</span>.</p>
-            `
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'ذَلِكَ',
+            ` },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'ذَلِكَ',
             options: ['Тот (м.р.)', 'Этот (м.р.)', 'Та (ж.р.)', 'Эта (ж.р.)'],
-            correctAnswer: 'Тот (м.р.)'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какое слово указывает на <b>далёкий</b> предмет мужского рода?',
+            correctAnswer: 'Тот (м.р.)',
+            explanation: 'ذَلِكَ — указательное местоимение мужского рода для далёкого предмета.' },
+          { type: 'multiple-choice', questionText: 'Какое слово указывает на <b>далёкий</b> предмет мужского рода?',
             options: ['ذَلِكَ', 'هَذَا', 'تِلْكَ', 'هَذِهِ'],
             isArabicOptions: true,
-            correctAnswer: 'ذَلِكَ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Выберите правильный перевод: «тот дом»',
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'ذَلِكَ — для далёкого мужского рода.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильный перевод: «тот дом»',
             options: ['ذَلِكَ بَيْتٌ', 'هَذَا بَيْتٌ', 'تِلْكَ بَيْتٌ', 'هَذِهِ بَيْتٌ'],
             isArabicOptions: true,
-            correctAnswer: 'ذَلِكَ بَيْتٌ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Выберите правильный перевод: «тот студент»',
+            correctAnswer: 'ذَلِكَ بَيْتٌ',
+            explanation: 'بَيْتٌ — мужской род, далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильный перевод: «тот студент»',
             options: ['ذَلِكَ طَالِبٌ', 'هَذَا طَالِبٌ', 'تِلْكَ طَالِبٌ', 'هَذِهِ طَالِبٌ'],
             isArabicOptions: true,
-            correctAnswer: 'ذَلِكَ طَالِبٌ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Выберите правильный перевод: «тот ключ»',
-            options: ['ذَلِكَ مِفْتَاحٌ', 'هَذَا مِفْتَاحٌ', 'تِلْكَ مِفْتَاحٌ', 'هَذِهِ مِفْتَاحٌ'],
-            isArabicOptions: true,
-            correctAnswer: 'ذَلِكَ مِفْتَاحٌ'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Тот дом»',
+            correctAnswer: 'ذَلِكَ طَالِبٌ',
+            explanation: 'طَالِبٌ — мужской род, далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'Что означает слово:', arabicText: 'نَجْمٌ',
+            options: ['Звезда', 'Луна', 'Солнце', 'Небо'],
+            correctAnswer: 'Звезда',
+            explanation: 'نَجْمٌ — звезда (мужской род).' },
+          { type: 'multiple-choice', questionText: 'Что означает слово:', arabicText: 'حَجَرٌ',
+            options: ['Камень', 'Сахар', 'Молоко', 'Дом'],
+            correctAnswer: 'Камень',
+            explanation: 'حَجَرٌ — камень (мужской род).' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное слово:',
+            sentence: 'ذَلِكَ ___',
+            options: ['نَجْمٌ', 'مَدْرَسَةٌ', 'هَذِهِ'],
+            correctAnswer: 'نَجْمٌ',
+            explanation: 'ذَلِكَ — для мужского рода. نَجْمٌ — мужской род.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ حَجَرٌ',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذِهِ'],
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'حَجَرٌ — мужской род. Если «вдали» — ذَلِكَ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Тот дом»',
             isArabicTarget: true,
             words: ['ذَلِكَ', 'بَيْتٌ', 'هَذَا', 'مَسْجِدٌ'],
-            correctAnswer: ['ذَلِكَ', 'بَيْتٌ']
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Тот учитель»',
+            correctAnswer: ['ذَلِكَ', 'بَيْتٌ'],
+            explanation: 'Указательное + существительное.' },
+          { type: 'word-bank', questionText: 'Соберите: «Тот учитель»',
             isArabicTarget: true,
             words: ['ذَلِكَ', 'مُدَرِّسٌ', 'هَذَا', 'طَالِبٌ'],
-            correctAnswer: ['ذَلِكَ', 'مُدَرِّسٌ']
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке — звезда вдали. Что это (там)?',
-            visual: '⭐',
-            arabicText: 'مَا ذَلِكَ؟',
+            correctAnswer: ['ذَلِكَ', 'مُدَرِّسٌ'],
+            explanation: 'مُدَرِّسٌ — мужской род, далеко → ذَلِكَ.' },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'ذَلِكَ مَدْرَسَةٌ',
+            options: ['تِلْكَ مَدْرَسَةٌ', 'ذَلِكَ مَدْرَسَةً', 'هَذَا مَدْرَسَةٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ مَدْرَسَةٌ',
+            explanation: 'مَدْرَسَةٌ — женский род. Для далёкого женского нужна تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'На картинке звезда вдали. Что это (там)?',
+            visual: '⭐', arabicText: 'مَا ذَلِكَ؟',
             options: ['ذَلِكَ نَجْمٌ', 'ذَلِكَ بَيْتٌ', 'ذَلِكَ قَمَرٌ', 'ذَلِكَ كِتَابٌ'],
             isArabicOptions: true,
-            correctAnswer: 'ذَلِكَ نَجْمٌ'
-          },
-          {
-            type: 'matching',
-            questionText: 'Соедините слова с переводом:',
+            correctAnswer: 'ذَلِكَ نَجْمٌ',
+            explanation: 'نَجْمٌ — звезда.' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'ذَلِكَ بَيْتٌ',
+            options: ['Тот дом', 'Этот дом', 'Та школа', 'Эта школа'],
+            correctAnswer: 'Тот дом',
+            explanation: 'ذَلِكَ — тот (далеко), بَيْتٌ — дом.' },
+          { type: 'matching', questionText: 'Соедините слова с переводом:',
             pairs: [
               { id: 1, ar: 'ذَلِكَ', ru: 'Тот (м.р.)' },
               { id: 2, ar: 'هَذَا', ru: 'Этот (м.р.)' },
               { id: 3, ar: 'نَجْمٌ', ru: 'Звезда' },
-              { id: 4, ar: 'مِفْتَاحٌ', ru: 'Ключ' }
-            ]
-          },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
-            audioText: 'ذَلِكَ بَيْتٌ',
-            options: ['Тот дом', 'Этот дом', 'Та школа', 'Эта школа'],
-            correctAnswer: 'Тот дом'
-          }
+              { id: 4, ar: 'حَجَرٌ', ru: 'Камень' }
+            ] }
         ]
       },
 
-      // =====================================================
-      // ПОДУРОК 2: تِلْكَ — «та» (ж.р., далёкий)
-      // =====================================================
+      // ============ ПОДУРОК 2: تلك — та (далёкое ж.р.) + сравнение ============
       {
         icon: '👉',
-        title: 'تِلْكَ — «та»',
-        subtitle: 'Указательное местоимение для дальнего (ж.р.)',
-        description: 'Учимся указывать на отдалённые предметы женского рода',
+        title: 'تِلْكَ — «та» + сравнение',
+        subtitle: 'Далёкое ж.р. + полная таблица 4 форм',
+        description: 'Учимся различать все 4 указательных местоимения',
         questions: [
-          {
-            type: 'info',
-            icon: '💡',
-            title: 'Женский род: هَذِهِ и تِلْكَ',
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Узнаете форму تِلْكَ — «та» (для далёкого ж.р.)',
+              'Сравните все 4 указательных формы',
+              'Научитесь выбирать форму по роду и расстоянию',
+              'Отработаете конструкцию «это ..., а то ...»'
+            ],
+            exerciseCount: 13, minutes: 5 },
+          { type: 'info', icon: '💡', title: 'Полная таблица указательных местоимений',
             body: `
-              <p>Для существительных <b>женского рода</b> (обычно заканчиваются на <b>ـة</b>):</p>
-              <ul>
-                <li><span class="ar">هَذِهِ</span> — <b>эта</b> (близко, ж.р.)</li>
-                <li><span class="ar">تِلْكَ</span> — <b>та</b> (далеко, ж.р.)</li>
-              </ul>
-              <div class="info-example">
-                <span class="info-example-ar">هَذِهِ مَدْرَسَةٌ</span>
-                <span class="info-example-ru">эта школа (рядом)</span>
+              <p>4 формы — по роду и расстоянию:</p>
+              <div class="pairs-table">
+                <div class="pair-box"><div class="pair-box-ar">هَذَا</div><div class="pair-box-ru">этот (близко, м.р.)</div></div>
+                <div class="pair-box"><div class="pair-box-ar">ذَلِكَ</div><div class="pair-box-ru">тот (далеко, м.р.)</div></div>
+                <div class="pair-box"><div class="pair-box-ar">هَذِهِ</div><div class="pair-box-ru">эта (близко, ж.р.)</div></div>
+                <div class="pair-box"><div class="pair-box-ar">تِلْكَ</div><div class="pair-box-ru">та (далеко, ж.р.)</div></div>
               </div>
-              <div class="info-example">
-                <span class="info-example-ar">تِلْكَ مَدْرَسَةٌ</span>
-                <span class="info-example-ru">та школа (вдали)</span>
-              </div>
-              <p class="info-note">📌 Полная таблица указательных местоимений:</p>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
-                <div class="info-example" style="margin: 0;">
-                  <span class="info-example-ar">هَذَا</span>
-                  <span class="info-example-ru">этот (близко)</span>
-                </div>
-                <div class="info-example" style="margin: 0;">
-                  <span class="info-example-ar">ذَلِكَ</span>
-                  <span class="info-example-ru">тот (далеко)</span>
-                </div>
-                <div class="info-example" style="margin: 0;">
-                  <span class="info-example-ar">هَذِهِ</span>
-                  <span class="info-example-ru">эта (близко)</span>
-                </div>
-                <div class="info-example" style="margin: 0;">
-                  <span class="info-example-ar">تِلْكَ</span>
-                  <span class="info-example-ru">та (далеко)</span>
-                </div>
-              </div>
-            `
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'تِلْكَ',
-            options: ['Та (ж.р.)', 'Тот (м.р.)', 'Эта (ж.р.)', 'Этот (м.р.)'],
-            correctAnswer: 'Та (ж.р.)'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Для какого рода используется слово تِلْكَ?',
+              <p style="margin-top: 14px;"><b>Примеры:</b></p>
+              <div class="info-example"><span class="info-example-ar">هَذِهِ مَدْرَسَةٌ</span><span class="info-example-ru">эта школа (рядом)</span></div>
+              <div class="info-example"><span class="info-example-ar">تِلْكَ مَدْرَسَةٌ</span><span class="info-example-ru">та школа (вдали)</span></div>
+              <p><b>Конструкция «это ..., а то ...»:</b></p>
+              <div class="info-example"><span class="info-example-ar">هَذَا مَسْجِدٌ وَ ذَلِكَ بَيْتٌ</span><span class="info-example-ru">это мечеть, а то — дом</span></div>
+              <div class="info-example"><span class="info-example-ar">هَذَا حِصَانٌ وَ ذَلِكَ حِمَارٌ</span><span class="info-example-ru">это лошадь, а то — осёл</span></div>
+              <p class="info-note">📌 <b>Ключ:</b> род (м./ж.) + расстояние (близко/далеко) = выбор из 4 форм.</p>
+            ` },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'تِلْكَ',
+            options: ['Та (далеко, ж.р.)', 'Тот (далеко, м.р.)', 'Эта (близко, ж.р.)', 'Этот (близко, м.р.)'],
+            correctAnswer: 'Та (далеко, ж.р.)',
+            explanation: 'تِلْكَ — указательное женского рода для далёкого предмета.' },
+          { type: 'multiple-choice', questionText: 'Для какого рода используется تِلْكَ?',
             options: ['Женского', 'Мужского', 'Среднего', 'Любого'],
-            correctAnswer: 'Женского'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Выберите правильный перевод: «та школа»',
+            correctAnswer: 'Женского',
+            explanation: 'تِلْكَ — женский род. Мужской далёкий — ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильный перевод: «та школа»',
             options: ['تِلْكَ مَدْرَسَةٌ', 'ذَلِكَ مَدْرَسَةٌ', 'هَذِهِ مَدْرَسَةٌ', 'هَذَا مَدْرَسَةٌ'],
             isArabicOptions: true,
-            correctAnswer: 'تِلْكَ مَدْرَسَةٌ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Выберите правильный перевод: «та мечеть»',
-            options: ['تِلْكَ مَسْجِدٌ', 'ذَلِكَ مَسْجِدٌ', 'هَذِهِ مَسْجِدٌ', 'هَذَا مَسْجِدٌ'],
-            isArabicOptions: true,
-            correctAnswer: 'تِلْكَ مَسْجِدٌ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какое слово выбрать для <b>далёкого</b> предмета <b>женского</b> рода?',
+            correctAnswer: 'تِلْكَ مَدْرَسَةٌ',
+            explanation: 'مَدْرَسَةٌ — женский род, далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'Какое слово выбрать для <b>далёкого</b> предмета <b>женского</b> рода?',
             options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا', 'هَذِهِ'],
             isArabicOptions: true,
-            correctAnswer: 'تِلْكَ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какое слово выбрать для <b>близкого</b> предмета <b>мужского</b> рода?',
+            correctAnswer: 'تِلْكَ',
+            explanation: 'تِلْكَ — далёкое ж.р.' },
+          { type: 'multiple-choice', questionText: 'Какое слово выбрать для <b>близкого</b> предмета <b>мужского</b> рода?',
             options: ['هَذَا', 'هَذِهِ', 'ذَلِكَ', 'تِلْكَ'],
             isArabicOptions: true,
-            correctAnswer: 'هَذَا'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Та школа»',
+            correctAnswer: 'هَذَا',
+            explanation: 'هَذَا — близкое м.р.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'هَذَا مَسْجِدٌ وَ ذَلِكَ بَيْتٌ',
+            options: ['Это мечеть, а то — дом', 'Это дом, а то — мечеть', 'Это мечеть и дом', 'То — мечеть, а это — дом'],
+            correctAnswer: 'Это мечеть, а то — дом',
+            explanation: 'هَذَا — это (близко), ذَلِكَ — то (далеко).' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'هَذَا حِصَانٌ وَ ذَلِكَ حِمَارٌ',
+            options: ['Это лошадь, а то — осёл', 'Это осёл, а то — лошадь', 'Это лошадь и осёл', 'То — лошадь, а это — осёл'],
+            correctAnswer: 'Это лошадь, а то — осёл',
+            explanation: 'حِصَانٌ — лошадь, حِمَارٌ — осёл.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ مَدْرَسَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا'],
+            correctAnswer: 'تِلْكَ',
+            explanation: 'مَدْرَسَةٌ — женский род, далеко → تِلْكَ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ بَيْتٌ',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذِهِ'],
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'بَيْتٌ — мужской род, далеко → ذَلِكَ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Та школа»',
             isArabicTarget: true,
             words: ['تِلْكَ', 'مَدْرَسَةٌ', 'هَذِهِ', 'بَيْتٌ'],
-            correctAnswer: ['تِلْكَ', 'مَدْرَسَةٌ']
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Тот дом»',
-            isArabicTarget: true,
-            words: ['ذَلِكَ', 'بَيْتٌ', 'تِلْكَ', 'مَدْرَسَةٌ'],
-            correctAnswer: ['ذَلِكَ', 'بَيْتٌ']
-          },
-          {
-            type: 'matching',
-            questionText: 'Соедините формы:',
+            correctAnswer: ['تِلْكَ', 'مَدْرَسَةٌ'],
+            explanation: 'مَدْرَسَةٌ — женский род, далеко → تِلْكَ.' },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'تِلْكَ بَيْتٌ',
+            options: ['ذَلِكَ بَيْتٌ', 'تِلْكَ بَيْتً', 'هَذِهِ بَيْتٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ بَيْتٌ',
+            explanation: 'بَيْتٌ — мужской род. Для далёкого м.р. — ذَلِكَ.' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'تِلْكَ مَدْرَسَةٌ',
+            options: ['Та школа', 'Эта школа', 'Тот дом', 'Этот дом'],
+            correctAnswer: 'Та школа',
+            explanation: 'تِلْكَ — та (далеко, ж.р.), مَدْرَسَةٌ — школа.' },
+          { type: 'matching', questionText: 'Соедините формы с переводом:',
             pairs: [
               { id: 1, ar: 'هَذَا', ru: 'Этот (м.р.)' },
               { id: 2, ar: 'ذَلِكَ', ru: 'Тот (м.р.)' },
               { id: 3, ar: 'هَذِهِ', ru: 'Эта (ж.р.)' },
               { id: 4, ar: 'تِلْكَ', ru: 'Та (ж.р.)' }
-            ]
-          },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
-            audioText: 'تِلْكَ مَدْرَسَةٌ',
-            options: ['Та школа', 'Эта школа', 'Тот дом', 'Этот дом'],
-            correctAnswer: 'Та школа'
-          }
+            ] }
         ]
       },
 
-      // =====================================================
-      // ПОДУРОК 3: Вопросы с ذَلِكَ / تِلْكَ
-      // =====================================================
+      // ============ ПОДУРОК 3: Слова с неизменяемыми харакатами ============
       {
-        icon: '❓',
-        title: 'Вопросы с ذَلِكَ / تِلْكَ',
-        subtitle: 'مَا ذَلِكَ؟ · مَنْ ذَلِكَ؟ · أَذَلِكَ...؟',
-        description: 'Спрашиваем о далёких предметах и людях',
+        icon: '🔒',
+        title: 'Неизменяемые харакаты',
+        subtitle: 'Слова, у которых окончание не меняется',
+        description: '4 группы слов — из правил урока 2',
         questions: [
-          {
-            type: 'info',
-            icon: '💡',
-            title: 'Вопросительные конструкции',
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Узнаете, у каких слов харакаты никогда не меняются',
+              'Запомните 4 группы: местоимения, предлоги, указательные, соединительные',
+              'Поймёте, почему هَذَا и ذَلِكَ не меняют окончание',
+              'Отработаете на упражнениях'
+            ],
+            exerciseCount: 12, minutes: 4 },
+          { type: 'info', icon: '🔒', title: 'Слова с неизменяемыми харакатами',
             body: `
-              <p>Вопрос о <b>неодушевлённом</b> предмете:</p>
-              <div class="info-example">
-                <span class="info-example-ar">مَا ذَلِكَ؟</span>
-                <span class="info-example-ru">Что (это) там?</span>
-              </div>
-              <p>Вопрос о <b>человеке / живом существе</b>:</p>
-              <div class="info-example">
-                <span class="info-example-ar">مَنْ ذَلِكَ؟</span>
-                <span class="info-example-ru">Кто (это) там?</span>
-              </div>
-              <p>Вопрос-уточнение (да/нет):</p>
-              <div class="info-example">
-                <span class="info-example-ar">أَذَلِكَ كَلْبٌ؟</span>
-                <span class="info-example-ru">Это (там) собака?</span>
-              </div>
-              <p>Ответы — как обычно:</p>
-              <div class="info-example">
-                <span class="info-example-ar">نَعَمْ، ذَلِكَ كَلْبٌ</span>
-                <span class="info-example-ru">Да, то собака</span>
-              </div>
-              <div class="info-example">
-                <span class="info-example-ar">لَا، ذَلِكَ قِطٌّ</span>
-                <span class="info-example-ru">Нет, то кот</span>
-              </div>
-            `
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'مَا ذَلِكَ؟',
-            options: ['Что (это) там?', 'Кто (это) там?', 'Где это?', 'Что это здесь?'],
-            correctAnswer: 'Что (это) там?'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'مَنْ ذَلِكَ؟',
-            options: ['Кто (это) там?', 'Что (это) там?', 'Где это?', 'Кто это здесь?'],
-            correctAnswer: 'Кто (это) там?'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке вдали — кот. Какой ответ правильный?',
-            visual: '🐈',
-            arabicText: 'أَذَلِكَ كَلْبٌ؟',
-            options: ['لَا، ذَلِكَ قِطٌّ', 'نَعَمْ، ذَلِكَ كَلْبٌ'],
-            isArabicOptions: true,
-            correctAnswer: 'لَا، ذَلِكَ قِطٌّ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке вдали — собака. Какой ответ правильный?',
-            visual: '🐕',
-            arabicText: 'أَذَلِكَ كَلْبٌ؟',
-            options: ['نَعَمْ، ذَلِكَ كَلْبٌ', 'لَا، ذَلِكَ قِطٌّ'],
-            isArabicOptions: true,
-            correctAnswer: 'نَعَمْ، ذَلِكَ كَلْبٌ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какой вопрос подойдёт к ответу «ذَلِكَ نَجْمٌ»?',
-            arabicText: '___ ذَلِكَ؟ ذَلِكَ نَجْمٌ',
-            options: ['مَا', 'مَنْ', 'أَيْنَ', 'كَيْفَ'],
-            isArabicOptions: true,
-            correctAnswer: 'مَا'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какой вопрос подойдёт к ответу «ذَلِكَ مُدَرِّسٌ»?',
-            arabicText: '___ ذَلِكَ؟ ذَلِكَ مُدَرِّسٌ',
-            options: ['مَنْ', 'مَا', 'أَيْنَ', 'كَيْفَ'],
-            isArabicOptions: true,
-            correctAnswer: 'مَنْ'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Что (это) там?»',
-            isArabicTarget: true,
-            words: ['مَا', 'ذَلِكَ؟', 'مَنْ', 'هَذَا؟'],
-            correctAnswer: ['مَا', 'ذَلِكَ؟']
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Кто (это) там? То — инженер»',
-            isArabicTarget: true,
-            words: ['مَنْ', 'ذَلِكَ؟', 'ذَلِكَ', 'مُهَنْدِسٌ', 'مَا', 'طَالِبٌ'],
-            correctAnswer: ['مَنْ', 'ذَلِكَ؟', 'ذَلِكَ', 'مُهَنْدِسٌ']
-          },
-          {
-            type: 'matching',
-            questionText: 'Соедините слова:',
-            pairs: [
-              { id: 1, ar: 'مَا', ru: 'Что' },
-              { id: 2, ar: 'مَنْ', ru: 'Кто' },
-              { id: 3, ar: 'ذَلِكَ', ru: 'Тот' },
-              { id: 4, ar: 'نَعَمْ', ru: 'Да' }
-            ]
-          },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
-            audioText: 'أَذَلِكَ كَلْبٌ؟',
-            options: ['Это (там) собака?', 'Это (здесь) собака?', 'Это кот?', 'Что это?'],
-            correctAnswer: 'Это (там) собака?'
-          }
+              <p>В арабском есть <b>4 группы слов</b>, у которых окончание (харакат) <b>никогда не меняется</b>:</p>
+              <p style="margin-top: 14px;"><b>1️⃣ Местоимения</b></p>
+              <div class="info-example"><span class="info-example-ar">أَنْتَ · هُوَ · هِيَ · هُمْ</span><span class="info-example-ru">ты · он · она · они</span></div>
+              <p><b>2️⃣ Предлоги и частицы</b></p>
+              <div class="info-example"><span class="info-example-ar">وَ · نَعَمْ · فِي · مِنْ · لَا</span><span class="info-example-ru">и · да · в · из · нет</span></div>
+              <p><b>3️⃣ Указательные слова</b></p>
+              <div class="info-example"><span class="info-example-ar">هَذَا · هَذِهِ · ذَلِكَ · تِلْكَ</span><span class="info-example-ru">этот · эта · тот · та</span></div>
+              <p><b>4️⃣ Соединительные слова</b></p>
+              <div class="info-example"><span class="info-example-ar">الَّذِي · الَّتِي</span><span class="info-example-ru">который · которая</span></div>
+              <p class="info-note">📌 <b>Почему это важно?</b> Обычные слова меняют окончание в зависимости от падежа. Но эти 4 группы — <b>всегда одинаковы</b>. Например, <span class="ar">فِي</span> всегда «фи», <span class="ar">هَذَا</span> всегда «hаза» — никогда не «hазу» или «hази».</p>
+            ` },
+          { type: 'multiple-choice', questionText: 'Какая группа слов ВСЕГДА сохраняет одно и то же окончание?',
+            options: ['Местоимения, предлоги, указательные, соединительные', 'Только глаголы', 'Только прилагательные', 'Только имена'],
+            correctAnswer: 'Местоимения, предлоги, указательные, соединительные',
+            explanation: 'Именно эти 4 группы имеют неизменяемые харакаты.' },
+          { type: 'multiple-choice', questionText: 'К какой группе относится هُوَ?',
+            options: ['Местоимения', 'Предлоги', 'Указательные', 'Соединительные'],
+            correctAnswer: 'Местоимения',
+            explanation: 'هُوَ — «он», личное местоимение.' },
+          { type: 'multiple-choice', questionText: 'К какой группе относится فِي?',
+            options: ['Предлоги', 'Местоимения', 'Указательные', 'Соединительные'],
+            correctAnswer: 'Предлоги',
+            explanation: 'فِي — «в», предлог.' },
+          { type: 'multiple-choice', questionText: 'К какой группе относится ذَلِكَ?',
+            options: ['Указательные слова', 'Местоимения', 'Предлоги', 'Соединительные'],
+            correctAnswer: 'Указательные слова',
+            explanation: 'ذَلِكَ — «тот», указательное.' },
+          { type: 'multiple-choice', questionText: 'К какой группе относится الَّذِي?',
+            options: ['Соединительные слова', 'Местоимения', 'Предлоги', 'Указательные'],
+            correctAnswer: 'Соединительные слова',
+            explanation: 'الَّذِي — «который», относительное (соединительное).' },
+          { type: 'multiple-choice', questionText: 'К какой группе относится نَعَمْ?',
+            options: ['Предлоги и частицы', 'Местоимения', 'Указательные', 'Соединительные'],
+            correctAnswer: 'Предлоги и частицы',
+            explanation: 'نَعَمْ — «да», частица-предлог.' },
+          { type: 'multiple-choice', questionText: 'К какой группе относится هَذِهِ?',
+            options: ['Указательные слова', 'Местоимения', 'Предлоги', 'Соединительные'],
+            correctAnswer: 'Указательные слова',
+            explanation: 'هَذِهِ — «эта», указательное.' },
+          { type: 'multiple-choice', questionText: 'К какой группе относится هِيَ?',
+            options: ['Местоимения', 'Предлоги', 'Указательные', 'Соединительные'],
+            correctAnswer: 'Местоимения',
+            explanation: 'هِيَ — «она», местоимение.' },
+          { type: 'multiple-choice', questionText: 'К какой группе относится مِنْ?',
+            options: ['Предлоги', 'Местоимения', 'Указательные', 'Соединительные'],
+            correctAnswer: 'Предлоги',
+            explanation: 'مِنْ — «из», предлог.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное местоимение:',
+            sentence: '___ فِي الْبَيْتِ',
+            options: ['هُوَ', 'هَذَا', 'ذَلِكَ'],
+            correctAnswer: 'هُوَ',
+            explanation: 'هُوَ — «он». Это местоимение.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное слово:',
+            sentence: 'هَذَا بَيْتٌ ___ ذَلِكَ مَسْجِدٌ',
+            options: ['وَ', 'فِي', 'مِنْ'],
+            correctAnswer: 'وَ',
+            explanation: 'وَ — «и/а», соединительный предлог.' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'هَذَا مَسْجِدٌ وَ ذَلِكَ بَيْتٌ',
+            options: ['Это мечеть, а то — дом', 'Это дом, а то — мечеть', 'Это мечеть и дом', 'Это мечеть или дом'],
+            correctAnswer: 'Это мечеть, а то — дом',
+            explanation: 'هَذَا — это, ذَلِكَ — то, وَ — а/и.' }
         ]
       },
 
-      // =====================================================
-      // ПОДУРОК 4: هَذَا وَ ذَلِكَ — Практика
-      // =====================================================
+      // ============ ПОДУРОК 4: Практика — упражнения из книги ============
       {
-        icon: '🔗',
-        title: 'هَذَا وَ ذَلِكَ — Практика',
-        subtitle: 'Связка «это ..., а то ...» + новая лексика',
-        description: 'Соединяем близкое и далёкое, вводим новые слова',
+        icon: '🏆',
+        title: 'Практика',
+        subtitle: 'Все упражнения из книги',
+        description: 'Закрепляем всё, что прошли в уроке 2',
         questions: [
-          {
-            type: 'info',
-            icon: '💡',
-            title: 'Соединяем через وَ',
-            body: `
-              <p>Слово <span class="ar">وَ</span> означает <b>«и»</b> / <b>«а»</b>. Оно соединяет две части предложения:</p>
-              <div class="info-example">
-                <span class="info-example-ar">هَذَا مَسْجِدٌ وَ ذَلِكَ بَيْتٌ</span>
-                <span class="info-example-ru">Это мечеть, а то — дом</span>
-              </div>
-              <div class="info-example">
-                <span class="info-example-ar">هَذَا حِصَانٌ وَ ذَلِكَ حِمَارٌ</span>
-                <span class="info-example-ru">Это лошадь, а то — осёл</span>
-              </div>
-              <p><b>Новая лексика урока 2:</b></p>
-              <div class="info-example">
-                <span class="info-example-ar">مُهَنْدِسٌ</span>
-                <span class="info-example-ru">инженер</span>
-              </div>
-              <div class="info-example">
-                <span class="info-example-ar">حَجَرٌ</span>
-                <span class="info-example-ru">камень</span>
-              </div>
-              <div class="info-example">
-                <span class="info-example-ar">سُكَّرٌ</span>
-                <span class="info-example-ru">сахар</span>
-              </div>
-              <div class="info-example">
-                <span class="info-example-ar">لَبَنٌ</span>
-                <span class="info-example-ru">молоко</span>
-              </div>
-            `
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'مُهَنْدِسٌ',
-            options: ['Инженер', 'Учитель', 'Врач', 'Студент'],
-            correctAnswer: 'Инженер'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'حَجَرٌ',
-            options: ['Камень', 'Сахар', 'Молоко', 'Звезда'],
-            correctAnswer: 'Камень'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'سُكَّرٌ',
-            options: ['Сахар', 'Молоко', 'Камень', 'Вода'],
-            correctAnswer: 'Сахар'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'لَبَنٌ',
-            options: ['Молоко', 'Сахар', 'Вода', 'Хлеб'],
-            correctAnswer: 'Молоко'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Это дом, а то — школа»',
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Отработаете все конструкции урока на смешанных заданиях',
+              'Проверите, как различаете все 4 указательных формы',
+              'Потренируете вопросы مَا ذَلِكَ؟ / مَنْ ذَلِكَ؟ / أَذَلِكَ...؟',
+              'Закрепите новую лексику: حَجَر، سُكَّر، لَبَن، مُهَنْدِس'
+            ],
+            exerciseCount: 15, minutes: 5 },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'مَا ذَلِكَ؟ ذَلِكَ نَجْمٌ',
+            options: ['Что то? То — звезда', 'Что это? Это звезда', 'Кто то? То — звезда', 'Где звезда?'],
+            correctAnswer: 'Что то? То — звезда',
+            explanation: 'مَا ذَلِكَ؟ — «что то?» (о далёком предмете).' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذَا مَسْجِدٌ وَ ذَلِكَ بَيْتٌ',
+            options: ['Это мечеть, а то — дом', 'Это дом, а то — мечеть', 'Это мечеть и дом', 'То — мечеть, а это — дом'],
+            correctAnswer: 'Это мечеть, а то — дом',
+            explanation: 'هَذَا — это, ذَلِكَ — то.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذَا حِصَانٌ وَ ذَلِكَ حِمَارٌ',
+            options: ['Это лошадь, а то — осёл', 'Это осёл, а то — лошадь', 'Это лошадь и осёл', 'То — лошадь, а это — осёл'],
+            correctAnswer: 'Это лошадь, а то — осёл',
+            explanation: 'حِصَانٌ — лошадь, حِمَارٌ — осёл.' },
+          { type: 'multiple-choice', questionText: 'На картинке — кот вдали. Ответ:',
+            visual: '🐈', arabicText: 'أَذَلِكَ كَلْبٌ؟',
+            options: ['لَا، ذَلِكَ قِطٌّ', 'تَعَمْ، ذَلِكَ كَلْبٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'لَا، ذَلِكَ قِطٌّ',
+            explanation: 'На картинке кот, а не собака.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'مَا ذَلِكَ؟ ذَلِكَ سَرِيرٌ',
+            options: ['Что то? То — кровать', 'Что это? Это кровать', 'Кто то? То — кровать', 'Где кровать?'],
+            correctAnswer: 'Что то? То — кровать',
+            explanation: 'سَرِيرٌ — кровать (мужской род).' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'مَنْ هَذَا وَ مَنْ ذَلِكَ؟',
+            options: ['Кто это и кто то?', 'Что это и что то?', 'Кто это?', 'Кто то?'],
+            correctAnswer: 'Кто это и кто то?',
+            explanation: 'مَنْ — кто, هَذَا — это, ذَلِكَ — то.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذَا مُدَرِّسٌ وَ ذَلِكَ مُهَنْدِسٌ',
+            options: ['Это учитель, а то — инженер', 'Это инженер, а то — учитель', 'Это учитель и инженер', 'То — учитель, а это — инженер'],
+            correctAnswer: 'Это учитель, а то — инженер',
+            explanation: 'مُدَرِّسٌ — учитель, مُهَنْدِسٌ — инженер.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'مَا ذَلِكَ؟ ذَلِكَ حَجَرٌ',
+            options: ['Что то? То — камень', 'Что это? Это камень', 'Кто то? То — камень', 'Где камень?'],
+            correctAnswer: 'Что то? То — камень',
+            explanation: 'حَجَرٌ — камень (мужской род).' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذَا سُكَّرٌ وَ ذَلِكَ لَبَنٌ',
+            options: ['Это сахар, а то — молоко', 'Это молоко, а то — сахар', 'Это сахар и молоко', 'То — сахар, а это — молоко'],
+            correctAnswer: 'Это сахар, а то — молоко',
+            explanation: 'سُكَّرٌ — сахар, لَبَنٌ — молоко.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ نَجْمٌ',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذِهِ'],
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'نَجْمٌ — мужской род, далеко → ذَلِكَ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ مَدْرَسَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا'],
+            correctAnswer: 'تِلْكَ',
+            explanation: 'مَدْرَسَةٌ — женский род, далеко → تِلْكَ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное слово:',
+            sentence: 'هَذَا بَيْتٌ ___ ذَلِكَ مَسْجِدٌ',
+            options: ['وَ', 'فِي', 'مِنْ'],
+            correctAnswer: 'وَ',
+            explanation: 'وَ — «а/и».' },
+          { type: 'word-bank', questionText: 'Соберите: «Это мечеть, а то — дом»',
             isArabicTarget: true,
-            words: ['هَذَا', 'بَيْتٌ', 'وَ', 'ذَلِكَ', 'مَدْرَسَةٌ'],
-            correctAnswer: ['هَذَا', 'بَيْتٌ', 'وَ', 'ذَلِكَ', 'مَدْرَسَةٌ']
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Это лошадь, а то — осёл»',
-            isArabicTarget: true,
-            words: ['هَذَا', 'حِصَانٌ', 'وَ', 'ذَلِكَ', 'حِمَارٌ'],
-            correctAnswer: ['هَذَا', 'حِصَانٌ', 'وَ', 'ذَلِكَ', 'حِمَارٌ']
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Это сахар, а то — молоко»',
+            words: ['هَذَا', 'مَسْجِدٌ', 'وَ', 'ذَلِكَ', 'بَيْتٌ'],
+            correctAnswer: ['هَذَا', 'مَسْجِدٌ', 'وَ', 'ذَلِكَ', 'بَيْتٌ'],
+            explanation: 'Порядок: это + сущ. + وَ + то + сущ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Это сахар, а то — молоко»',
             isArabicTarget: true,
             words: ['هَذَا', 'سُكَّرٌ', 'وَ', 'ذَلِكَ', 'لَبَنٌ'],
-            correctAnswer: ['هَذَا', 'سُكَّرٌ', 'وَ', 'ذَلِكَ', 'لَبَنٌ']
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Переведите на арабский: «Это учитель, а то — инженер»',
-            options: [
-              'هَذَا مُدَرِّسٌ وَ ذَلِكَ مُهَنْدِسٌ',
-              'هَذَا مُهَنْدِسٌ وَ ذَلِكَ مُدَرِّسٌ',
-              'ذَلِكَ مُدَرِّسٌ وَ هَذَا مُهَنْدِسٌ',
-              'هَذَا طَالِبٌ وَ ذَلِكَ مُهَنْدِسٌ'
-            ],
+            correctAnswer: ['هَذَا', 'سُكَّرٌ', 'وَ', 'ذَلِكَ', 'لَبَنٌ'],
+            explanation: 'هَذَا — это, ذَلِكَ — то.' },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'ذَلِكَ مَدْرَسَةٌ',
+            options: ['تِلْكَ مَدْرَسَةٌ', 'ذَلِكَ مَدْرَسَةً', 'هَذَا مَدْرَسَةٌ'],
             isArabicOptions: true,
-            correctAnswer: 'هَذَا مُدَرِّسٌ وَ ذَلِكَ مُهَنْدِسٌ'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Вдали — камень. Что это (там)?',
-            visual: '🪨',
-            arabicText: 'مَا ذَلِكَ؟',
-            options: ['ذَلِكَ حَجَرٌ', 'ذَلِكَ سُكَّرٌ', 'ذَلِكَ لَبَنٌ', 'ذَلِكَ بَيْتٌ'],
-            isArabicOptions: true,
-            correctAnswer: 'ذَلِكَ حَجَرٌ'
-          },
-          {
-            type: 'matching',
-            questionText: 'Соедините новые слова с переводом:',
+            correctAnswer: 'تِلْكَ مَدْرَسَةٌ',
+            explanation: 'مَدْرَسَةٌ — женский род. Для далёкого ж.р. — تِلْكَ.' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'هَذَا سُكَّرٌ وَ ذَلِكَ لَبَنٌ',
+            options: ['Это сахар, а то — молоко', 'Это молоко, а то — сахар', 'Это сахар и молоко', 'То — сахар, а это — молоко'],
+            correctAnswer: 'Это сахар, а то — молоко',
+            explanation: 'سُكَّرٌ — сахар, لَبَنٌ — молоко.' },
+          { type: 'matching', questionText: 'Соедините слова с переводом:',
             pairs: [
               { id: 1, ar: 'مُهَنْدِسٌ', ru: 'Инженер' },
               { id: 2, ar: 'حَجَرٌ', ru: 'Камень' },
               { id: 3, ar: 'سُكَّرٌ', ru: 'Сахар' },
               { id: 4, ar: 'لَبَنٌ', ru: 'Молоко' }
-            ]
-          },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
-            audioText: 'هَذَا سُكَّرٌ وَ ذَلِكَ لَبَنٌ',
-            options: [
-              'Это сахар, а то — молоко',
-              'Это молоко, а то — сахар',
-              'Это камень, а то — сахар',
-              'Это сахар, а то — камень'
-            ],
-            correctAnswer: 'Это сахар, а то — молоко'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какое слово соединяет две части предложения?',
-            arabicText: 'هَذَا بَيْتٌ ___ ذَلِكَ مَسْجِدٌ',
-            options: ['وَ', 'أَ', 'مَا', 'مَنْ'],
-            isArabicOptions: true,
-            correctAnswer: 'وَ'
-          }
+            ] }
         ]
       }
     ]
   },
+
   computed: {
-    currentSubLesson() {
-      return this.subLessons[this.activeSubLesson] || null;
+    currentSubLesson() { return this.subLessons[this.activeSubLesson] || null; },
+    currentQuestion() { return this.activeQuestions[this.questionIndex] || null; },
+    completedCount() { return this.subLessonProgress.filter(Boolean).length; },
+    realQuestionCount() {
+      return this.activeQuestions.filter(q => q.type !== 'goals' && q.type !== 'info').length;
     },
-    currentQuestions() {
-      return this.currentSubLesson ? this.currentSubLesson.questions : [];
+    currentQuestionNumber() {
+      let count = 0;
+      for (let i = 0; i <= this.questionIndex && i < this.activeQuestions.length; i++) {
+        const t = this.activeQuestions[i].type;
+        if (t !== 'goals' && t !== 'info') count++;
+      }
+      return count;
     },
-    currentQuestion() {
-      return this.currentQuestions[this.questionIndex] || null;
+    isLastQuestion() {
+      for (let i = this.questionIndex + 1; i < this.activeQuestions.length; i++) {
+        if (this.activeQuestions[i].type !== 'goals') return false;
+      }
+      return true;
     },
     progressPercentage() {
-      if (!this.currentQuestions.length) return 0;
-      return (this.questionIndex / this.currentQuestions.length) * 100;
+      if (!this.realQuestionCount) return 0;
+      const current = this.currentQuestionNumber - (this.isAnswered ? 0 : 1);
+      return Math.max(0, (current / this.realQuestionCount) * 100);
+    },
+    questionParts() {
+      const q = this.currentQuestion;
+      if (!q || !q.sentence) return [];
+      return q.sentence.split('___');
     },
     canCheck() {
       const q = this.currentQuestion;
       if (!q) return false;
-      if (q.type === 'multiple-choice' || q.type === 'listening') return this.selectedOption !== null;
+      if (['multiple-choice', 'listening', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(q.type)) return this.selectedOption !== null;
       if (q.type === 'word-bank') return this.selectedWords.length > 0;
       return false;
     },
@@ -1243,9 +880,9 @@ new Vue({
       if (!this.isAnswered) return '';
       const q = this.currentQuestion;
       if (!q) return '';
-      if (q.type === 'info') return '';
+      if (q.type === 'goals' || q.type === 'info') return '';
       if (q.type === 'matching') return 'correct';
-      if (q.type === 'multiple-choice' || q.type === 'listening') {
+      if (['multiple-choice', 'listening', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(q.type)) {
         return this.selectedOption === q.correctAnswer ? 'correct' : 'wrong';
       }
       if (q.type === 'word-bank') {
@@ -1257,34 +894,175 @@ new Vue({
       const q = this.currentQuestion;
       if (!q) return '';
       if (q.type === 'matching') return 'Все пары соединены! 👍';
-      if (q.type === 'info') return '';
-      if (this.feedbackType === 'correct') return 'Отлично! 👍';
+      if (q.type === 'goals' || q.type === 'info') return '';
+      if (this.feedbackType === 'correct') return '✓ Верно!';
       const correct = Array.isArray(q.correctAnswer) ? q.correctAnswer.join(' ') : q.correctAnswer;
-      return 'Правильный ответ: ' + correct;
+      return '✗ Правильный ответ: ' + correct;
+    },
+    resultEmoji() {
+      const pct = this.resultStats.correct / this.resultStats.total;
+      if (pct >= 0.9) return '🏆';
+      if (pct >= 0.7) return '🎉';
+      if (pct >= 0.5) return '👍';
+      return '💪';
+    },
+    resultTitle() {
+      const pct = this.resultStats.correct / this.resultStats.total;
+      if (pct >= 0.9) return 'Превосходно!';
+      if (pct >= 0.7) return 'Отлично!';
+      if (pct >= 0.5) return 'Хорошо!';
+      return 'Есть над чем поработать';
+    },
+    resultSubtitle() {
+      const pct = this.resultStats.correct / this.resultStats.total;
+      if (pct >= 0.9) return 'Вы отлично усвоили материал. Продолжайте!';
+      if (pct >= 0.7) return 'Хороший результат! Немного повторите — и будет отлично.';
+      if (pct >= 0.5) return 'Основа усвоена. Стоит повторить ошибки.';
+      return 'Не расстраивайтесь — пройдите урок ещё раз!';
     }
   },
+
+  mounted() {
+    this.refreshProgress();
+    this.initSpeech();
+    try {
+      const saved = localStorage.getItem('arabic_sound_enabled');
+      if (saved !== null) this.soundEnabled = saved === '1';
+    } catch (e) {}
+  },
+
   methods: {
-    speak(text) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ar-SA';
-        u.rate = 0.8;
-        window.speechSynthesis.speak(u);
+    refreshProgress() {
+      this.subLessonProgress = this.subLessons.map((_, i) =>
+        Progress.isSubLessonComplete(LESSON_ID, i)
+      );
+    },
+    initSpeech() {
+      if (!('speechSynthesis' in window)) { this.audioSupported = false; return; }
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        this.arabicVoice = voices.find(v => v.lang.startsWith('ar')) || null;
+        this.voicesLoaded = true;
+      };
+      loadVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
       }
+    },
+    speak(text) {
+      if (!text) return;
+      if (!this.audioSupported) { this.showToast('Озвучка не поддерживается'); return; }
+      if (!this.voicesLoaded) { this.initSpeech(); this.showToast('Загружаем голоса'); return; }
+      if (!this.arabicVoice) { this.showToast('В системе нет арабского голоса'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA'; u.rate = 0.8; u.voice = this.arabicVoice;
+      u.onerror = () => this.showToast('Не удалось воспроизвести');
+      window.speechSynthesis.speak(u);
+    },
+    showToast(msg) {
+      this.audioError = msg;
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => { this.audioError = null; }, 3500);
+    },
+    initAudioCtx() {
+      if (!this.soundEnabled) return null;
+      if (!this.audioCtx) {
+        try { this.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        catch (e) { return null; }
+      }
+      if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+      return this.audioCtx;
+    },
+    playTone(freq, startOffset, duration, type = 'sine', volume = 0.15) {
+      const ctx = this.initAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        osc.connect(gain); gain.connect(ctx.destination);
+        const now = ctx.currentTime + startOffset;
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.start(now); osc.stop(now + duration);
+      } catch (e) {}
+    },
+    playSuccess() {
+      if (!this.soundEnabled) return;
+      this.playTone(523.25, 0, 0.12, 'sine', 0.12);
+      this.playTone(659.25, 0.09, 0.12, 'sine', 0.12);
+      this.playTone(783.99, 0.18, 0.22, 'sine', 0.14);
+    },
+    playError() {
+      if (!this.soundEnabled) return;
+      this.playTone(220, 0, 0.16, 'triangle', 0.15);
+      this.playTone(164.81, 0.15, 0.28, 'triangle', 0.15);
+    },
+    toggleSound() {
+      this.soundEnabled = !this.soundEnabled;
+      try { localStorage.setItem('arabic_sound_enabled', this.soundEnabled ? '1' : '0'); } catch (e) {}
+      if (this.soundEnabled) { this.initAudioCtx(); this.playSuccess(); this.showToast('🔊 Звуки включены'); }
+      else this.showToast('🔇 Звуки выключены');
+    },
+    shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    },
+    typeIcon(type) {
+      return { 'multiple-choice': '📝', 'word-bank': '🧩', 'listening': '🎧', 'matching': '🔗', 'fill-in-the-blank': '✏️', 'error-correction': '⚠️', 'make-question': '❓' }[type] || '📝';
+    },
+    typeLabel(type) {
+      return { 'multiple-choice': 'Выберите ответ', 'word-bank': 'Соберите предложение', 'listening': 'Аудирование', 'matching': 'Соедините пары', 'fill-in-the-blank': 'Вставьте слово', 'error-correction': 'Исправьте ошибку', 'make-question': 'Поставьте вопрос' }[type] || '';
     },
     startSubLesson(index) {
       this.activeSubLesson = index;
+      this.activeQuestions = this.subLessons[index].questions.map(q => {
+        const copy = JSON.parse(JSON.stringify(q));
+        if (copy.options && copy.options.length > 1) {
+          copy.options = this.shuffleArray(copy.options);
+        }
+        return copy;
+      });
       this.questionIndex = 0;
       this.hearts = 3;
+      this.correctCount = 0;
+      this.wrongQuestions = [];
       this.isAnswered = false;
+      this.reviewMode = false;
+      this.startTime = Date.now();
       this.view = 'lesson';
       this.resetTransientState();
+      this.initAudioCtx();
       this.$nextTick(() => this.initializeQuestion());
     },
-    restartSubLesson() {
-      this.startSubLesson(this.activeSubLesson);
+    startReview() {
+      if (!this.wrongQuestions.length) return;
+      const goals = this.subLessons[this.activeSubLesson].questions[0];
+      this.activeQuestions = [JSON.parse(JSON.stringify(goals)), ...this.wrongQuestions.map(q => {
+        const copy = JSON.parse(JSON.stringify(q));
+        if (copy.options && copy.options.length > 1) {
+          copy.options = this.shuffleArray(copy.options);
+        }
+        return copy;
+      })];
+      this.questionIndex = 0;
+      this.hearts = 3;
+      this.correctCount = 0;
+      this.wrongQuestions = [];
+      this.isAnswered = false;
+      this.reviewMode = true;
+      this.startTime = Date.now();
+      this.view = 'lesson';
+      this.resetTransientState();
+      this.initAudioCtx();
+      this.$nextTick(() => this.initializeQuestion());
     },
+    restartSubLesson() { this.startSubLesson(this.activeSubLesson); },
     resetTransientState() {
       this.selectedOption = null;
       this.selectedWords = [];
@@ -1300,7 +1078,7 @@ new Vue({
       const q = this.currentQuestion;
       if (!q) return;
       if (q.type === 'word-bank') {
-        this.availableWords = [...q.words].sort(() => Math.random() - 0.5);
+        this.availableWords = this.shuffleArray([...q.words]);
         this.selectedWords = [];
       } else if (q.type === 'matching') {
         this.matchingLeft = q.pairs.map(p => ({ id: p.id, text: p.ar, matched: false })).sort(() => Math.random() - 0.5);
@@ -1309,18 +1087,24 @@ new Vue({
         this.selectedRight = null;
       }
     },
-    selectOption(option) {
-      if (this.isAnswered) return;
-      this.selectedOption = option;
-    },
+    selectOption(option) { if (this.isAnswered) return; this.selectedOption = option; },
     getOptionClass(option) {
+      const classes = { 'is-disabled': this.isAnswered };
       if (!this.isAnswered) {
-        return { selected: this.selectedOption === option };
+        if (this.selectedOption === option) classes.selected = true;
+        return classes;
       }
       const q = this.currentQuestion;
-      if (option === q.correctAnswer) return 'correct';
-      if (option === this.selectedOption && option !== q.correctAnswer) return 'wrong';
-      return '';
+      if (option === q.correctAnswer) classes.correct = true;
+      else if (option === this.selectedOption) classes.wrong = true;
+      return classes;
+    },
+    getGapDisplay() {
+      const q = this.currentQuestion;
+      if (!q) return '___';
+      if (!this.isAnswered) return this.selectedOption || '___';
+      if (this.feedbackType === 'wrong') return this.selectedOption + ' → ' + q.correctAnswer;
+      return this.selectedOption;
     },
     selectWord(index) {
       if (this.isAnswered) return;
@@ -1358,15 +1142,16 @@ new Vue({
           this.matchingRight.find(i => i.id === this.selectedRight).matched = true;
           this.selectedLeft = null;
           this.selectedRight = null;
+          this.playTone(659.25, 0, 0.1, 'sine', 0.1);
           if (this.matchingLeft.every(i => i.matched)) {
             this.isAnswered = true;
+            this.correctCount++;
+            this.playSuccess();
           }
         } else {
+          this.playError();
           this.hearts--;
-          if (this.hearts <= 0) {
-            this.view = 'gameover';
-            return;
-          }
+          if (this.hearts <= 0) { this.view = 'gameover'; return; }
           const l = this.selectedLeft, r = this.selectedRight;
           this.leftShake = l;
           this.rightShake = r;
@@ -1381,35 +1166,53 @@ new Vue({
     },
     checkAnswer() {
       const q = this.currentQuestion;
-      if (!q || q.type === 'info') return;
+      if (!q) return;
       this.isAnswered = true;
       let isCorrect = false;
-      if (q.type === 'multiple-choice' || q.type === 'listening') {
+      if (['multiple-choice', 'listening', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(q.type)) {
         isCorrect = this.selectedOption === q.correctAnswer;
       } else if (q.type === 'word-bank') {
         isCorrect = this.selectedWords.join(' ') === q.correctAnswer.join(' ');
       }
-      if (!isCorrect) {
+      if (isCorrect) {
+        this.correctCount++;
+        this.playSuccess();
+      } else {
         this.hearts--;
-        if (this.hearts <= 0) {
-          this.view = 'gameover';
-        }
+        this.wrongQuestions.push(q);
+        this.playError();
+        if (this.hearts <= 0) this.view = 'gameover';
       }
     },
     nextQuestion() {
-      const q = this.currentQuestion;
-      if (!q) return;
-      if (this.questionIndex < this.currentQuestions.length - 1) {
+      if (this.questionIndex < this.activeQuestions.length - 1) {
         this.questionIndex++;
         this.isAnswered = false;
         this.resetTransientState();
         this.$nextTick(() => this.initializeQuestion());
       } else {
-        if (!this.completedSubLessons.includes(this.activeSubLesson)) {
-          this.completedSubLessons.push(this.activeSubLesson);
-        }
-        this.view = 'complete';
+        this.finishLesson();
       }
+    },
+    finishLesson() {
+      this.endTime = Date.now();
+      const seconds = Math.round((this.endTime - this.startTime) / 1000);
+      const total = this.realQuestionCount;
+      this.resultStats = { correct: this.correctCount, wrong: total - this.correctCount, total: total, seconds: seconds };
+      if (!this.reviewMode) {
+        Progress.markSubLessonComplete(LESSON_ID, this.activeSubLesson, { correct: this.correctCount, total: total });
+      }
+      const pct = this.correctCount / total;
+      if (pct >= 0.7) {
+        this.playSuccess();
+        setTimeout(() => this.playSuccess(), 400);
+      }
+      this.view = 'result';
+    },
+    formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m}:${s.toString().padStart(2, '0')}`;
     }
   }
 });
