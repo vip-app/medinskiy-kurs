@@ -22,11 +22,11 @@
             --gold-color: #ffc800;
             --purple-color: #ce82ff;
             --purple-bg: #f3e0ff;
+            --purple-shadow: #a568d8;
             --card-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
         }
 
         * { box-sizing: border-box; }
-
         html { scroll-behavior: smooth; }
 
         body {
@@ -355,6 +355,89 @@
         }
         .lesson-card:hover:not(.is-locked) .lesson-arrow { transform: translateX(4px); }
 
+        /* ---------- EXAM SECTION (НОВОЕ) ---------- */
+        .exam-section {
+            margin-top: 40px;
+            animation: fadeInUp 0.6s ease-out 0.2s backwards;
+        }
+        .exam-card {
+            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f0ff 100%);
+            border: 2px solid #e0c2ff;
+            border-radius: 20px;
+            padding: 28px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+        }
+        .exam-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--purple-color);
+            box-shadow: 0 8px 24px rgba(206, 130, 255, 0.25);
+        }
+        .exam-card::before {
+            content: '🎓';
+            position: absolute;
+            right: -20px;
+            bottom: -30px;
+            font-size: 8em;
+            opacity: 0.06;
+            pointer-events: none;
+        }
+        .exam-icon-wrap {
+            flex-shrink: 0;
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--purple-color), #b366ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2em;
+            box-shadow: 0 4px 0 var(--purple-shadow);
+        }
+        .exam-content { flex: 1; min-width: 0; position: relative; z-index: 1; }
+        .exam-title {
+            font-size: 1.5em;
+            font-weight: 900;
+            margin: 0 0 4px;
+            letter-spacing: -0.01em;
+        }
+        .exam-desc {
+            font-size: 0.98em;
+            color: var(--text-muted);
+            margin: 0 0 12px;
+            line-height: 1.4;
+        }
+        .exam-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            font-weight: 800;
+            font-size: 0.88em;
+        }
+        .exam-meta .badge {
+            background: var(--purple-bg);
+            color: var(--purple-color);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+        .exam-arrow {
+            flex-shrink: 0;
+            font-size: 1.8em;
+            color: var(--purple-color);
+            font-weight: 900;
+            transition: transform 0.2s;
+        }
+        .exam-card:hover .exam-arrow { transform: translateX(6px); }
+
         /* ---------- FOOTER ---------- */
         .footer {
             border-top: 2px solid var(--border-color);
@@ -385,6 +468,9 @@
             .lessons-grid { grid-template-columns: 1fr; }
             .section-header h2 { font-size: 1.5em; }
             .filter-pills { display: none; }
+            .exam-card { padding: 22px 18px; gap: 16px; }
+            .exam-icon-wrap { width: 60px; height: 60px; font-size: 1.8em; }
+            .exam-title { font-size: 1.25em; }
         }
         @media (max-width: 400px) {
             .lesson-card { padding: 16px; gap: 12px; }
@@ -405,6 +491,7 @@
             </a>
             <nav class="nav-links">
                 <a href="#lessons" class="nav-link active">Уроки</a>
+                <a href="exam.html" class="nav-link">Экзамен</a>
                 <a href="#" class="nav-link">Словарь</a>
                 <a href="#" class="nav-link">Профиль</a>
             </nav>
@@ -417,7 +504,7 @@
 
     <main class="container">
 
-        <!-- ===== HERO ===== -->
+        <!-- ===== HERO (без изменений) ===== -->
         <section class="hero">
             <div class="hero-text">
                 <div class="arabic-greeting">أَهْلاً وَسَهْلاً</div>
@@ -473,6 +560,28 @@
             </div>
         </section>
 
+        <!-- ===== EXAM (НОВОЕ) ===== -->
+        <section id="exam" class="exam-section">
+            <div class="section-header">
+                <h2>Финальный экзамен</h2>
+            </div>
+            <a href="exam.html" class="exam-card">
+                <div class="exam-icon-wrap">🎓</div>
+                <div class="exam-content">
+                    <h3 class="exam-title">Проверьте свои знания</h3>
+                    <p class="exam-desc">
+                        30 вопросов по всем 10 урокам: грамматика, лексика, чтение, слушание. Проверьте, насколько хорошо вы усвоили первый том Мединского курса!
+                    </p>
+                    <div class="exam-meta">
+                        <span class="badge">30 вопросов</span>
+                        <span class="badge">5 жизней</span>
+                        <span class="badge">~15 минут</span>
+                    </div>
+                </div>
+                <div class="exam-arrow">→</div>
+            </a>
+        </section>
+
     </main>
 
     <!-- ===== FOOTER ===== -->
@@ -486,94 +595,114 @@
     new Vue({
         el: '#app',
         data: {
-            streak: 3,
+            streak: 10,
             hearts: 5,
             lessons: [
                 {
                     id: 1,
-                    title: 'Приветствие и знакомство',
-                    description: 'Базовые приветствия, как представиться и спросить имя',
-                    arabic: 'التَّحِيَّات',
-                    exercises: 8,
+                    title: 'هَذَا · هَذِهِ',
+                    description: 'Указательные местоимения «это» + базовая лексика',
+                    arabic: 'الدَّرْسُ الْأَوَّلُ',
+                    exercises: 11,
                     available: true,
                     current: false,
-                    file: 'lesson/lesson1/lesson1.html'
+                    file: 'lesson1.html'
                 },
                 {
                     id: 2,
-                    title: 'Цифры и числа',
-                    description: 'Счёт от 1 до 10, базовые числа и арифметика',
-                    arabic: 'الأَرْقَام',
-                    exercises: 10,
+                    title: 'ذَلِكَ · تِلْكَ',
+                    description: 'Указательные «тот / та» + вопросы مَا/مَنْ',
+                    arabic: 'الدَّرْسُ الثَّانِي',
+                    exercises: 12,
                     available: true,
                     current: false,
                     file: 'lesson2.html'
                 },
                 {
                     id: 3,
-                    title: 'Дом и комнаты',
-                    description: 'Названия комнат, предметов интерьера и мебели',
-                    arabic: 'الْبَيْت',
-                    exercises: 9,
+                    title: 'الْـ · مَفْتُوح · وَ',
+                    description: 'Определённый артикль + прилагательные + антонимы',
+                    arabic: 'الدَّرْسُ الثَّالِثُ',
+                    exercises: 14,
                     available: true,
                     current: false,
                     file: 'lesson3.html'
                 },
                 {
                     id: 4,
-                    title: 'Еда и напитки',
-                    description: 'Лексика для кафе и ресторана, заказ еды',
-                    arabic: 'الطَّعَام',
-                    exercises: 12,
+                    title: 'فِي · عَلَى · أَيْنَ؟',
+                    description: 'Предлоги места + вопросы «где?» и «откуда?»',
+                    arabic: 'الدَّرْسُ الرَّابِعُ',
+                    exercises: 13,
                     available: true,
                     current: false,
                     file: 'lesson4.html'
                 },
                 {
                     id: 5,
-                    title: 'Семья и притяжательные местоимения',
-                    description: 'Члены семьи, суффиксы ـِي، ـكَ، ـهُ',
-                    arabic: 'الْعَائِلَة',
-                    exercises: 7,
+                    title: 'الإِضَافَة · يَا',
+                    description: 'Идафа (сопряжение) + обращение + хамза',
+                    arabic: 'الدَّرْسُ الْخَامِسُ',
+                    exercises: 13,
                     available: true,
-                    current: true,
+                    current: false,
                     file: 'lesson5.html'
                 },
                 {
                     id: 6,
-                    title: 'Глаголы и действия',
-                    description: 'Базовые глаголы настоящего времени',
-                    arabic: 'الأَفْعَال',
-                    exercises: 10,
-                    available: false,
+                    title: 'هَذِهِ · مُؤَنَّث',
+                    description: 'Женский род + вопросы لِمَنْ / مَنْ هَذِهِ',
+                    arabic: 'الدَّرْسُ السَّادِسُ',
+                    exercises: 18,
+                    available: true,
                     current: false,
                     file: 'lesson6.html'
                 },
                 {
                     id: 7,
-                    title: 'Путешествия и транспорт',
-                    description: 'Как добраться куда-либо, виды транспорта',
-                    arabic: 'السَّفَر',
-                    exercises: 11,
-                    available: false,
+                    title: 'تِلْكَ · ذَلِكَ',
+                    description: 'Дальние указательные + сравнение + новая лексика',
+                    arabic: 'الدَّرْسُ السَّابِعُ',
+                    exercises: 20,
+                    available: true,
                     current: false,
                     file: 'lesson7.html'
                 },
                 {
                     id: 8,
-                    title: 'Цвета и одежда',
-                    description: 'Описание предметов и людей, цвета',
-                    arabic: 'الأَلْوَان',
-                    exercises: 9,
-                    available: false,
+                    title: 'أَمَامَ · خَلْفَ · لِـ',
+                    description: 'Новые предлоги места + принадлежность + страны',
+                    arabic: 'الدَّرْسُ الثَّامِنُ',
+                    exercises: 18,
+                    available: true,
                     current: false,
                     file: 'lesson8.html'
+                },
+                {
+                    id: 9,
+                    title: 'النَّعْتُ · الَّذِي / الَّتِي',
+                    description: 'Согласование прилагательных + прилагательные состояния',
+                    arabic: 'الدَّرْسُ التَّاسِعُ',
+                    exercises: 20,
+                    available: true,
+                    current: false,
+                    file: 'lesson9.html'
+                },
+                {
+                    id: 10,
+                    title: 'ـِي · عِنْدَ · أَبُوكَ',
+                    description: 'Притяжательные суффиксы + عند/مع/بين + أب/أخ',
+                    arabic: 'الدَّرْسُ الْعَاشِرُ',
+                    exercises: 20,
+                    available: true,
+                    current: true,
+                    file: 'lesson10.html'
                 }
             ]
         },
         computed: {
             currentLesson() {
-                return this.lessons.find(l => l.current) || this.lessons[0];
+                return this.lessons.find(l => l.current) || this.lessons[this.lessons.length - 1];
             }
         },
         methods: {
