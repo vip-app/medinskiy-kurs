@@ -14,7 +14,6 @@
   --border-color: #e5e5e5; --correct-color: #d7ffb8; --correct-text: #58a700;
   --wrong-color: #ffdfe0; --wrong-text: #ea2b2b;
   --blue-color: #1cb0f6; --blue-bg: #ddf4ff; --gold-color: #ffc800;
-  --purple-color: #ce82ff; --purple-bg: #f3e0ff;
 }
 * { box-sizing: border-box; }
 body {
@@ -23,6 +22,23 @@ body {
   margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased;
 }
 #app { max-width: 620px; margin: 0 auto; padding: 20px; min-height: 100vh; }
+
+/* TOAST */
+.audio-toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-color); color: white;
+  padding: 12px 22px; border-radius: 12px;
+  font-weight: 700; font-size: 0.9em;
+  z-index: 1000; max-width: 90%;
+  text-align: center; line-height: 1.4;
+  animation: toastIn 0.3s ease-out;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
 
 /* MENU */
 .menu-view {
@@ -52,7 +68,7 @@ body {
   display: flex; align-items: center; gap: 10px;
   background: var(--bg-color); border-radius: 12px;
   padding: 12px 16px; margin-bottom: 20px;
-  font-size: 0.9em; font-weight: 700; color: var(--text-color);
+  font-size: 0.9em; font-weight: 700;
 }
 .menu-progress-bar {
   flex: 1; height: 10px; background: var(--border-color);
@@ -140,7 +156,6 @@ body {
   justify-content: flex-start; overflow-y: auto;
 }
 
-/* Question meta */
 .question-meta {
   display: inline-block;
   background: var(--bg-color); color: var(--text-muted);
@@ -164,6 +179,7 @@ body {
   vertical-align: middle;
 }
 .audio-btn:hover { background: var(--blue-bg); transform: scale(1.08); }
+.audio-btn:active { transform: scale(0.95); }
 .question-visual {
   font-size: 4.5em; text-align: center;
   margin: 8px 0 16px; line-height: 1;
@@ -174,7 +190,7 @@ body {
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* GOALS CARD */
+/* GOALS */
 .goals-card {
   background: linear-gradient(135deg, #fff 0%, #f0fbe8 100%);
   border: 2px solid #c8e6a0; border-radius: 16px;
@@ -204,7 +220,7 @@ body {
   font-weight: 700; text-align: center;
 }
 
-/* INFO CARD */
+/* INFO */
 .info-card {
   background: linear-gradient(135deg, #fff 0%, var(--blue-bg) 100%);
   border: 2px solid #bde7fd; border-radius: 16px;
@@ -261,7 +277,14 @@ body {
 }
 .pair-box-ru { color: var(--text-muted); font-weight: 600; font-size: 0.85em; }
 
-/* FILL-IN-THE-BLANK */
+/* FILL-IN-BLANK */
+.fill-blank-hint {
+  font-size: 0.88em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin: 10px 0 8px;
+  text-align: center;
+}
 .fill-blank-sentence {
   background: var(--blue-bg);
   border: 2px solid #bde7fd;
@@ -285,15 +308,16 @@ body {
   margin: 0 6px;
   text-align: center;
   font-weight: 800;
+  transition: all 0.2s;
 }
 .fill-blank-gap.is-correct {
   border-bottom-color: var(--correct-text);
   color: var(--correct-text);
+  border-bottom-style: solid;
 }
 .fill-blank-gap.is-wrong {
   border-bottom-color: var(--wrong-text);
   color: var(--wrong-text);
-  text-decoration: line-through;
 }
 
 /* ERROR CORRECTION */
@@ -325,48 +349,75 @@ body {
   gap: 12px; margin-top: 8px;
 }
 .option-btn {
-  padding: 14px; border: 2px solid var(--border-color);
-  border-radius: 12px; background: white;
-  font-family: inherit; font-size: 1em;
-  font-weight: 700; cursor: pointer;
-  transition: all 0.2s; text-align: center;
-  color: var(--text-color); line-height: 1.35;
-  position: relative;
+  padding: 14px;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  background: white;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  color: var(--text-color);
+  line-height: 1.35;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.option-btn:hover:not(:disabled) { background: #f0f0f0; }
+.option-btn:hover:not(.is-disabled) { background: #f0f0f0; }
 .option-btn.selected { border-color: var(--blue-color); background: var(--blue-bg); color: var(--blue-color); }
 .option-btn.correct { border-color: var(--correct-text); background: var(--correct-color); color: var(--correct-text); }
 .option-btn.wrong { border-color: var(--wrong-text); background: var(--wrong-color); color: var(--wrong-text); }
-.option-btn .arabic-text { font-size: 1.2em; color: inherit; }
-.audio-mini {
-  position: absolute; right: 8px; top: 50%;
-  transform: translateY(-50%);
-  background: none; border: none;
-  color: var(--blue-color); font-size: 0.9em;
-  cursor: pointer; opacity: 0.4;
-  transition: opacity 0.15s;
-  padding: 4px;
-}
-.option-btn:hover .audio-mini { opacity: 1; }
+.option-btn.is-disabled { cursor: not-allowed; }
+.option-btn .arabic-text { font-size: 1.2em; color: inherit; direction: rtl; }
 
 /* WORD BANK */
 .word-bank-answer {
-  min-height: 60px; border-bottom: 2px solid var(--border-color);
-  margin-bottom: 16px; display: flex; flex-wrap: wrap;
-  gap: 8px; padding-bottom: 10px; align-items: flex-start;
+  min-height: 64px;
+  border-bottom: 2px solid var(--border-color);
+  margin-bottom: 16px;
+  display: flex; flex-wrap: wrap;
+  gap: 8px; padding: 8px 4px 12px;
+  align-items: flex-start;
+  min-width: 0;
 }
-.word-bank-available { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.word-bank-answer.is-rtl,
+.word-bank-available.is-rtl { direction: rtl; }
+.word-bank-label {
+  font-size: 0.8em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.word-bank-available {
+  display: flex; flex-wrap: wrap;
+  gap: 8px; margin-top: 4px;
+  padding: 4px 0;
+}
 .word-btn {
-  padding: 10px 14px; border: 2px solid var(--border-color);
-  border-radius: 12px; background: white;
-  font-family: inherit; font-size: 1em; font-weight: 700;
-  cursor: pointer; transition: background 0.2s;
-  box-shadow: 0 2px 0 var(--border-color); color: var(--text-color);
+  padding: 10px 14px;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  background: white;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+  box-shadow: 0 2px 0 var(--border-color);
+  color: var(--text-color);
 }
 .word-btn:active:not(:disabled) { box-shadow: none; transform: translateY(2px); }
 .word-btn.arabic {
-  font-family: 'Noto Naskh Arabic', serif; direction: rtl;
-  font-size: 1.4em; line-height: 1; padding: 8px 14px;
+  font-family: 'Noto Naskh Arabic', serif;
+  direction: rtl;
+  font-size: 1.4em;
+  line-height: 1;
+  padding: 8px 14px;
 }
 .word-btn.disabled { background: #f0f0f0; color: #ccc; border-color: #e5e5e5; box-shadow: none; cursor: default; }
 
@@ -410,8 +461,7 @@ body {
   justify-content: space-between; align-items: flex-start; gap: 12px;
 }
 .feedback {
-  font-size: 0.98em; font-weight: 800; flex: 1;
-  line-height: 1.4;
+  font-size: 0.98em; font-weight: 800; flex: 1; line-height: 1.4;
 }
 .feedback.correct { color: var(--correct-text); }
 .feedback.wrong { color: var(--wrong-text); }
@@ -445,7 +495,7 @@ body {
   box-shadow: none; transform: none; cursor: not-allowed;
 }
 
-/* RESULT VIEW */
+/* RESULT */
 .result-view {
   background: white; border-radius: 20px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.08);
@@ -538,13 +588,15 @@ body {
   .matching-container { gap: 8px; }
   .matching-item { padding: 10px 6px; font-size: 0.9em; min-height: 46px; }
   .pairs-table { grid-template-columns: 1fr; }
-  .result-stats { grid-template-columns: 1fr 1fr; }
 }
 </style>
 </head>
 <body>
 
 <div id="app">
+
+  <!-- TOAST -->
+  <div v-if="audioError" class="audio-toast">{{ audioError }}</div>
 
   <!-- ============ MENU ============ -->
   <div v-if="view === 'menu'" class="menu-view">
@@ -616,7 +668,7 @@ body {
         <div class="info-body" v-html="currentQuestion.body"></div>
       </div>
 
-      <!-- NORMAL QUESTION -->
+      <!-- NORMAL -->
       <template v-else>
         <div class="question-meta">{{ typeIcon(currentQuestion.type) }} {{ typeLabel(currentQuestion.type) }} · Вопрос {{ currentQuestionNumber }} из {{ realQuestionCount }}</div>
         <div class="question-title" v-html="currentQuestion.questionText"></div>
@@ -630,12 +682,13 @@ body {
         <!-- FILL-IN-THE-BLANK -->
         <div v-if="currentQuestion.type === 'fill-in-the-blank' && currentQuestion.sentence" class="fill-blank-sentence">
           <template v-for="(part, i) in questionParts">
-            <span>{{ part }}</span>
+            <span :key="'p'+i">{{ part }}</span>
             <span
               v-if="i < questionParts.length - 1"
+              :key="'g'+i"
               class="fill-blank-gap"
               :class="{ 'is-correct': isAnswered && feedbackType === 'correct', 'is-wrong': isAnswered && feedbackType === 'wrong' }">
-              {{ isAnswered ? (feedbackType === 'wrong' ? selectedOption + ' → ' + currentQuestion.correctAnswer : selectedOption) : '___' }}
+              {{ getGapDisplay() }}
             </span>
           </template>
         </div>
@@ -643,34 +696,37 @@ body {
         <!-- VISUAL -->
         <div v-if="currentQuestion.visual" class="question-visual">{{ currentQuestion.visual }}</div>
 
-        <!-- ARABIC TEXT (for non-error/non-fill types) -->
+        <!-- ARABIC TEXT -->
         <div v-if="currentQuestion.arabicText && currentQuestion.type !== 'error-correction' && currentQuestion.type !== 'fill-in-the-blank'" class="arabic-question">
           <span class="arabic-text">{{ currentQuestion.arabicText }}</span>
           <button class="audio-btn" @click="speak(currentQuestion.arabicText)" title="Прослушать">🔊</button>
         </div>
 
-        <!-- MULTIPLE CHOICE / ERROR-CORRECTION / MAKE-QUESTION (choice variant) -->
-        <div v-if="['multiple-choice', 'error-correction', 'make-question'].includes(currentQuestion.type)" class="options-grid">
-          <button
+        <!-- HINT для fill/error -->
+        <div v-if="currentQuestion.type === 'fill-in-the-blank'" class="fill-blank-hint">
+          ✏️ Выберите слово для пропуска
+        </div>
+        <div v-else-if="currentQuestion.type === 'error-correction'" class="fill-blank-hint">
+          ⚠️ Выберите правильный вариант
+        </div>
+
+        <!-- OPTIONS (включая fill-in-the-blank) -->
+        <div v-if="['multiple-choice', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(currentQuestion.type)" class="options-grid">
+          <div
             v-for="(option, index) in currentQuestion.options"
             :key="index"
             class="option-btn"
             :class="getOptionClass(option)"
-            @click="selectOption(option)"
-            :disabled="isAnswered">
+            @click="!isAnswered && selectOption(option)">
             <span v-if="currentQuestion.isArabicOptions" class="arabic-text">{{ option }}</span>
             <span v-else>{{ option }}</span>
-            <button
-              v-if="currentQuestion.isArabicOptions"
-              class="audio-mini"
-              @click.stop="speak(option)"
-              title="Прослушать">🔊</button>
-          </button>
+          </div>
         </div>
 
         <!-- WORD BANK -->
         <div v-if="currentQuestion.type === 'word-bank'">
-          <div class="word-bank-answer">
+          <div class="word-bank-label">Ваш ответ:</div>
+          <div class="word-bank-answer" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
             <button
               v-for="(word, index) in selectedWords"
               :key="'sel-'+index"
@@ -681,7 +737,8 @@ body {
               {{ word }}
             </button>
           </div>
-          <div class="word-bank-available">
+          <div class="word-bank-label">Доступные слова:</div>
+          <div class="word-bank-available" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
             <button
               v-for="(word, index) in availableWords"
               :key="'avail-'+index"
@@ -689,7 +746,7 @@ body {
               :class="{ arabic: currentQuestion.isArabicTarget, disabled: word === null }"
               @click="selectWord(index)"
               :disabled="word === null || isAnswered">
-              {{ word }}
+              {{ word || '' }}
             </button>
           </div>
         </div>
@@ -700,15 +757,14 @@ body {
             <button class="audio-btn" style="width: 76px; height: 76px; font-size: 2em;" @click="speak(currentQuestion.audioText)" title="Прослушать">🔊</button>
           </div>
           <div class="options-grid">
-            <button
+            <div
               v-for="(option, index) in currentQuestion.options"
               :key="index"
               class="option-btn"
               :class="getOptionClass(option)"
-              @click="selectOption(option)"
-              :disabled="isAnswered">
+              @click="!isAnswered && selectOption(option)">
               {{ option }}
-            </button>
+            </div>
           </div>
         </div>
 
@@ -740,19 +796,16 @@ body {
 
     <!-- FOOTER -->
     <div class="footer">
-      <!-- GOALS: no feedback, just button -->
       <template v-if="currentQuestion && currentQuestion.type === 'goals'">
         <div class="feedback-hint">Прочитайте цели и нажмите «Начать»</div>
         <button class="check-btn" @click="nextQuestion">Начать</button>
       </template>
 
-      <!-- INFO: no feedback -->
       <template v-else-if="currentQuestion && currentQuestion.type === 'info'">
         <div class="feedback-hint">Прочитайте правило и нажмите «Дальше»</div>
         <button class="check-btn" @click="nextQuestion">Дальше</button>
       </template>
 
-      <!-- NORMAL: with feedback -->
       <template v-else-if="currentQuestion">
         <div v-if="isAnswered" class="feedback" :class="feedbackType">
           {{ feedbackText }}
@@ -843,6 +896,13 @@ new Vue({
     reviewMode: false,
     subLessonProgress: [],
 
+    // Audio
+    audioSupported: true,
+    voicesLoaded: false,
+    arabicVoice: null,
+    audioError: null,
+    _toastTimer: null,
+
     // Transient
     selectedOption: null,
     selectedWords: [],
@@ -854,13 +914,10 @@ new Vue({
     leftShake: null,
     rightShake: null,
 
-    // Result snapshot
     resultStats: { correct: 0, wrong: 0, total: 0, seconds: 0 },
 
     subLessons: [
-      // ==========================================================
-      // ПОДУРОК 1: هَذَا / هَذِهِ — основы
-      // ==========================================================
+      // ============ ПОДУРОК 1 ============
       {
         icon: '🚪',
         title: 'هَذَا и هَذِهِ',
@@ -1015,9 +1072,7 @@ new Vue({
         ]
       },
 
-      // ==========================================================
-      // ПОДУРОК 2: Мубтада, Хабар, Ма'рифа, Накира, مَا هَذَا
-      // ==========================================================
+      // ============ ПОДУРОК 2 ============
       {
         icon: '📖',
         title: 'Мубтада, Хабар, مَا هَذَا؟',
@@ -1029,8 +1084,8 @@ new Vue({
             title: 'В этом подуроке вы:',
             goals: [
               'Поймёте, что такое мубтада и хабар',
-              'Узнаете разницу между ма\'рифой (определённым) и накирой (неопределённым)',
-              'Отработаете вопрос مَا هَذَا؟ (что это?)',
+              'Узнаете разницу между ма\'рифой и накирой',
+              'Отработаете вопрос مَا هَذَا؟',
               'Узнаете, к чему применяется مَا'
             ],
             exerciseCount: 13,
@@ -1043,19 +1098,19 @@ new Vue({
             body: `
               <p>Арабское именное предложение состоит из <b>двух частей</b>:</p>
               <ul>
-                <li><b>Мубтада</b> (<span class="ar">الْمُبْتَدَأُ</span>) — «подлежащее», тема. Слово, о котором идёт речь. Стоит в начале, обычно с даммой.</li>
-                <li><b>Хабар</b> (<span class="ar">الْخَبَرُ</span>) — «сказуемое», сообщение о мубтаде. Стоит после неё.</li>
+                <li><b>Мубтада</b> (<span class="ar">الْمُبْتَدَأُ</span>) — «подлежащее», тема.</li>
+                <li><b>Хабар</b> (<span class="ar">الْخَبَرُ</span>) — «сказуемое», сообщение о мубтаде.</li>
               </ul>
               <p><b>Пример:</b></p>
               <div class="info-example"><span class="info-example-ar">هَذَا بَيْتٌ</span><span class="info-example-ru">мубтада = هَذَا, хабар = بَيْتٌ</span></div>
               <p style="margin-top: 12px;"><b>Ма'рифа и Накира:</b></p>
               <ul>
-                <li><b>Ма'рифа</b> (<span class="ar">الْمَعْرِفَةُ</span>) — определённое слово (известное). 6 видов: с <span class="ar">الـ</span>, имя, местоимение, указательное, соединительное, идафа с одним из этих.</li>
-                <li><b>Накира</b> (<span class="ar">النَّكِرَةُ</span>) — неопределённое слово (без الـ, не имя собственное).</li>
+                <li><b>Ма'рифа</b> — определённое (с الـ, имя, местоимение, указательное, соединительное, идафа).</li>
+                <li><b>Накира</b> — неопределённое (без الـ, не имя).</li>
               </ul>
-              <div class="info-example"><span class="info-example-ar">هَذَا (ма'рифа)</span><span class="info-example-ru">указательное → определённое</span></div>
-              <div class="info-example"><span class="info-example-ar">بَيْتٌ (накира)</span><span class="info-example-ru">без الـ → неопределённое</span></div>
-              <p class="info-note">📌 <b>Правило:</b> Мубтада должна быть <b>ма'рифой</b> (известным словом). Хабар обычно — <b>накира</b> (новое сообщение).</p>
+              <div class="info-example"><span class="info-example-ar">هَذَا (ма'рифа)</span><span class="info-example-ru">указательное</span></div>
+              <div class="info-example"><span class="info-example-ar">بَيْتٌ (накира)</span><span class="info-example-ru">без الـ</span></div>
+              <p class="info-note">📌 Мубтада должна быть <b>ма'рифой</b>. Хабар обычно — <b>накира</b>.</p>
             `
           },
           {
@@ -1067,7 +1122,7 @@ new Vue({
               <div class="info-example"><span class="info-example-ar">مَا هَذَا؟</span><span class="info-example-ru">Что это?</span></div>
               <div class="info-example"><span class="info-example-ar">هَذَا نَجْمٌ</span><span class="info-example-ru">Это звезда</span></div>
               <div class="info-example"><span class="info-example-ar">هَذَا مَسْجِدٌ</span><span class="info-example-ru">Это мечеть</span></div>
-              <p class="info-note">📌 <span class="ar">مَا</span> — для неразумных (предметы, животные, растения). Для людей и разумных — <span class="ar">مَنْ</span> (узнаете в следующем подуроке).</p>
+              <p class="info-note">📌 <span class="ar">مَا</span> — для неразумных (предметы, животные). Для людей — <span class="ar">مَنْ</span>.</p>
             `
           },
           {
@@ -1075,7 +1130,7 @@ new Vue({
             questionText: 'Что такое мубтада?',
             options: ['Подлежащее — тема предложения', 'Сказуемое — сообщение о теме', 'Вопросительное слово', 'Предлог'],
             correctAnswer: 'Подлежащее — тема предложения',
-            explanation: 'Мубтада (الْمُبْتَدَأُ) — «то, с чего начинается» — тема, о которой говорится в предложении.'
+            explanation: 'Мубтада (الْمُبْتَدَأُ) — «то, с чего начинается» — тема предложения.'
           },
           {
             type: 'multiple-choice',
@@ -1089,7 +1144,7 @@ new Vue({
             questionText: 'Что такое ма\'рифа?',
             options: ['Определённое (известное) слово', 'Неопределённое слово', 'Глагол', 'Предлог'],
             correctAnswer: 'Определённое (известное) слово',
-            explanation: 'Ма\'рифа — определённое. 6 видов: с الـ, имя, местоимение, указательное, соединительное, идафа с ма\'рифой.'
+            explanation: 'Ма\'рифа — определённое. 6 видов: с الـ, имя, местоимение, указательное, соединительное, идафа.'
           },
           {
             type: 'multiple-choice',
@@ -1118,7 +1173,7 @@ new Vue({
             arabicText: 'مَا',
             options: ['Что (для неодушевлённых)', 'Кто (для людей)', 'Где', 'Когда'],
             correctAnswer: 'Что (для неодушевлённых)',
-            explanation: 'مَا — «что?». Применяется к неразумным (предметы, животные).'
+            explanation: 'مَا — «что?». Применяется к неразумным.'
           },
           {
             type: 'multiple-choice',
@@ -1126,7 +1181,7 @@ new Vue({
             arabicText: 'مَا هَذَا؟',
             options: ['Что это?', 'Кто это?', 'Где это?', 'Чьё это?'],
             correctAnswer: 'Что это?',
-            explanation: 'مَا — что, هَذَا — это. Вместе: «Что это?»'
+            explanation: 'مَا — что, هَذَا — это.'
           },
           {
             type: 'fill-in-the-blank',
@@ -1134,7 +1189,7 @@ new Vue({
             sentence: '___ هَذَا؟ هَذَا نَجْمٌ',
             options: ['مَا', 'مَنْ', 'أَيْنَ'],
             correctAnswer: 'مَا',
-            explanation: 'نَجْمٌ («звезда») — неодушевлённое. Поэтому مَا.'
+            explanation: 'نَجْمٌ — неодушевлённое. Поэтому مَا.'
           },
           {
             type: 'word-bank',
@@ -1142,7 +1197,7 @@ new Vue({
             isArabicTarget: true,
             words: ['مَا', 'هَذَا؟', 'هَذَا', 'نَجْمٌ', 'مَنْ'],
             correctAnswer: ['مَا', 'هَذَا؟', 'هَذَا', 'نَجْمٌ'],
-            explanation: 'Вопрос → ответ. مَا هَذَا؟ + هَذَا نَجْمٌ.'
+            explanation: 'Вопрос → ответ.'
           },
           {
             type: 'listening',
@@ -1159,14 +1214,12 @@ new Vue({
             options: ['مَا هَذَا؟ هَذَا نَجْمٌ', 'مَنْ هَذَا؟ هَذَا كَلْبٌ', 'مَا هَذِهِ؟ هَذَا نَجْمٌ'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟ هَذَا نَجْمٌ',
-            explanation: 'نَجْمٌ — неодушевлённое, поэтому нужен вопрос مَا, а не مَنْ.'
+            explanation: 'نَجْمٌ — неодушевлённое, поэтому нужен вопрос مَا.'
           }
         ]
       },
 
-      // ==========================================================
-      // ПОДУРОК 3: مَنْ هَذَا؟ — кто это?
-      // ==========================================================
+      // ============ ПОДУРОК 3 ============
       {
         icon: '👤',
         title: 'مَنْ هَذَا؟',
@@ -1197,9 +1250,7 @@ new Vue({
               <p style="margin-top: 12px;"><b>Сравните:</b></p>
               <div class="info-example"><span class="info-example-ar">مَا هَذَا؟ هَذَا نَجْمٌ</span><span class="info-example-ru">Что это? Это звезда</span></div>
               <div class="info-example"><span class="info-example-ar">مَنْ هَذَا؟ هَذَا طَالِبٌ</span><span class="info-example-ru">Кто это? Это студент</span></div>
-              <p class="info-note">📌 <b>Запомните:</b><br>
-                <span class="ar">مَا</span> → для <b>неразумных</b> (предметы, животные)<br>
-                <span class="ar">مَنْ</span> → для <b>разумных</b> (люди)</p>
+              <p class="info-note">📌 <span class="ar">مَا</span> → неразумные, <span class="ar">مَنْ</span> → разумные (люди).</p>
               <p class="info-note-green">📖 <b>Новая лексика:</b></p>
               <div class="pairs-table">
                 <div class="pair-box"><div class="pair-box-ar">طَالِبٌ</div><div class="pair-box-ru">студент</div></div>
@@ -1217,14 +1268,14 @@ new Vue({
             arabicText: 'مَنْ',
             options: ['Кто', 'Что', 'Где', 'Когда'],
             correctAnswer: 'Кто',
-            explanation: 'مَنْ — «кто?». Используется для разумных существ (людей).'
+            explanation: 'مَنْ — «кто?». Для разумных.'
           },
           {
             type: 'multiple-choice',
             questionText: 'К кому применяется مَنْ?',
             options: ['К людям (разумным)', 'К предметам', 'К животным', 'К местам'],
             correctAnswer: 'К людям (разумным)',
-            explanation: 'В арабской грамматике «разумные» (عاقل) — это люди. Для животных и предметов используют مَا.'
+            explanation: '«Разумные» (عاقل) — это люди.'
           },
           {
             type: 'multiple-choice',
@@ -1232,7 +1283,7 @@ new Vue({
             arabicText: 'مَنْ هَذَا؟',
             options: ['Кто это?', 'Что это?', 'Где это?', 'Чьё это?'],
             correctAnswer: 'Кто это?',
-            explanation: 'مَنْ — кто, هَذَا — это. Вместе: «Кто это?»'
+            explanation: 'مَنْ — кто, هَذَا — это.'
           },
           {
             type: 'multiple-choice',
@@ -1240,7 +1291,7 @@ new Vue({
             arabicText: 'طَالِبٌ',
             options: ['Студент', 'Учитель', 'Мальчик', 'Мужчина'],
             correctAnswer: 'Студент',
-            explanation: 'طَالِبٌ — «студент / ученик».'
+            explanation: 'طَالِبٌ — «студент».'
           },
           {
             type: 'multiple-choice',
@@ -1248,7 +1299,7 @@ new Vue({
             arabicText: 'مُدَرِّسٌ',
             options: ['Учитель', 'Студент', 'Торговец', 'Мальчик'],
             correctAnswer: 'Учитель',
-            explanation: 'مُدَرِّسٌ — «учитель» (тот, кто обучает).'
+            explanation: 'مُدَرِّسٌ — «учитель».'
           },
           {
             type: 'multiple-choice',
@@ -1256,7 +1307,7 @@ new Vue({
             arabicText: 'وَلَدٌ',
             options: ['Мальчик', 'Мужчина', 'Студент', 'Учитель'],
             correctAnswer: 'Мальчик',
-            explanation: 'وَلَدٌ — «мальчик / ребёнок».'
+            explanation: 'وَلَدٌ — «мальчик».'
           },
           {
             type: 'multiple-choice',
@@ -1264,7 +1315,7 @@ new Vue({
             arabicText: 'رَجُلٌ',
             options: ['Мужчина', 'Мальчик', 'Студент', 'Торговец'],
             correctAnswer: 'Мужчина',
-            explanation: 'رَجُلٌ — «мужчина» (взрослый).'
+            explanation: 'رَجُلٌ — «мужчина».'
           },
           {
             type: 'multiple-choice',
@@ -1272,7 +1323,7 @@ new Vue({
             arabicText: 'تَاجِرٌ',
             options: ['Торговец', 'Учитель', 'Студент', 'Мужчина'],
             correctAnswer: 'Торговец',
-            explanation: 'تَاجِرٌ — «торговец / купец».'
+            explanation: 'تَاجِرٌ — «торговец».'
           },
           {
             type: 'fill-in-the-blank',
@@ -1280,7 +1331,7 @@ new Vue({
             sentence: '___ هَذَا؟ هَذَا طَالِبٌ',
             options: ['مَنْ', 'مَا', 'أَيْنَ'],
             correctAnswer: 'مَنْ',
-            explanation: 'طَالِبٌ — человек (разумный), поэтому مَنْ.'
+            explanation: 'طَالِبٌ — человек, поэтому мَنْ.'
           },
           {
             type: 'word-bank',
@@ -1288,7 +1339,7 @@ new Vue({
             isArabicTarget: true,
             words: ['مَنْ', 'هَذَا؟', 'هَذَا', 'مُدَرِّسٌ', 'مَا'],
             correctAnswer: ['مَنْ', 'هَذَا؟', 'هَذَا', 'مُدَرِّسٌ'],
-            explanation: 'Вопрос مَنْ هَذَا؟ + ответ هَذَا مُدَرِّسٌ.'
+            explanation: 'Вопрос + ответ.'
           },
           {
             type: 'multiple-choice',
@@ -1323,14 +1374,12 @@ new Vue({
             options: ['مَا هَذَا؟ هَذَا كِتَابٌ', 'مَنْ هَذَا؟ هَذَا مُدَرِّسٌ', 'مَنْ هَذِهِ؟ هَذَا كِتَابٌ'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟ هَذَا كِتَابٌ',
-            explanation: 'كِتَابٌ — неодушевлённое, поэтому нужно مَا, а не مَنْ.'
+            explanation: 'كِتَابٌ — неодушевлённое, нужно мَا.'
           }
         ]
       },
 
-      // ==========================================================
-      // ПОДУРОК 4: أَهَذَا...؟ — да/нет вопросы
-      // ==========================================================
+      // ============ ПОДУРОК 4 ============
       {
         icon: '✅',
         title: 'أَهَذَا...؟ · نَعَمْ · لَا',
@@ -1359,12 +1408,11 @@ new Vue({
               <div class="info-example"><span class="info-example-ar">أَهَذَا كِتَابٌ؟</span><span class="info-example-ru">Это книга?</span></div>
               <p style="margin-top: 12px;"><b>Ответы:</b></p>
               <ul>
-                <li><span class="ar">نَعَمْ</span> или <span class="ar">تَعَمْ</span> — <b>да</b> (в книге чаще تَعَمْ)</li>
+                <li><span class="ar">نَعَمْ</span> или <span class="ar">تَعَمْ</span> — <b>да</b></li>
                 <li><span class="ar">لَا</span> — <b>нет</b></li>
               </ul>
               <div class="info-example"><span class="info-example-ar">أَهَذَا بَيْتٌ؟ تَعَمْ، هَذَا بَيْتٌ</span><span class="info-example-ru">Это дом? Да, это дом</span></div>
               <div class="info-example"><span class="info-example-ar">أَهَذَا سَرِيرٌ؟ لَا، هَذَا كُرْسِيٌّ</span><span class="info-example-ru">Это кровать? Нет, это стул</span></div>
-              <p class="info-note">📌 <b>Порядок слов:</b> أَ + [предложение]. Частица أَ всегда стоит в начале.</p>
             `
           },
           {
@@ -1373,7 +1421,7 @@ new Vue({
             arabicText: 'أَ',
             options: ['Вопросительная (да/нет)', 'Отрицательная', 'Соединительная', 'Указательная'],
             correctAnswer: 'Вопросительная (да/нет)',
-            explanation: 'أَ в начале предложения делает его вопросом, на который отвечают да или нет.'
+            explanation: 'أَ в начале делает предложение вопросом.'
           },
           {
             type: 'multiple-choice',
@@ -1389,7 +1437,7 @@ new Vue({
             arabicText: 'تَعَمْ',
             options: ['Да', 'Нет', 'Что', 'Кто'],
             correctAnswer: 'Да',
-            explanation: 'تَعَمْ — «да» (вариант نَعَمْ, чаще в разговорной речи и в этом курсе).'
+            explanation: 'تَعَمْ — «да» (вариант نَعَمْ).'
           },
           {
             type: 'multiple-choice',
@@ -1413,7 +1461,7 @@ new Vue({
             sentence: '___ هَذَا بَيْتٌ؟',
             options: ['أَ', 'مَا', 'مَنْ'],
             correctAnswer: 'أَ',
-            explanation: 'أَ в начале + предложение = вопрос «Является ли это домом?»'
+            explanation: 'أَ + предложение = вопрос «Является ли это домом?»'
           },
           {
             type: 'multiple-choice',
@@ -1423,7 +1471,7 @@ new Vue({
             options: ['لَا، هَذَا قِطٌّ', 'تَعَمْ، هَذَا كَلْبٌ'],
             isArabicOptions: true,
             correctAnswer: 'لَا، هَذَا قِطٌّ',
-            explanation: 'На картинке кот (قِطٌّ), а не собака (كَلْبٌ). Ответ отрицательный.'
+            explanation: 'На картинке кот, а не собака.'
           },
           {
             type: 'multiple-choice',
@@ -1433,7 +1481,7 @@ new Vue({
             options: ['تَعَمْ، هَذَا كَلْبٌ', 'لَا، هَذَا قِطٌّ'],
             isArabicOptions: true,
             correctAnswer: 'تَعَمْ، هَذَا كَلْبٌ',
-            explanation: 'На картинке собака (كَلْبٌ). Ответ утвердительный.'
+            explanation: 'На картинке собака. Ответ утвердительный.'
           },
           {
             type: 'multiple-choice',
@@ -1443,7 +1491,7 @@ new Vue({
             options: ['لَا، هَذَا كُرْسِيٌّ', 'تَعَمْ، هَذَا سَرِيرٌ'],
             isArabicOptions: true,
             correctAnswer: 'لَا، هَذَا كُرْسِيٌّ',
-            explanation: 'На картинке стул (كُرْسِيٌّ), а не кровать (سَرِيرٌ). Ответ отрицательный.'
+            explanation: 'На картинке стул, а не кровать.'
           },
           {
             type: 'word-bank',
@@ -1451,7 +1499,7 @@ new Vue({
             isArabicTarget: true,
             words: ['تَعَمْ،', 'هَذَا', 'بَيْتٌ', 'لَا،', 'قَلَمٌ'],
             correctAnswer: ['تَعَمْ،', 'هَذَا', 'بَيْتٌ'],
-            explanation: 'Ответ на أَهَذَا بَيْتٌ؟ → تَعَمْ، هَذَا بَيْتٌ.'
+            explanation: 'Ответ на أَهَذَا بَيْتٌ؟'
           },
           {
             type: 'word-bank',
@@ -1467,14 +1515,12 @@ new Vue({
             audioText: 'أَهَذَا كِتَابٌ؟',
             options: ['Это книга?', 'Это не книга.', 'Что это?', 'Где книга?'],
             correctAnswer: 'Это книга?',
-            explanation: 'أَ + هَذَا كِتَابٌ = вопрос «Это книга?»'
+            explanation: 'أَ + هَذَا كِتَابٌ = вопрос.'
           }
         ]
       },
 
-      // ==========================================================
-      // ПОДУРОК 5: Практика — все упражнения из книги
-      // ==========================================================
+      // ============ ПОДУРОК 5 ============
       {
         icon: '🏆',
         title: 'Практика',
@@ -1541,7 +1587,7 @@ new Vue({
             options: ['هَذَا مُدَرِّسٌ', 'هَذَا طَالِبٌ', 'هَذَا وَلَدٌ', 'هَذَا رَجُلٌ'],
             isArabicOptions: true,
             correctAnswer: 'هَذَا مُدَرِّسٌ',
-            explanation: 'مُدَرِّسٌ — учитель. Мужской род, человек → мَنْ + هَذَا.'
+            explanation: 'مُدَرِّسٌ — учитель, человек → мَنْ.'
           },
           {
             type: 'multiple-choice',
@@ -1551,7 +1597,7 @@ new Vue({
             options: ['لَا، هَذَا قَلَمٌ', 'تَعَمْ، هَذَا مِفْتَاحٌ'],
             isArabicOptions: true,
             correctAnswer: 'لَا، هَذَا قَلَمٌ',
-            explanation: 'На картинке ручка (قَلَمٌ), а не ключ (مِفْتَاحٌ). Ответ отрицательный.'
+            explanation: 'На картинке ручка (قَلَمٌ), а не ключ.'
           },
           {
             type: 'word-bank',
@@ -1559,7 +1605,7 @@ new Vue({
             isArabicTarget: true,
             words: ['هَذَا', 'مِفْتَاحٌ', 'قَلَمٌ', 'بَابٌ'],
             correctAnswer: ['هَذَا', 'مِفْتَاحٌ'],
-            explanation: 'مِفْتَاحٌ — ключ (мужской род), поэтому هَذَا.'
+            explanation: 'مِفْتَاحٌ — ключ, мужской род.'
           },
           {
             type: 'fill-in-the-blank',
@@ -1567,7 +1613,7 @@ new Vue({
             sentence: 'هَذَا ___',
             options: ['كِتَابٌ', 'مَدْرَسَةٌ', 'نَجْمَةٌ'],
             correctAnswer: 'كِتَابٌ',
-            explanation: 'هَذَا — для мужского рода. Из вариантов كِتَابٌ — мужской род.'
+            explanation: 'هَذَا — для мужского рода. كِتَابٌ — мужской род.'
           },
           {
             type: 'fill-in-the-blank',
@@ -1575,7 +1621,7 @@ new Vue({
             sentence: 'هَذِهِ ___',
             options: ['مَدْرَسَةٌ', 'بَيْتٌ', 'كِتَابٌ'],
             correctAnswer: 'مَدْرَسَةٌ',
-            explanation: 'هَذِهِ — для женского рода. Из вариантов مَدْرَسَةٌ (на ـة) — женский род.'
+            explanation: 'هَذِهِ — для женского рода. مَدْرَسَةٌ (на ـة) — женский род.'
           },
           {
             type: 'multiple-choice',
@@ -1618,7 +1664,7 @@ new Vue({
             options: ['مَا هَذَا؟ هَذَا كِتَابٌ', 'مَنْ هَذَا؟ هَذَا قَلَمٌ', 'مَنْ هَذِهِ؟ هَذَا كِتَابٌ'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟ هَذَا كِتَابٌ',
-            explanation: 'كِتَابٌ — неодушевлённое. Вопрос должен быть مَا, а не مَنْ.'
+            explanation: 'كِتَابٌ — неодушевлённое. Вопрос должен быть мَا.'
           },
           {
             type: 'multiple-choice',
@@ -1627,7 +1673,7 @@ new Vue({
             options: ['مَا هَذَا؟', 'مَنْ هَذَا؟', 'أَهَذَا نَجْمٌ؟'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟',
-            explanation: 'نَجْمٌ — неодушевлённое, поэтому мَا. (Вариант أَهَذَا نَجْمٌ؟ тоже возможен как вопрос «Это звезда?», но самый точный ответ на «что это?» — مَا هَذَا؟)'
+            explanation: 'نَجْمٌ — неодушевлённое. Основной вопрос — مَا هَذَا؟'
           }
         ]
       }
@@ -1637,15 +1683,10 @@ new Vue({
   computed: {
     currentSubLesson() { return this.subLessons[this.activeSubLesson] || null; },
     currentQuestion() { return this.activeQuestions[this.questionIndex] || null; },
-    
-    completedCount() {
-      return this.subLessonProgress.filter(Boolean).length;
-    },
-    
+    completedCount() { return this.subLessonProgress.filter(Boolean).length; },
     realQuestionCount() {
       return this.activeQuestions.filter(q => q.type !== 'goals' && q.type !== 'info').length;
     },
-    
     currentQuestionNumber() {
       let count = 0;
       for (let i = 0; i <= this.questionIndex && i < this.activeQuestions.length; i++) {
@@ -1654,27 +1695,22 @@ new Vue({
       }
       return count;
     },
-    
     isLastQuestion() {
-      // Last if no more questions after this one
       for (let i = this.questionIndex + 1; i < this.activeQuestions.length; i++) {
         if (this.activeQuestions[i].type !== 'goals') return false;
       }
       return true;
     },
-    
     progressPercentage() {
       if (!this.realQuestionCount) return 0;
       const current = this.currentQuestionNumber - (this.isAnswered ? 0 : 1);
       return Math.max(0, (current / this.realQuestionCount) * 100);
     },
-    
     questionParts() {
       const q = this.currentQuestion;
       if (!q || !q.sentence) return [];
       return q.sentence.split('___');
     },
-    
     canCheck() {
       const q = this.currentQuestion;
       if (!q) return false;
@@ -1682,7 +1718,6 @@ new Vue({
       if (q.type === 'word-bank') return this.selectedWords.length > 0;
       return false;
     },
-    
     feedbackType() {
       if (!this.isAnswered) return '';
       const q = this.currentQuestion;
@@ -1697,7 +1732,6 @@ new Vue({
       }
       return '';
     },
-    
     feedbackText() {
       const q = this.currentQuestion;
       if (!q) return '';
@@ -1707,7 +1741,6 @@ new Vue({
       const correct = Array.isArray(q.correctAnswer) ? q.correctAnswer.join(' ') : q.correctAnswer;
       return '✗ Правильный ответ: ' + correct;
     },
-    
     resultEmoji() {
       const pct = this.resultStats.correct / this.resultStats.total;
       if (pct >= 0.9) return '🏆';
@@ -1715,7 +1748,6 @@ new Vue({
       if (pct >= 0.5) return '👍';
       return '💪';
     },
-    
     resultTitle() {
       const pct = this.resultStats.correct / this.resultStats.total;
       if (pct >= 0.9) return 'Превосходно!';
@@ -1723,73 +1755,112 @@ new Vue({
       if (pct >= 0.5) return 'Хорошо!';
       return 'Есть над чем поработать';
     },
-    
     resultSubtitle() {
       const pct = this.resultStats.correct / this.resultStats.total;
       if (pct >= 0.9) return 'Вы отлично усвоили материал. Продолжайте в том же духе!';
       if (pct >= 0.7) return 'Хороший результат! Немного повторите — и будет отлично.';
-      if (pct >= 0.5) return 'Основа усвоена. Стоит повторить ошибки, чтобы закрепить.';
-      return 'Не расстраивайтесь — пройдите урок ещё раз. У вас всё получится!';
+      if (pct >= 0.5) return 'Основа усвоена. Стоит повторить ошибки.';
+      return 'Не расстраивайтесь — пройдите урок ещё раз!';
     }
   },
-  
-  watch: {
-    currentQuestion: {
-      immediate: true,
-      handler() {
-        this.$nextTick(() => this.initializeQuestion());
-      }
-    }
-  },
-  
+
   mounted() {
     this.refreshProgress();
+    this.initAudio();
   },
-  
+
   methods: {
     refreshProgress() {
       this.subLessonProgress = this.subLessons.map((_, i) =>
         Progress.isSubLessonComplete(LESSON_ID, i)
       );
     },
-    
-    speak(text) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ar-SA';
-        u.rate = 0.8;
-        window.speechSynthesis.speak(u);
+
+    initAudio() {
+      if (!('speechSynthesis' in window)) {
+        this.audioSupported = false;
+        return;
+      }
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        this.arabicVoice = voices.find(v => v.lang.startsWith('ar')) || null;
+        this.voicesLoaded = true;
+      };
+      loadVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
       }
     },
-    
+
+    speak(text) {
+      if (!text) return;
+      if (!this.audioSupported) {
+        this.showToast('Озвучка не поддерживается браузером');
+        return;
+      }
+      if (!this.voicesLoaded) {
+        this.initAudio();
+        this.showToast('Загружаем голоса, попробуйте ещё раз');
+        return;
+      }
+      if (!this.arabicVoice) {
+        this.showToast('В системе нет арабского голоса. Установите его в настройках языка.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA';
+      u.rate = 0.8;
+      u.voice = this.arabicVoice;
+      u.onerror = (e) => {
+        console.warn('TTS error:', e);
+        this.showToast('Не удалось воспроизвести');
+      };
+      window.speechSynthesis.speak(u);
+    },
+
+    showToast(msg) {
+      this.audioError = msg;
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => { this.audioError = null; }, 3500);
+    },
+
+    shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    },
+
     typeIcon(type) {
       return {
-        'multiple-choice': '📝',
-        'word-bank': '🧩',
-        'listening': '🎧',
-        'matching': '🔗',
-        'fill-in-the-blank': '✏️',
-        'error-correction': '⚠️',
-        'make-question': '❓'
+        'multiple-choice': '📝', 'word-bank': '🧩', 'listening': '🎧',
+        'matching': '🔗', 'fill-in-the-blank': '✏️',
+        'error-correction': '⚠️', 'make-question': '❓'
       }[type] || '📝';
     },
-    
+
     typeLabel(type) {
       return {
-        'multiple-choice': 'Выберите ответ',
-        'word-bank': 'Соберите предложение',
-        'listening': 'Аудирование',
-        'matching': 'Соедините пары',
-        'fill-in-the-blank': 'Вставьте слово',
-        'error-correction': 'Исправьте ошибку',
+        'multiple-choice': 'Выберите ответ', 'word-bank': 'Соберите предложение',
+        'listening': 'Аудирование', 'matching': 'Соедините пары',
+        'fill-in-the-blank': 'Вставьте слово', 'error-correction': 'Исправьте ошибку',
         'make-question': 'Поставьте вопрос'
       }[type] || '';
     },
-    
+
     startSubLesson(index) {
       this.activeSubLesson = index;
-      this.activeQuestions = [...this.subLessons[index].questions];
+      // Deep-copy + shuffle options
+      this.activeQuestions = this.subLessons[index].questions.map(q => {
+        const copy = JSON.parse(JSON.stringify(q));
+        if (copy.options && copy.options.length > 1) {
+          copy.options = this.shuffleArray(copy.options);
+        }
+        return copy;
+      });
       this.questionIndex = 0;
       this.hearts = 3;
       this.correctCount = 0;
@@ -1799,12 +1870,19 @@ new Vue({
       this.startTime = Date.now();
       this.view = 'lesson';
       this.resetTransientState();
+      this.$nextTick(() => this.initializeQuestion());
     },
-    
+
     startReview() {
       if (!this.wrongQuestions.length) return;
       const goals = this.subLessons[this.activeSubLesson].questions[0];
-      this.activeQuestions = [goals, ...this.wrongQuestions];
+      this.activeQuestions = [JSON.parse(JSON.stringify(goals)), ...this.wrongQuestions.map(q => {
+        const copy = JSON.parse(JSON.stringify(q));
+        if (copy.options && copy.options.length > 1) {
+          copy.options = this.shuffleArray(copy.options);
+        }
+        return copy;
+      })];
       this.questionIndex = 0;
       this.hearts = 3;
       this.correctCount = 0;
@@ -1814,12 +1892,11 @@ new Vue({
       this.startTime = Date.now();
       this.view = 'lesson';
       this.resetTransientState();
+      this.$nextTick(() => this.initializeQuestion());
     },
-    
-    restartSubLesson() {
-      this.startSubLesson(this.activeSubLesson);
-    },
-    
+
+    restartSubLesson() { this.startSubLesson(this.activeSubLesson); },
+
     resetTransientState() {
       this.selectedOption = null;
       this.selectedWords = [];
@@ -1831,36 +1908,50 @@ new Vue({
       this.leftShake = null;
       this.rightShake = null;
     },
-    
+
     initializeQuestion() {
       const q = this.currentQuestion;
       if (!q) return;
       if (q.type === 'word-bank') {
-        this.availableWords = [...q.words].sort(() => Math.random() - 0.5);
+        this.availableWords = this.shuffleArray([...q.words]);
         this.selectedWords = [];
       } else if (q.type === 'matching') {
-        this.matchingLeft = q.pairs.map(p => ({ id: p.id, text: p.ar, matched: false })).sort(() => Math.random() - 0.5);
-        this.matchingRight = q.pairs.map(p => ({ id: p.id, text: p.ru, matched: false })).sort(() => Math.random() - 0.5);
+        this.matchingLeft = q.pairs.map(p => ({ id: p.id, text: p.ar, matched: false }))
+          .sort(() => Math.random() - 0.5);
+        this.matchingRight = q.pairs.map(p => ({ id: p.id, text: p.ru, matched: false }))
+          .sort(() => Math.random() - 0.5);
         this.selectedLeft = null;
         this.selectedRight = null;
       }
     },
-    
+
     selectOption(option) {
       if (this.isAnswered) return;
       this.selectedOption = option;
     },
-    
+
     getOptionClass(option) {
+      const classes = { 'is-disabled': this.isAnswered };
       if (!this.isAnswered) {
-        return { selected: this.selectedOption === option };
+        if (this.selectedOption === option) classes.selected = true;
+        return classes;
       }
       const q = this.currentQuestion;
-      if (option === q.correctAnswer) return 'correct';
-      if (option === this.selectedOption && option !== q.correctAnswer) return 'wrong';
-      return '';
+      if (option === q.correctAnswer) classes.correct = true;
+      else if (option === this.selectedOption) classes.wrong = true;
+      return classes;
     },
-    
+
+    getGapDisplay() {
+      const q = this.currentQuestion;
+      if (!q) return '___';
+      if (!this.isAnswered) return this.selectedOption || '___';
+      if (this.feedbackType === 'wrong') {
+        return this.selectedOption + ' → ' + q.correctAnswer;
+      }
+      return this.selectedOption;
+    },
+
     selectWord(index) {
       if (this.isAnswered) return;
       const word = this.availableWords[index];
@@ -1869,7 +1960,7 @@ new Vue({
         this.$set(this.availableWords, index, null);
       }
     },
-    
+
     removeWord(index) {
       if (this.isAnswered) return;
       const word = this.selectedWords[index];
@@ -1877,7 +1968,7 @@ new Vue({
       const emptyIndex = this.availableWords.indexOf(null);
       if (emptyIndex !== -1) this.$set(this.availableWords, emptyIndex, word);
     },
-    
+
     selectLeft(id) {
       if (this.isAnswered) return;
       const item = this.matchingLeft.find(i => i.id === id);
@@ -1885,7 +1976,7 @@ new Vue({
       this.selectedLeft = id;
       this.checkMatch();
     },
-    
+
     selectRight(id) {
       if (this.isAnswered) return;
       const item = this.matchingRight.find(i => i.id === id);
@@ -1893,7 +1984,7 @@ new Vue({
       this.selectedRight = id;
       this.checkMatch();
     },
-    
+
     checkMatch() {
       if (this.selectedLeft !== null && this.selectedRight !== null) {
         if (this.selectedLeft === this.selectedRight) {
@@ -1920,7 +2011,7 @@ new Vue({
         }
       }
     },
-    
+
     checkAnswer() {
       const q = this.currentQuestion;
       if (!q) return;
@@ -1931,28 +2022,26 @@ new Vue({
       } else if (q.type === 'word-bank') {
         isCorrect = this.selectedWords.join(' ') === q.correctAnswer.join(' ');
       }
-      
       if (isCorrect) {
         this.correctCount++;
       } else {
         this.hearts--;
         this.wrongQuestions.push(q);
-        if (this.hearts <= 0) {
-          this.view = 'gameover';
-        }
+        if (this.hearts <= 0) this.view = 'gameover';
       }
     },
-    
+
     nextQuestion() {
       if (this.questionIndex < this.activeQuestions.length - 1) {
         this.questionIndex++;
         this.isAnswered = false;
         this.resetTransientState();
+        this.$nextTick(() => this.initializeQuestion());
       } else {
         this.finishLesson();
       }
     },
-    
+
     finishLesson() {
       this.endTime = Date.now();
       const seconds = Math.round((this.endTime - this.startTime) / 1000);
@@ -1963,18 +2052,15 @@ new Vue({
         total: total,
         seconds: seconds
       };
-      
-      // Save progress (only if not review mode)
       if (!this.reviewMode) {
         Progress.markSubLessonComplete(LESSON_ID, this.activeSubLesson, {
           correct: this.correctCount,
           total: total
         });
       }
-      
       this.view = 'result';
     },
-    
+
     formatTime(seconds) {
       const m = Math.floor(seconds / 60);
       const s = seconds % 60;
