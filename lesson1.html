@@ -132,7 +132,7 @@ body {
 }
 .header {
   padding: 14px 20px; border-bottom: 2px solid var(--border-color);
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 10px;
 }
 .back-btn {
   background: none; border: none; font-size: 1.3em;
@@ -149,6 +149,13 @@ body {
   width: 0%; transition: width 0.3s ease;
 }
 .hearts { color: #ff4b4b; font-size: 1.1em; font-weight: 800; white-space: nowrap; }
+.sound-toggle {
+  background: none; border: none; font-size: 1.2em;
+  cursor: pointer; padding: 4px 6px;
+  border-radius: 8px; transition: background 0.15s;
+  opacity: 0.8;
+}
+.sound-toggle:hover { background: var(--bg-color); opacity: 1; }
 
 .main-content {
   flex-grow: 1; padding: 20px 24px;
@@ -595,10 +602,9 @@ body {
 
 <div id="app">
 
-  <!-- TOAST -->
   <div v-if="audioError" class="audio-toast">{{ audioError }}</div>
 
-  <!-- ============ MENU ============ -->
+  <!-- MENU -->
   <div v-if="view === 'menu'" class="menu-view">
     <a href="index.html" class="back-to-index">← К списку уроков</a>
     <div class="menu-header">
@@ -606,7 +612,6 @@ body {
       <h1 class="menu-title">Урок 1</h1>
       <div class="menu-subtitle">هَذَا · هَذِهِ · مَا هَذَا؟ · مَنْ هَذَا؟</div>
     </div>
-
     <div class="menu-progress">
       <span>📚 Пройдено</span>
       <div class="menu-progress-bar">
@@ -614,14 +619,9 @@ body {
       </div>
       <span>{{ completedCount }} / {{ subLessons.length }}</span>
     </div>
-
     <div class="sublesson-grid">
-      <div
-        v-for="(sub, i) in subLessons"
-        :key="i"
-        class="sublesson-card"
-        :class="{ completed: subLessonProgress[i] }"
-        @click="startSubLesson(i)">
+      <div v-for="(sub, i) in subLessons" :key="i" class="sublesson-card"
+           :class="{ completed: subLessonProgress[i] }" @click="startSubLesson(i)">
         <div class="sublesson-icon">{{ sub.icon }}</div>
         <div class="sublesson-content">
           <div class="sublesson-title">
@@ -639,53 +639,47 @@ body {
     </div>
   </div>
 
-  <!-- ============ LESSON ============ -->
+  <!-- LESSON -->
   <div v-if="view === 'lesson'" class="app-container">
     <div class="header">
       <button class="back-btn" @click="view = 'menu'; refreshProgress()" title="К списку">←</button>
       <div class="progress-bar">
         <div class="progress-fill" :style="{ width: progressPercentage + '%' }"></div>
       </div>
+      <button class="sound-toggle" @click="toggleSound" :title="soundEnabled ? 'Выключить звуки' : 'Включить звуки'">
+        {{ soundEnabled ? '🔊' : '🔇' }}
+      </button>
       <div class="hearts">❤️ {{ hearts }}</div>
     </div>
 
     <div class="main-content" v-if="currentQuestion">
-      <!-- GOALS -->
       <div v-if="currentQuestion.type === 'goals'" class="goals-card">
         <h3 class="goals-title">🎯 {{ currentQuestion.title }}</h3>
         <ul class="goals-list">
           <li v-for="(g, i) in currentQuestion.goals" :key="i">{{ g }}</li>
         </ul>
-        <div class="goals-meta">
-          📝 {{ currentQuestion.exerciseCount }} упражнений · ~{{ currentQuestion.minutes }} мин
-        </div>
+        <div class="goals-meta">📝 {{ currentQuestion.exerciseCount }} упражнений · ~{{ currentQuestion.minutes }} мин</div>
       </div>
 
-      <!-- INFO -->
       <div v-else-if="currentQuestion.type === 'info'" class="info-card">
         <div class="info-icon">{{ currentQuestion.icon || '💡' }}</div>
         <h3 class="info-title">{{ currentQuestion.title }}</h3>
         <div class="info-body" v-html="currentQuestion.body"></div>
       </div>
 
-      <!-- NORMAL -->
       <template v-else>
         <div class="question-meta">{{ typeIcon(currentQuestion.type) }} {{ typeLabel(currentQuestion.type) }} · Вопрос {{ currentQuestionNumber }} из {{ realQuestionCount }}</div>
         <div class="question-title" v-html="currentQuestion.questionText"></div>
 
-        <!-- ERROR CORRECTION -->
         <div v-if="currentQuestion.type === 'error-correction' && currentQuestion.wrongSentence" class="error-sentence-wrap">
           <div class="error-sentence-label">В этом предложении есть ошибка</div>
           <div class="error-sentence">{{ currentQuestion.wrongSentence }}</div>
         </div>
 
-        <!-- FILL-IN-THE-BLANK -->
         <div v-if="currentQuestion.type === 'fill-in-the-blank' && currentQuestion.sentence" class="fill-blank-sentence">
           <template v-for="(part, i) in questionParts">
             <span :key="'p'+i">{{ part }}</span>
-            <span
-              v-if="i < questionParts.length - 1"
-              :key="'g'+i"
+            <span v-if="i < questionParts.length - 1" :key="'g'+i"
               class="fill-blank-gap"
               :class="{ 'is-correct': isAnswered && feedbackType === 'correct', 'is-wrong': isAnswered && feedbackType === 'wrong' }">
               {{ getGapDisplay() }}
@@ -693,16 +687,13 @@ body {
           </template>
         </div>
 
-        <!-- VISUAL -->
         <div v-if="currentQuestion.visual" class="question-visual">{{ currentQuestion.visual }}</div>
 
-        <!-- ARABIC TEXT -->
         <div v-if="currentQuestion.arabicText && currentQuestion.type !== 'error-correction' && currentQuestion.type !== 'fill-in-the-blank'" class="arabic-question">
           <span class="arabic-text">{{ currentQuestion.arabicText }}</span>
           <button class="audio-btn" @click="speak(currentQuestion.arabicText)" title="Прослушать">🔊</button>
         </div>
 
-        <!-- HINT для fill/error -->
         <div v-if="currentQuestion.type === 'fill-in-the-blank'" class="fill-blank-hint">
           ✏️ Выберите слово для пропуска
         </div>
@@ -710,102 +701,70 @@ body {
           ⚠️ Выберите правильный вариант
         </div>
 
-        <!-- OPTIONS (включая fill-in-the-blank) -->
         <div v-if="['multiple-choice', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(currentQuestion.type)" class="options-grid">
-          <div
-            v-for="(option, index) in currentQuestion.options"
-            :key="index"
-            class="option-btn"
-            :class="getOptionClass(option)"
-            @click="!isAnswered && selectOption(option)">
+          <div v-for="(option, index) in currentQuestion.options" :key="index"
+               class="option-btn"
+               :class="getOptionClass(option)"
+               @click="!isAnswered && selectOption(option)">
             <span v-if="currentQuestion.isArabicOptions" class="arabic-text">{{ option }}</span>
             <span v-else>{{ option }}</span>
           </div>
         </div>
 
-        <!-- WORD BANK -->
         <div v-if="currentQuestion.type === 'word-bank'">
           <div class="word-bank-label">Ваш ответ:</div>
           <div class="word-bank-answer" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
-            <button
-              v-for="(word, index) in selectedWords"
-              :key="'sel-'+index"
-              class="word-btn"
-              :class="{ arabic: currentQuestion.isArabicTarget }"
-              @click="removeWord(index)"
-              :disabled="isAnswered">
-              {{ word }}
-            </button>
+            <button v-for="(word, index) in selectedWords" :key="'sel-'+index"
+                    class="word-btn" :class="{ arabic: currentQuestion.isArabicTarget }"
+                    @click="removeWord(index)" :disabled="isAnswered">{{ word }}</button>
           </div>
           <div class="word-bank-label">Доступные слова:</div>
           <div class="word-bank-available" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
-            <button
-              v-for="(word, index) in availableWords"
-              :key="'avail-'+index"
-              class="word-btn"
-              :class="{ arabic: currentQuestion.isArabicTarget, disabled: word === null }"
-              @click="selectWord(index)"
-              :disabled="word === null || isAnswered">
-              {{ word || '' }}
-            </button>
+            <button v-for="(word, index) in availableWords" :key="'avail-'+index"
+                    class="word-btn" :class="{ arabic: currentQuestion.isArabicTarget, disabled: word === null }"
+                    @click="selectWord(index)" :disabled="word === null || isAnswered">{{ word || '' }}</button>
           </div>
         </div>
 
-        <!-- LISTENING -->
         <div v-if="currentQuestion.type === 'listening'">
           <div style="display: flex; justify-content: center; margin: 20px 0;">
             <button class="audio-btn" style="width: 76px; height: 76px; font-size: 2em;" @click="speak(currentQuestion.audioText)" title="Прослушать">🔊</button>
           </div>
           <div class="options-grid">
-            <div
-              v-for="(option, index) in currentQuestion.options"
-              :key="index"
-              class="option-btn"
-              :class="getOptionClass(option)"
-              @click="!isAnswered && selectOption(option)">
-              {{ option }}
-            </div>
+            <div v-for="(option, index) in currentQuestion.options" :key="index"
+                 class="option-btn" :class="getOptionClass(option)"
+                 @click="!isAnswered && selectOption(option)">{{ option }}</div>
           </div>
         </div>
 
-        <!-- MATCHING -->
         <div v-if="currentQuestion.type === 'matching'" class="matching-container">
           <div class="matching-column">
-            <div
-              v-for="item in matchingLeft"
-              :key="'l-'+item.id"
-              class="matching-item"
-              :class="{ selected: selectedLeft === item.id, matched: item.matched, shake: leftShake === item.id }"
-              @click="selectLeft(item.id)">
+            <div v-for="item in matchingLeft" :key="'l-'+item.id"
+                 class="matching-item"
+                 :class="{ selected: selectedLeft === item.id, matched: item.matched, shake: leftShake === item.id }"
+                 @click="selectLeft(item.id)">
               <span class="arabic-text" style="font-size: 1.05em; color: inherit;">{{ item.text }}</span>
             </div>
           </div>
           <div class="matching-column">
-            <div
-              v-for="item in matchingRight"
-              :key="'r-'+item.id"
-              class="matching-item"
-              :class="{ selected: selectedRight === item.id, matched: item.matched, shake: rightShake === item.id }"
-              @click="selectRight(item.id)">
-              {{ item.text }}
-            </div>
+            <div v-for="item in matchingRight" :key="'r-'+item.id"
+                 class="matching-item"
+                 :class="{ selected: selectedRight === item.id, matched: item.matched, shake: rightShake === item.id }"
+                 @click="selectRight(item.id)">{{ item.text }}</div>
           </div>
         </div>
       </template>
     </div>
 
-    <!-- FOOTER -->
     <div class="footer">
       <template v-if="currentQuestion && currentQuestion.type === 'goals'">
         <div class="feedback-hint">Прочитайте цели и нажмите «Начать»</div>
         <button class="check-btn" @click="nextQuestion">Начать</button>
       </template>
-
       <template v-else-if="currentQuestion && currentQuestion.type === 'info'">
         <div class="feedback-hint">Прочитайте правило и нажмите «Дальше»</div>
         <button class="check-btn" @click="nextQuestion">Дальше</button>
       </template>
-
       <template v-else-if="currentQuestion">
         <div v-if="isAnswered" class="feedback" :class="feedbackType">
           {{ feedbackText }}
@@ -814,27 +773,21 @@ body {
         <div v-else class="feedback-hint">
           {{ currentQuestion.type === 'matching' ? 'Соедините все пары' : 'Выберите ответ и нажмите «Проверить»' }}
         </div>
-
-        <button
-          v-if="!isAnswered && currentQuestion.type !== 'matching'"
-          class="check-btn" :disabled="!canCheck" @click="checkAnswer">Проверить</button>
-
-        <button
-          v-else-if="isAnswered"
-          class="check-btn" @click="nextQuestion"
-          :style="{ backgroundColor: feedbackType === 'wrong' ? '#ea2b2b' : 'var(--primary-color)', boxShadow: feedbackType === 'wrong' ? '0 4px 0 #c22020' : '' }">
+        <button v-if="!isAnswered && currentQuestion.type !== 'matching'"
+                class="check-btn" :disabled="!canCheck" @click="checkAnswer">Проверить</button>
+        <button v-else-if="isAnswered" class="check-btn" @click="nextQuestion"
+                :style="{ backgroundColor: feedbackType === 'wrong' ? '#ea2b2b' : 'var(--primary-color)', boxShadow: feedbackType === 'wrong' ? '0 4px 0 #c22020' : '' }">
           {{ isLastQuestion ? 'Завершить' : 'Продолжить' }}
         </button>
       </template>
     </div>
   </div>
 
-  <!-- ============ RESULT ============ -->
+  <!-- RESULT -->
   <div v-if="view === 'result'" class="result-view">
     <div class="result-emoji">{{ resultEmoji }}</div>
     <h1 class="result-title">{{ resultTitle }}</h1>
     <p class="result-subtitle">{{ resultSubtitle }}</p>
-
     <div class="result-stats">
       <div class="stat-card">
         <div class="stat-value correct">{{ resultStats.correct }}/{{ resultStats.total }}</div>
@@ -853,18 +806,16 @@ body {
         <div class="stat-label">Время</div>
       </div>
     </div>
-
     <div class="result-actions">
-      <button
-        v-if="wrongQuestions.length > 0"
-        class="btn-review btn-primary"
-        @click="startReview">🔁 Повторить ошибки ({{ wrongQuestions.length }})</button>
+      <button v-if="wrongQuestions.length > 0" class="btn-review btn-primary" @click="startReview">
+        🔁 Повторить ошибки ({{ wrongQuestions.length }})
+      </button>
       <button class="btn-primary" @click="restartSubLesson">↻ Пройти заново</button>
       <button class="btn-secondary" @click="view = 'menu'; refreshProgress()">← К списку подуроков</button>
     </div>
   </div>
 
-  <!-- ============ GAMEOVER ============ -->
+  <!-- GAMEOVER -->
   <div v-if="view === 'gameover'" class="gameover-view">
     <div class="gameover-emoji">💔</div>
     <h1 class="gameover-title">Жизни закончились</h1>
@@ -902,6 +853,10 @@ new Vue({
     arabicVoice: null,
     audioError: null,
     _toastTimer: null,
+
+    // Sounds (Web Audio API)
+    audioCtx: null,
+    soundEnabled: true,
 
     // Transient
     selectedOption: null,
@@ -955,120 +910,71 @@ new Vue({
                 <span class="ar">مَدْرَسَةٌ، سَيَّارَةٌ، غُرْفَةٌ</span></p>
             `
           },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'هَذَا',
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'هَذَا',
             options: ['Это (м.р.)', 'Это (ж.р.)', 'Тот (м.р.)', 'Та (ж.р.)'],
             correctAnswer: 'Это (м.р.)',
-            explanation: 'هَذَا — указательное местоимение мужского рода, «этот / это».'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'هَذِهِ',
+            explanation: 'هَذَا — указательное местоимение мужского рода, «этот / это».' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'هَذِهِ',
             options: ['Это (ж.р.)', 'Это (м.р.)', 'Та (ж.р.)', 'Тот (м.р.)'],
             correctAnswer: 'Это (ж.р.)',
-            explanation: 'هَذِهِ — указательное местоимение женского рода, «эта / это».'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'بَيْتٌ',
+            explanation: 'هَذِهِ — указательное местоимение женского рода, «эта / это».' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'بَيْتٌ',
             options: ['Дом', 'Школа', 'Дверь', 'Ключ'],
             correctAnswer: 'Дом',
-            explanation: 'بَيْتٌ — «дом», слово мужского рода.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'مَدْرَسَةٌ',
+            explanation: 'بَيْتٌ — «дом», слово мужского рода.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'مَدْرَسَةٌ',
             options: ['Школа', 'Дом', 'Мечеть', 'Книга'],
             correctAnswer: 'Школа',
-            explanation: 'مَدْرَسَةٌ — «школа», слово женского рода (оканчивается на ـة).'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какой признак чаще всего указывает на женский род?',
+            explanation: 'مَدْرَسَةٌ — «школа», слово женского рода (оканчивается на ـة).' },
+          { type: 'multiple-choice', questionText: 'Какой признак чаще всего указывает на женский род?',
             options: ['Окончание ـة (та-марбута)', 'Окончание ـٌ (танвин)', 'Отсутствие артикля', 'Начало на ب'],
             correctAnswer: 'Окончание ـة (та-марбута)',
-            explanation: 'Большинство слов женского рода оканчиваются на ـة. Но есть исключения (например, يَدٌ «рука» — женского рода, хотя без ـة).'
-          },
-          {
-            type: 'fill-in-the-blank',
-            questionText: 'Вставьте правильное указательное местоимение:',
+            explanation: 'Большинство слов женского рода оканчиваются на ـة. Но есть исключения (например, يَدٌ «рука» — женского рода, хотя без ـة).' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное местоимение:',
             sentence: '___ بَيْتٌ',
             options: ['هَذَا', 'هَذِهِ', 'ذَلِكَ'],
             correctAnswer: 'هَذَا',
-            explanation: 'بَيْتٌ — мужской род (нет ـة), поэтому هَذَا.'
-          },
-          {
-            type: 'fill-in-the-blank',
-            questionText: 'Вставьте правильное указательное местоимение:',
+            explanation: 'بَيْتٌ — мужской род (нет ـة), поэтому هَذَا.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное местоимение:',
             sentence: '___ مَدْرَسَةٌ',
             options: ['هَذَا', 'هَذِهِ', 'تِلْكَ'],
             correctAnswer: 'هَذِهِ',
-            explanation: 'مَدْرَسَةٌ — женский род (оканчивается на ـة), поэтому هَذِهِ.'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Это дом»',
+            explanation: 'مَدْرَسَةٌ — женский род (оканчивается на ـة), поэтому هَذِهِ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Это дом»',
             isArabicTarget: true,
             words: ['هَذَا', 'بَيْتٌ', 'هَذِهِ', 'مَدْرَسَةٌ'],
             correctAnswer: ['هَذَا', 'بَيْتٌ'],
-            explanation: 'Порядок слов в арабском: указательное + существительное.'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Это школа»',
+            explanation: 'Порядок слов в арабском: указательное + существительное.' },
+          { type: 'word-bank', questionText: 'Соберите: «Это школа»',
             isArabicTarget: true,
             words: ['هَذِهِ', 'مَدْرَسَةٌ', 'هَذَا', 'بَيْتٌ'],
             correctAnswer: ['هَذِهِ', 'مَدْرَسَةٌ'],
-            explanation: 'مَدْرَسَةٌ — женский род, поэтому هَذِهِ.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Выберите правильную форму:',
-            arabicText: '___ بَابٌ',
+            explanation: 'مَدْرَسَةٌ — женский род, поэтому هَذِهِ.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильную форму:', arabicText: '___ بَابٌ',
             options: ['هَذَا', 'هَذِهِ'],
             isArabicOptions: true,
             correctAnswer: 'هَذَا',
-            explanation: 'بَابٌ — мужской род, нужна форма هَذَا.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Выберите правильную форму:',
-            arabicText: '___ نَجْمٌ',
+            explanation: 'بَابٌ — мужской род, нужна форма هَذَا.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильную форму:', arabicText: '___ نَجْمٌ',
             options: ['هَذَا', 'هَذِهِ'],
             isArabicOptions: true,
             correctAnswer: 'هَذَا',
-            explanation: 'نَجْمٌ («звезда») — мужской род, поэтому هَذَا.'
-          },
-          {
-            type: 'error-correction',
-            questionText: 'Найдите ошибку и выберите правильный вариант:',
+            explanation: 'نَجْمٌ («звезда») — мужской род, поэтому هَذَا.' },
+          { type: 'error-correction', questionText: 'Найдите ошибку и выберите правильный вариант:',
             wrongSentence: 'هَذَا مَدْرَسَةٌ',
             options: ['هَذِهِ مَدْرَسَةٌ', 'هَذَا مَدْرَسَةً', 'هَذَا الْمَدْرَسَةُ'],
             isArabicOptions: true,
             correctAnswer: 'هَذِهِ مَدْرَسَةٌ',
-            explanation: 'مَدْرَسَةٌ — женский род, поэтому هَذِهِ (а не هَذَا).'
-          },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
+            explanation: 'مَدْرَسَةٌ — женский род, поэтому هَذِهِ (а не هَذَا).' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
             audioText: 'هَذَا كِتَابٌ',
             options: ['Это книга', 'Это ручка', 'Это ключ', 'Это дверь'],
             correctAnswer: 'Это книга',
-            explanation: 'كِتَابٌ — «книга», мужской род, هَذَا.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'قَلَمٌ',
+            explanation: 'كِتَابٌ — «книга», мужской род, هَذَا.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'قَلَمٌ',
             options: ['Ручка', 'Книга', 'Стол', 'Стул'],
             correctAnswer: 'Ручка',
-            explanation: 'قَلَمٌ — «ручка» (для письма), мужской род.'
-          }
+            explanation: 'قَلَمٌ — «ручка» (для письма), мужской род.' }
         ]
       },
 
@@ -1125,97 +1031,59 @@ new Vue({
               <p class="info-note">📌 <span class="ar">مَا</span> — для неразумных (предметы, животные). Для людей — <span class="ar">مَنْ</span>.</p>
             `
           },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что такое мубтада?',
+          { type: 'multiple-choice', questionText: 'Что такое мубтада?',
             options: ['Подлежащее — тема предложения', 'Сказуемое — сообщение о теме', 'Вопросительное слово', 'Предлог'],
             correctAnswer: 'Подлежащее — тема предложения',
-            explanation: 'Мубтада (الْمُبْتَدَأُ) — «то, с чего начинается» — тема предложения.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что такое хабар?',
+            explanation: 'Мубтада (الْمُبْتَدَأُ) — «то, с чего начинается» — тема предложения.' },
+          { type: 'multiple-choice', questionText: 'Что такое хабар?',
             options: ['Сказуемое — сообщение о мубтаде', 'Подлежащее', 'Вопросительное слово', 'Указательное слово'],
             correctAnswer: 'Сказуемое — сообщение о мубтаде',
-            explanation: 'Хабар (الْخَبَرُ) — «известие» — то, что сообщается о мубтаде.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что такое ма\'рифа?',
+            explanation: 'Хабар (الْخَبَرُ) — «известие» — то, что сообщается о мубтаде.' },
+          { type: 'multiple-choice', questionText: 'Что такое ма\'рифа?',
             options: ['Определённое (известное) слово', 'Неопределённое слово', 'Глагол', 'Предлог'],
             correctAnswer: 'Определённое (известное) слово',
-            explanation: 'Ма\'рифа — определённое. 6 видов: с الـ, имя, местоимение, указательное, соединительное, идафа.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что такое накира?',
+            explanation: 'Ма\'рифа — определённое. 6 видов: с الـ, имя, местоимение, указательное, соединительное, идафа.' },
+          { type: 'multiple-choice', questionText: 'Что такое накира?',
             options: ['Неопределённое (неизвестное) слово', 'Определённое слово', 'Прилагательное', 'Частица'],
             correctAnswer: 'Неопределённое (неизвестное) слово',
-            explanation: 'Накира — неопределённое. Всё, что не входит в 6 видов ма\'рифы.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Слово هَذَا — это ма\'рифа или накира?',
+            explanation: 'Накира — неопределённое. Всё, что не входит в 6 видов ма\'рифы.' },
+          { type: 'multiple-choice', questionText: 'Слово هَذَا — это ма\'рифа или накира?',
             options: ['Ма\'рифа', 'Накира'],
             correctAnswer: 'Ма\'рифа',
-            explanation: 'Указательное местоимение — один из 6 видов ма\'рифы.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Слово بَيْتٌ — это ма\'рифа или накира?',
+            explanation: 'Указательное местоимение — один из 6 видов ма\'рифы.' },
+          { type: 'multiple-choice', questionText: 'Слово بَيْتٌ — это ма\'рифа или накира?',
             options: ['Накира', 'Ма\'рифа'],
             correctAnswer: 'Накира',
-            explanation: 'بَيْتٌ — без الـ, не имя собственное → неопределённое (накира).'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'مَا',
+            explanation: 'بَيْتٌ — без الـ, не имя собственное → неопределённое (накира).' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'مَا',
             options: ['Что (для неодушевлённых)', 'Кто (для людей)', 'Где', 'Когда'],
             correctAnswer: 'Что (для неодушевлённых)',
-            explanation: 'مَا — «что?». Применяется к неразумным.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Как переводится:',
-            arabicText: 'مَا هَذَا؟',
+            explanation: 'مَا — «что?». Применяется к неразумным.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:', arabicText: 'مَا هَذَا؟',
             options: ['Что это?', 'Кто это?', 'Где это?', 'Чьё это?'],
             correctAnswer: 'Что это?',
-            explanation: 'مَا — что, هَذَا — это.'
-          },
-          {
-            type: 'fill-in-the-blank',
-            questionText: 'Вставьте вопросительное слово:',
+            explanation: 'مَا — что, هَذَا — это.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте вопросительное слово:',
             sentence: '___ هَذَا؟ هَذَا نَجْمٌ',
             options: ['مَا', 'مَنْ', 'أَيْنَ'],
             correctAnswer: 'مَا',
-            explanation: 'نَجْمٌ — неодушевлённое. Поэтому مَا.'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Что это? Это звезда»',
+            explanation: 'نَجْمٌ — неодушевлённое. Поэтому مَا.' },
+          { type: 'word-bank', questionText: 'Соберите: «Что это? Это звезда»',
             isArabicTarget: true,
             words: ['مَا', 'هَذَا؟', 'هَذَا', 'نَجْمٌ', 'مَنْ'],
             correctAnswer: ['مَا', 'هَذَا؟', 'هَذَا', 'نَجْمٌ'],
-            explanation: 'Вопрос → ответ.'
-          },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
+            explanation: 'Вопрос → ответ.' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
             audioText: 'مَا هَذَا؟',
             options: ['Что это?', 'Кто это?', 'Где это?', 'Как это?'],
             correctAnswer: 'Что это?',
-            explanation: 'مَا — «что», هَذَا — «это».'
-          },
-          {
-            type: 'error-correction',
-            questionText: 'Найдите ошибку в диалоге:',
+            explanation: 'مَا — «что», هَذَا — «это».' },
+          { type: 'error-correction', questionText: 'Найдите ошибку в диалоге:',
             wrongSentence: 'مَنْ هَذَا؟ هَذَا نَجْمٌ',
             options: ['مَا هَذَا؟ هَذَا نَجْمٌ', 'مَنْ هَذَا؟ هَذَا كَلْبٌ', 'مَا هَذِهِ؟ هَذَا نَجْمٌ'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟ هَذَا نَجْمٌ',
-            explanation: 'نَجْمٌ — неодушевлённое, поэтому нужен вопрос مَا.'
-          }
+            explanation: 'نَجْمٌ — неодушевлённое, поэтому нужен вопрос مَا.' }
         ]
       },
 
@@ -1262,120 +1130,69 @@ new Vue({
               </div>
             `
           },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'مَنْ',
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'مَنْ',
             options: ['Кто', 'Что', 'Где', 'Когда'],
             correctAnswer: 'Кто',
-            explanation: 'مَنْ — «кто?». Для разумных.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'К кому применяется مَنْ?',
+            explanation: 'مَنْ — «кто?». Для разумных.' },
+          { type: 'multiple-choice', questionText: 'К кому применяется مَنْ?',
             options: ['К людям (разумным)', 'К предметам', 'К животным', 'К местам'],
             correctAnswer: 'К людям (разумным)',
-            explanation: '«Разумные» (عاقل) — это люди.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Как переводится:',
-            arabicText: 'مَنْ هَذَا؟',
+            explanation: '«Разумные» (عاقل) — это люди.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:', arabicText: 'مَنْ هَذَا؟',
             options: ['Кто это?', 'Что это?', 'Где это?', 'Чьё это?'],
             correctAnswer: 'Кто это?',
-            explanation: 'مَنْ — кто, هَذَا — это.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'طَالِبٌ',
+            explanation: 'مَنْ — кто, هَذَا — это.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'طَالِبٌ',
             options: ['Студент', 'Учитель', 'Мальчик', 'Мужчина'],
             correctAnswer: 'Студент',
-            explanation: 'طَالِبٌ — «студент».'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'مُدَرِّسٌ',
+            explanation: 'طَالِبٌ — «студент».' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'مُدَرِّسٌ',
             options: ['Учитель', 'Студент', 'Торговец', 'Мальчик'],
             correctAnswer: 'Учитель',
-            explanation: 'مُدَرِّسٌ — «учитель».'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'وَلَدٌ',
+            explanation: 'مُدَرِّسٌ — «учитель».' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'وَلَدٌ',
             options: ['Мальчик', 'Мужчина', 'Студент', 'Учитель'],
             correctAnswer: 'Мальчик',
-            explanation: 'وَلَدٌ — «мальчик».'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'رَجُلٌ',
+            explanation: 'وَلَدٌ — «мальчик».' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'رَجُلٌ',
             options: ['Мужчина', 'Мальчик', 'Студент', 'Торговец'],
             correctAnswer: 'Мужчина',
-            explanation: 'رَجُلٌ — «мужчина».'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'تَاجِرٌ',
+            explanation: 'رَجُلٌ — «мужчина».' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'تَاجِرٌ',
             options: ['Торговец', 'Учитель', 'Студент', 'Мужчина'],
             correctAnswer: 'Торговец',
-            explanation: 'تَاجِرٌ — «торговец».'
-          },
-          {
-            type: 'fill-in-the-blank',
-            questionText: 'Вставьте правильное вопросительное слово:',
+            explanation: 'تَاجِرٌ — «торговец».' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное вопросительное слово:',
             sentence: '___ هَذَا؟ هَذَا طَالِبٌ',
             options: ['مَنْ', 'مَا', 'أَيْنَ'],
             correctAnswer: 'مَنْ',
-            explanation: 'طَالِبٌ — человек, поэтому мَنْ.'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Кто это? Это учитель»',
+            explanation: 'طَالِبٌ — человек, поэтому мَنْ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Кто это? Это учитель»',
             isArabicTarget: true,
             words: ['مَنْ', 'هَذَا؟', 'هَذَا', 'مُدَرِّسٌ', 'مَا'],
             correctAnswer: ['مَنْ', 'هَذَا؟', 'هَذَا', 'مُدَرِّسٌ'],
-            explanation: 'Вопрос + ответ.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какой вопрос подойдёт к ответу:',
-            arabicText: 'هَذَا رَجُلٌ',
+            explanation: 'Вопрос + ответ.' },
+          { type: 'multiple-choice', questionText: 'Какой вопрос подойдёт к ответу:', arabicText: 'هَذَا رَجُلٌ',
             options: ['مَنْ هَذَا؟', 'مَا هَذَا؟', 'أَهَذَا رَجُلٌ؟'],
             isArabicOptions: true,
             correctAnswer: 'مَنْ هَذَا؟',
-            explanation: 'رَجُلٌ — человек, поэтому мَنْ.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какой вопрос подойдёт к ответу:',
-            arabicText: 'هَذَا بَيْتٌ',
+            explanation: 'رَجُلٌ — человек, поэтому мَنْ.' },
+          { type: 'multiple-choice', questionText: 'Какой вопрос подойдёт к ответу:', arabicText: 'هَذَا بَيْتٌ',
             options: ['مَا هَذَا؟', 'مَنْ هَذَا؟', 'أَهَذَا بَيْتٌ؟'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟',
-            explanation: 'بَيْتٌ — неодушевлённое, поэтому مَا.'
-          },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
+            explanation: 'بَيْتٌ — неодушевлённое, поэтому مَا.' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
             audioText: 'مَنْ هَذَا؟',
             options: ['Кто это?', 'Что это?', 'Где это?', 'Как это?'],
             correctAnswer: 'Кто это?',
-            explanation: 'مَنْ — «кто», هَذَا — «это».'
-          },
-          {
-            type: 'error-correction',
-            questionText: 'Найдите ошибку в вопросе:',
+            explanation: 'مَنْ — «кто», هَذَا — «это».' },
+          { type: 'error-correction', questionText: 'Найдите ошибку в вопросе:',
             wrongSentence: 'مَنْ هَذَا؟ هَذَا كِتَابٌ',
             options: ['مَا هَذَا؟ هَذَا كِتَابٌ', 'مَنْ هَذَا؟ هَذَا مُدَرِّسٌ', 'مَنْ هَذِهِ؟ هَذَا كِتَابٌ'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟ هَذَا كِتَابٌ',
-            explanation: 'كِتَابٌ — неодушевлённое, нужно мَا.'
-          }
+            explanation: 'كِتَابٌ — неодушевлённое, нужно мَا.' }
         ]
       },
 
@@ -1415,108 +1232,64 @@ new Vue({
               <div class="info-example"><span class="info-example-ar">أَهَذَا سَرِيرٌ؟ لَا، هَذَا كُرْسِيٌّ</span><span class="info-example-ru">Это кровать? Нет, это стул</span></div>
             `
           },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает частица:',
-            arabicText: 'أَ',
+          { type: 'multiple-choice', questionText: 'Что означает частица:', arabicText: 'أَ',
             options: ['Вопросительная (да/нет)', 'Отрицательная', 'Соединительная', 'Указательная'],
             correctAnswer: 'Вопросительная (да/нет)',
-            explanation: 'أَ в начале делает предложение вопросом.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'نَعَمْ',
+            explanation: 'أَ в начале делает предложение вопросом.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'نَعَمْ',
             options: ['Да', 'Нет', 'Может быть', 'Не знаю'],
             correctAnswer: 'Да',
-            explanation: 'نَعَمْ — «да».'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'تَعَمْ',
+            explanation: 'نَعَمْ — «да».' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'تَعَمْ',
             options: ['Да', 'Нет', 'Что', 'Кто'],
             correctAnswer: 'Да',
-            explanation: 'تَعَمْ — «да» (вариант نَعَمْ).'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'لَا',
+            explanation: 'تَعَمْ — «да» (вариант نَعَمْ).' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'لَا',
             options: ['Нет', 'Да', 'Не знаю', 'Может быть'],
             correctAnswer: 'Нет',
-            explanation: 'لَا — «нет».'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Как переводится:',
-            arabicText: 'أَهَذَا بَيْتٌ؟',
+            explanation: 'لَا — «нет».' },
+          { type: 'multiple-choice', questionText: 'Как переводится:', arabicText: 'أَهَذَا بَيْتٌ؟',
             options: ['Это дом?', 'Это дом.', 'Что это?', 'Кто это?'],
             correctAnswer: 'Это дом?',
-            explanation: 'أَ + هَذَا بَيْتٌ = «Это дом?»'
-          },
-          {
-            type: 'fill-in-the-blank',
-            questionText: 'Вставьте частицу, чтобы получился вопрос:',
+            explanation: 'أَ + هَذَا بَيْتٌ = «Это дом?»' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте частицу, чтобы получился вопрос:',
             sentence: '___ هَذَا بَيْتٌ؟',
             options: ['أَ', 'مَا', 'مَنْ'],
             correctAnswer: 'أَ',
-            explanation: 'أَ + предложение = вопрос «Является ли это домом?»'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке кот. Что нужно ответить?',
-            visual: '🐈',
-            arabicText: 'أَهَذَا كَلْبٌ؟',
+            explanation: 'أَ + предложение = вопрос «Является ли это домом?»' },
+          { type: 'multiple-choice', questionText: 'На картинке кот. Что нужно ответить?',
+            visual: '🐈', arabicText: 'أَهَذَا كَلْبٌ؟',
             options: ['لَا، هَذَا قِطٌّ', 'تَعَمْ، هَذَا كَلْبٌ'],
             isArabicOptions: true,
             correctAnswer: 'لَا، هَذَا قِطٌّ',
-            explanation: 'На картинке кот, а не собака.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке собака. Что нужно ответить?',
-            visual: '🐕',
-            arabicText: 'أَهَذَا كَلْبٌ؟',
+            explanation: 'На картинке кот, а не собака.' },
+          { type: 'multiple-choice', questionText: 'На картинке собака. Что нужно ответить?',
+            visual: '🐕', arabicText: 'أَهَذَا كَلْبٌ؟',
             options: ['تَعَمْ، هَذَا كَلْبٌ', 'لَا، هَذَا قِطٌّ'],
             isArabicOptions: true,
             correctAnswer: 'تَعَمْ، هَذَا كَلْبٌ',
-            explanation: 'На картинке собака. Ответ утвердительный.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке стул. Что нужно ответить?',
-            visual: '🪑',
-            arabicText: 'أَهَذَا سَرِيرٌ؟',
+            explanation: 'На картинке собака. Ответ утвердительный.' },
+          { type: 'multiple-choice', questionText: 'На картинке стул. Что нужно ответить?',
+            visual: '🪑', arabicText: 'أَهَذَا سَرِيرٌ؟',
             options: ['لَا، هَذَا كُرْسِيٌّ', 'تَعَمْ، هَذَا سَرِيرٌ'],
             isArabicOptions: true,
             correctAnswer: 'لَا، هَذَا كُرْسِيٌّ',
-            explanation: 'На картинке стул, а не кровать.'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Да, это дом»',
+            explanation: 'На картинке стул, а не кровать.' },
+          { type: 'word-bank', questionText: 'Соберите: «Да, это дом»',
             isArabicTarget: true,
             words: ['تَعَمْ،', 'هَذَا', 'بَيْتٌ', 'لَا،', 'قَلَمٌ'],
             correctAnswer: ['تَعَمْ،', 'هَذَا', 'بَيْتٌ'],
-            explanation: 'Ответ на أَهَذَا بَيْتٌ؟'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Нет, это ручка»',
+            explanation: 'Ответ на أَهَذَا بَيْتٌ؟' },
+          { type: 'word-bank', questionText: 'Соберите: «Нет, это ручка»',
             isArabicTarget: true,
             words: ['لَا،', 'هَذَا', 'قَلَمٌ', 'تَعَمْ،', 'بَيْتٌ'],
             correctAnswer: ['لَا،', 'هَذَا', 'قَلَمٌ'],
-            explanation: 'Отрицательный ответ: لَا، هَذَا قَلَمٌ.'
-          },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
+            explanation: 'Отрицательный ответ: لَا، هَذَا قَلَمٌ.' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
             audioText: 'أَهَذَا كِتَابٌ؟',
             options: ['Это книга?', 'Это не книга.', 'Что это?', 'Где книга?'],
             correctAnswer: 'Это книга?',
-            explanation: 'أَ + هَذَا كِتَابٌ = вопрос.'
-          }
+            explanation: 'أَ + هَذَا كِتَابٌ = вопрос.' }
         ]
       },
 
@@ -1539,109 +1312,66 @@ new Vue({
             exerciseCount: 15,
             minutes: 5
           },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке книга. Что это?',
-            visual: '📖',
-            arabicText: 'مَا هَذَا؟',
+          { type: 'multiple-choice', questionText: 'На картинке книга. Что это?',
+            visual: '📖', arabicText: 'مَا هَذَا؟',
             options: ['هَذَا كِتَابٌ', 'هَذَا بَابٌ', 'هَذَا قَلَمٌ', 'هَذَا نَجْمٌ'],
             isArabicOptions: true,
             correctAnswer: 'هَذَا كِتَابٌ',
-            explanation: 'كِتَابٌ — книга (мужской род).'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке дверь. Что это?',
-            visual: '🚪',
-            arabicText: 'مَا هَذَا؟',
+            explanation: 'كِتَابٌ — книга (мужской род).' },
+          { type: 'multiple-choice', questionText: 'На картинке дверь. Что это?',
+            visual: '🚪', arabicText: 'مَا هَذَا؟',
             options: ['هَذَا بَابٌ', 'هَذَا كِتَابٌ', 'هَذَا قَلَمٌ', 'هَذَا مِفْتَاحٌ'],
             isArabicOptions: true,
             correctAnswer: 'هَذَا بَابٌ',
-            explanation: 'بَابٌ — дверь (мужской род).'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке звезда. Что это?',
-            visual: '⭐',
-            arabicText: 'مَا هَذَا؟',
+            explanation: 'بَابٌ — дверь (мужской род).' },
+          { type: 'multiple-choice', questionText: 'На картинке звезда. Что это?',
+            visual: '⭐', arabicText: 'مَا هَذَا؟',
             options: ['هَذَا نَجْمٌ', 'هَذَا قَمَرٌ', 'هَذَا مَسْجِدٌ', 'هَذَا بَيْتٌ'],
             isArabicOptions: true,
             correctAnswer: 'هَذَا نَجْمٌ',
-            explanation: 'نَجْمٌ — звезда (мужской род).'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке мечеть. Что это?',
-            visual: '🕌',
-            arabicText: 'مَا هَذَا؟',
+            explanation: 'نَجْمٌ — звезда (мужской род).' },
+          { type: 'multiple-choice', questionText: 'На картинке мечеть. Что это?',
+            visual: '🕌', arabicText: 'مَا هَذَا؟',
             options: ['هَذَا مَسْجِدٌ', 'هَذَا بَيْتٌ', 'هَذَا مَكْتَبٌ', 'هَذَا بَابٌ'],
             isArabicOptions: true,
             correctAnswer: 'هَذَا مَسْجِدٌ',
-            explanation: 'مَسْجِدٌ — мечеть (мужской род).'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке учитель. Кто это?',
-            visual: '👨‍🏫',
-            arabicText: 'مَنْ هَذَا؟',
+            explanation: 'مَسْجِدٌ — мечеть (мужской род).' },
+          { type: 'multiple-choice', questionText: 'На картинке учитель. Кто это?',
+            visual: '👨‍🏫', arabicText: 'مَنْ هَذَا؟',
             options: ['هَذَا مُدَرِّسٌ', 'هَذَا طَالِبٌ', 'هَذَا وَلَدٌ', 'هَذَا رَجُلٌ'],
             isArabicOptions: true,
             correctAnswer: 'هَذَا مُدَرِّسٌ',
-            explanation: 'مُدَرِّسٌ — учитель, человек → мَنْ.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'На картинке ручка. Это ключ?',
-            visual: '🖊️',
-            arabicText: 'أَهَذَا مِفْتَاحٌ؟',
+            explanation: 'مُدَرِّسٌ — учитель, человек → мَنْ.' },
+          { type: 'multiple-choice', questionText: 'На картинке ручка. Это ключ?',
+            visual: '🖊️', arabicText: 'أَهَذَا مِفْتَاحٌ؟',
             options: ['لَا، هَذَا قَلَمٌ', 'تَعَمْ، هَذَا مِفْتَاحٌ'],
             isArabicOptions: true,
             correctAnswer: 'لَا، هَذَا قَلَمٌ',
-            explanation: 'На картинке ручка (قَلَمٌ), а не ключ.'
-          },
-          {
-            type: 'word-bank',
-            questionText: 'Соберите: «Это ключ»',
+            explanation: 'На картинке ручка (قَلَمٌ), а не ключ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Это ключ»',
             isArabicTarget: true,
             words: ['هَذَا', 'مِفْتَاحٌ', 'قَلَمٌ', 'بَابٌ'],
             correctAnswer: ['هَذَا', 'مِفْتَاحٌ'],
-            explanation: 'مِفْتَاحٌ — ключ, мужской род.'
-          },
-          {
-            type: 'fill-in-the-blank',
-            questionText: 'Вставьте слово:',
+            explanation: 'مِفْتَاحٌ — ключ, мужской род.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте слово:',
             sentence: 'هَذَا ___',
             options: ['كِتَابٌ', 'مَدْرَسَةٌ', 'نَجْمَةٌ'],
             correctAnswer: 'كِتَابٌ',
-            explanation: 'هَذَا — для мужского рода. كِتَابٌ — мужской род.'
-          },
-          {
-            type: 'fill-in-the-blank',
-            questionText: 'Вставьте слово:',
+            explanation: 'هَذَا — для мужского рода. كِتَابٌ — мужской род.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте слово:',
             sentence: 'هَذِهِ ___',
             options: ['مَدْرَسَةٌ', 'بَيْتٌ', 'كِتَابٌ'],
             correctAnswer: 'مَدْرَسَةٌ',
-            explanation: 'هَذِهِ — для женского рода. مَدْرَسَةٌ (на ـة) — женский род.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'مِنْدِيلٌ',
+            explanation: 'هَذِهِ — для женского рода. مَدْرَسَةٌ (на ـة) — женский род.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'مِنْدِيلٌ',
             options: ['Платок', 'Рубашка', 'Ключ', 'Стол'],
             correctAnswer: 'Платок',
-            explanation: 'مِنْدِيلٌ — платок / носовой платок.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Что означает:',
-            arabicText: 'قَمِيصٌ',
+            explanation: 'مِنْدِيلٌ — платок / носовой платок.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'قَمِيصٌ',
             options: ['Рубашка', 'Платок', 'Книга', 'Кровать'],
             correctAnswer: 'Рубашка',
-            explanation: 'قَمِيصٌ — рубашка.'
-          },
-          {
-            type: 'matching',
-            questionText: 'Соедините слова с переводом (животные):',
+            explanation: 'قَمِيصٌ — рубашка.' },
+          { type: 'matching', questionText: 'Соедините слова с переводом (животные):',
             pairs: [
               { id: 1, ar: 'كَلْبٌ', ru: 'Собака' },
               { id: 2, ar: 'قِطٌّ', ru: 'Кот' },
@@ -1649,32 +1379,22 @@ new Vue({
               { id: 4, ar: 'حِصَانٌ', ru: 'Лошадь' }
             ]
           },
-          {
-            type: 'listening',
-            questionText: 'Прослушайте и выберите перевод:',
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
             audioText: 'هَذَا كَلْبٌ',
             options: ['Это собака', 'Это кот', 'Это лошадь', 'Это осёл'],
             correctAnswer: 'Это собака',
-            explanation: 'كَلْبٌ — собака (мужской род).'
-          },
-          {
-            type: 'error-correction',
-            questionText: 'Найдите ошибку в вопросе:',
+            explanation: 'كَلْبٌ — собака (мужской род).' },
+          { type: 'error-correction', questionText: 'Найдите ошибку в вопросе:',
             wrongSentence: 'مَنْ هَذَا؟ هَذَا كِتَابٌ',
             options: ['مَا هَذَا؟ هَذَا كِتَابٌ', 'مَنْ هَذَا؟ هَذَا قَلَمٌ', 'مَنْ هَذِهِ؟ هَذَا كِتَابٌ'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟ هَذَا كِتَابٌ',
-            explanation: 'كِتَابٌ — неодушевлённое. Вопрос должен быть мَا.'
-          },
-          {
-            type: 'multiple-choice',
-            questionText: 'Какой вопрос подойдёт к ответу:',
-            arabicText: 'هَذَا نَجْمٌ',
+            explanation: 'كِتَابٌ — неодушевлённое. Вопрос должен быть мَا.' },
+          { type: 'multiple-choice', questionText: 'Какой вопрос подойдёт к ответу:', arabicText: 'هَذَا نَجْمٌ',
             options: ['مَا هَذَا؟', 'مَنْ هَذَا؟', 'أَهَذَا نَجْمٌ؟'],
             isArabicOptions: true,
             correctAnswer: 'مَا هَذَا؟',
-            explanation: 'نَجْمٌ — неодушевлённое. Основной вопрос — مَا هَذَا؟'
-          }
+            explanation: 'نَجْمٌ — неодушевлённое. Основной вопрос — مَا هَذَا؟' }
         ]
       }
     ]
@@ -1766,7 +1486,12 @@ new Vue({
 
   mounted() {
     this.refreshProgress();
-    this.initAudio();
+    this.initSpeech();
+    // Load sound preference
+    try {
+      const saved = localStorage.getItem('arabic_sound_enabled');
+      if (saved !== null) this.soundEnabled = saved === '1';
+    } catch (e) {}
   },
 
   methods: {
@@ -1776,7 +1501,8 @@ new Vue({
       );
     },
 
-    initAudio() {
+    /* ==================== SPEECH (TTS) ==================== */
+    initSpeech() {
       if (!('speechSynthesis' in window)) {
         this.audioSupported = false;
         return;
@@ -1799,7 +1525,7 @@ new Vue({
         return;
       }
       if (!this.voicesLoaded) {
-        this.initAudio();
+        this.initSpeech();
         this.showToast('Загружаем голоса, попробуйте ещё раз');
         return;
       }
@@ -1825,6 +1551,76 @@ new Vue({
       this._toastTimer = setTimeout(() => { this.audioError = null; }, 3500);
     },
 
+    /* ==================== SOUNDS (Web Audio) ==================== */
+    initAudioCtx() {
+      if (!this.soundEnabled) return null;
+      if (!this.audioCtx) {
+        try {
+          this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+          console.warn('AudioContext not supported:', e);
+          return null;
+        }
+      }
+      // Браузеры блокируют AudioContext до первого жеста пользователя
+      if (this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume();
+      }
+      return this.audioCtx;
+    },
+
+    playTone(freq, startOffset, duration, type = 'sine', volume = 0.15) {
+      const ctx = this.initAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime + startOffset;
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {
+        console.warn('Tone play failed:', e);
+      }
+    },
+
+    playSuccess() {
+      if (!this.soundEnabled) return;
+      // Восходящее мажорное трезвучие: C5 → E5 → G5
+      this.playTone(523.25, 0, 0.12, 'sine', 0.12);
+      this.playTone(659.25, 0.09, 0.12, 'sine', 0.12);
+      this.playTone(783.99, 0.18, 0.22, 'sine', 0.14);
+    },
+
+    playError() {
+      if (!this.soundEnabled) return;
+      // Нисходящий минорный: A3 → E3
+      this.playTone(220, 0, 0.16, 'triangle', 0.15);
+      this.playTone(164.81, 0.15, 0.28, 'triangle', 0.15);
+    },
+
+    toggleSound() {
+      this.soundEnabled = !this.soundEnabled;
+      try {
+        localStorage.setItem('arabic_sound_enabled', this.soundEnabled ? '1' : '0');
+      } catch (e) {}
+      if (this.soundEnabled) {
+        this.initAudioCtx();
+        this.playSuccess();
+        this.showToast('🔊 Звуки включены');
+      } else {
+        this.showToast('🔇 Звуки выключены');
+      }
+    },
+
+    /* ==================== HELPERS ==================== */
     shuffleArray(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
@@ -1870,6 +1666,8 @@ new Vue({
       this.startTime = Date.now();
       this.view = 'lesson';
       this.resetTransientState();
+      // Инициализация AudioContext на пользовательский жест
+      this.initAudioCtx();
       this.$nextTick(() => this.initializeQuestion());
     },
 
@@ -1892,6 +1690,7 @@ new Vue({
       this.startTime = Date.now();
       this.view = 'lesson';
       this.resetTransientState();
+      this.initAudioCtx();
       this.$nextTick(() => this.initializeQuestion());
     },
 
@@ -1988,15 +1787,20 @@ new Vue({
     checkMatch() {
       if (this.selectedLeft !== null && this.selectedRight !== null) {
         if (this.selectedLeft === this.selectedRight) {
+          // ✅ Match success
           this.matchingLeft.find(i => i.id === this.selectedLeft).matched = true;
           this.matchingRight.find(i => i.id === this.selectedRight).matched = true;
           this.selectedLeft = null;
           this.selectedRight = null;
+          this.playTone(659.25, 0, 0.1, 'sine', 0.1); // короткий ding
           if (this.matchingLeft.every(i => i.matched)) {
             this.isAnswered = true;
             this.correctCount++;
+            this.playSuccess();
           }
         } else {
+          // ❌ Match fail
+          this.playError();
           this.hearts--;
           if (this.hearts <= 0) { this.view = 'gameover'; return; }
           const l = this.selectedLeft, r = this.selectedRight;
@@ -2024,9 +1828,11 @@ new Vue({
       }
       if (isCorrect) {
         this.correctCount++;
+        this.playSuccess();
       } else {
         this.hearts--;
         this.wrongQuestions.push(q);
+        this.playError();
         if (this.hearts <= 0) this.view = 'gameover';
       }
     },
@@ -2057,6 +1863,12 @@ new Vue({
           correct: this.correctCount,
           total: total
         });
+      }
+      // 🎵 Финальный аккорд при успешном завершении
+      const pct = this.correctCount / total;
+      if (pct >= 0.7) {
+        this.playSuccess();
+        setTimeout(() => this.playSuccess(), 400);
       }
       this.view = 'result';
     },
