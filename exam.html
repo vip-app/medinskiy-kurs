@@ -24,7 +24,6 @@ body {
 }
 #app { max-width: 620px; margin: 0 auto; padding: 20px; min-height: 100vh; }
 
-/* TOAST */
 .audio-toast {
   position: fixed; bottom: 24px; left: 50%;
   transform: translateX(-50%);
@@ -45,9 +44,9 @@ body {
 .intro-view {
   background: white; border-radius: 20px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-  padding: 48px 32px; text-align: center;
+  padding: 40px 28px; text-align: center;
   display: flex; flex-direction: column; align-items: center;
-  gap: 16px; min-height: 70vh; justify-content: center;
+  gap: 14px; min-height: 70vh; justify-content: center;
   animation: fadeInUp 0.4s ease-out;
 }
 .intro-icon {
@@ -64,13 +63,22 @@ body {
   margin: 0; line-height: 1.6; max-width: 420px;
 }
 .intro-features {
-  display: flex; gap: 24px; margin: 16px 0 8px;
+  display: flex; gap: 20px; margin: 12px 0 4px;
   flex-wrap: wrap; justify-content: center;
 }
 .intro-feature { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.intro-feature-num { font-size: 1.8em; font-weight: 900; color: var(--purple-color); }
-.intro-feature-label { font-size: 0.8em; color: var(--text-muted); font-weight: 700; }
-.intro-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 300px; margin-top: 12px; }
+.intro-feature-num { font-size: 1.7em; font-weight: 900; color: var(--purple-color); }
+.intro-feature-label { font-size: 0.75em; color: var(--text-muted); font-weight: 700; }
+.intro-warning {
+  background: rgba(255, 200, 0, 0.12);
+  border: 2px solid rgba(255, 200, 0, 0.3);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.88em; color: var(--text-color);
+  line-height: 1.45; font-weight: 600;
+  max-width: 420px; margin: 8px 0;
+}
+.intro-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; margin-top: 12px; }
 
 /* EXAM */
 .app-container {
@@ -174,6 +182,126 @@ body {
   font-size: 1.4em; line-height: 1; padding: 8px 14px;
 }
 .word-btn.disabled { background: #f0f0f0; color: #ccc; border-color: #e5e5e5; box-shadow: none; cursor: default; }
+
+/* TYPING */
+.typing-prompt {
+  background: var(--blue-bg);
+  border: 2px solid #bde7fd;
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin: 12px 0 16px;
+  text-align: center;
+}
+.typing-prompt-label {
+  font-size: 0.85em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.typing-prompt-text {
+  font-size: 1.5em;
+  font-weight: 900;
+  color: var(--text-color);
+  line-height: 1.3;
+}
+.typing-input-wrap {
+  margin: 16px 0;
+  position: relative;
+}
+.typing-input {
+  width: 100%;
+  padding: 16px 44px 16px 18px;
+  border: 2px solid var(--border-color);
+  border-radius: 14px;
+  background: white;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 1.5em;
+  font-weight: 700;
+  text-align: center;
+  color: var(--blue-color);
+  outline: none;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+.typing-input:focus {
+  border-color: var(--blue-color);
+  box-shadow: 0 4px 12px rgba(28,176,246,0.15);
+}
+.typing-input.correct {
+  border-color: var(--correct-text);
+  background: var(--correct-color);
+  color: var(--correct-text);
+}
+.typing-input.wrong {
+  border-color: var(--wrong-text);
+  background: var(--wrong-color);
+  color: var(--wrong-text);
+}
+.typing-input::placeholder {
+  color: #c0c0c0;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 0.7em;
+  font-weight: 500;
+}
+.typing-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--border-color);
+  border: none;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.85em;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.typing-clear:hover { background: #d0d0d0; color: var(--text-color); }
+.typing-hint {
+  text-align: center;
+  font-size: 0.85em;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+.typing-hint kbd {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.typing-answer-reveal {
+  margin-top: 16px;
+  padding: 16px;
+  background: white;
+  border: 2px solid var(--correct-color);
+  border-radius: 12px;
+  text-align: center;
+}
+.typing-correct-label {
+  font-size: 0.82em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.typing-correct-answer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
 .matching-container { display: flex; gap: 14px; margin-top: 12px; }
 .matching-column { flex: 1; display: flex; flex-direction: column; gap: 8px; }
@@ -288,7 +416,6 @@ body {
 }
 .btn-secondary:active { box-shadow: none; transform: translateY(4px); }
 
-/* GAMEOVER */
 .gameover-view {
   background: white; border-radius: 20px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.08);
@@ -313,12 +440,15 @@ body {
   .header { padding: 12px 16px; }
   .footer { padding: 12px 16px; }
   .check-btn { padding: 12px 18px; font-size: 0.85em; }
-  .intro-view, .result-view, .gameover-view { padding: 32px 20px; }
-  .intro-title { font-size: 1.8em; }
+  .intro-view, .result-view, .gameover-view { padding: 28px 18px; }
+  .intro-title { font-size: 1.7em; }
   .result-score-num { font-size: 3em; }
   .matching-container { gap: 8px; }
   .matching-item { padding: 10px 6px; font-size: 0.9em; min-height: 46px; }
   .result-stats { grid-template-columns: 1fr 1fr 1fr; }
+  .typing-prompt-text { font-size: 1.25em; }
+  .typing-input { font-size: 1.3em; padding: 14px 40px 14px 14px; }
+  .intro-features { gap: 14px; }
 }
 </style>
 </head>
@@ -337,7 +467,7 @@ body {
     </p>
     <div class="intro-features">
       <div class="intro-feature">
-        <div class="intro-feature-num">30</div>
+        <div class="intro-feature-num">36</div>
         <div class="intro-feature-label">вопросов</div>
       </div>
       <div class="intro-feature">
@@ -345,13 +475,13 @@ body {
         <div class="intro-feature-label">жизней</div>
       </div>
       <div class="intro-feature">
-        <div class="intro-feature-num">10</div>
-        <div class="intro-feature-label">уроков</div>
+        <div class="intro-feature-num">6</div>
+        <div class="intro-feature-label">с вводом</div>
       </div>
     </div>
-    <p class="intro-subtitle" style="font-size: 0.9em;">
-      По 3 вопроса на каждый урок — грамматика, лексика, чтение, аудирование.
-    </p>
+    <div class="intro-warning">
+      ⌨️ В 6 вопросах нужно <b>ввести арабский ответ с клавиатуры</b>. Харакаты можно не ставить — система их игнорирует. Убедитесь, что у вас включена арабская раскладка.
+    </div>
     <div class="intro-actions">
       <button class="btn-primary" @click="startExam">Начать экзамен</button>
       <button class="btn-secondary" @click="goHome">← На главную</button>
@@ -408,6 +538,48 @@ body {
         </div>
       </div>
 
+      <!-- TYPING -->
+      <div v-if="currentQuestion.type === 'typing'">
+        <div class="typing-prompt">
+          <div class="typing-prompt-label">Переведите на арабский:</div>
+          <div class="typing-prompt-text">{{ currentQuestion.prompt }}</div>
+        </div>
+        <div class="typing-input-wrap">
+          <input
+            ref="typingInput"
+            v-model="typedAnswer"
+            class="typing-input"
+            :class="getTypingInputClass()"
+            type="text"
+            dir="rtl"
+            lang="ar"
+            placeholder="اكتب هنا..."
+            :disabled="isAnswered"
+            @keyup.enter="!isAnswered && canCheck && checkAnswer()"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button
+            v-if="typedAnswer && !isAnswered"
+            class="typing-clear"
+            @click="typedAnswer = ''"
+            type="button"
+            title="Очистить">✕</button>
+        </div>
+        <div v-if="!isAnswered" class="typing-hint">
+          <kbd>Enter</kbd> — проверить · харакаты можно не ставить
+        </div>
+        <div v-if="isAnswered && feedbackType === 'wrong'" class="typing-answer-reveal">
+          <div class="typing-correct-label">Правильный ответ:</div>
+          <div class="typing-correct-answer">
+            <span class="arabic-text" style="font-size: 1.6em;">{{ currentQuestion.correctAnswer }}</span>
+            <button class="audio-btn" @click="speak(currentQuestion.correctAnswer)" title="Прослушать">🔊</button>
+          </div>
+        </div>
+      </div>
+
       <!-- LISTENING -->
       <div v-if="currentQuestion.type === 'listening'">
         <div style="display: flex; justify-content: center; margin: 20px 0;">
@@ -445,7 +617,7 @@ body {
         <span v-if="currentQuestion.explanation" class="explanation">{{ currentQuestion.explanation }}</span>
       </div>
       <div v-else class="feedback-hint">
-        {{ currentQuestion && currentQuestion.type === 'matching' ? 'Соедините все пары' : 'Выберите ответ и нажмите «Проверить»' }}
+        {{ hintText }}
       </div>
 
       <button v-if="!isAnswered && currentQuestion && currentQuestion.type !== 'matching'"
@@ -521,6 +693,7 @@ new Vue({
     selectedOption: null,
     selectedWords: [],
     availableWords: [],
+    typedAnswer: '',
     isAnswered: false,
     matchingLeft: [],
     matchingRight: [],
@@ -538,7 +711,6 @@ new Vue({
     audioCtx: null,
     soundEnabled: true,
 
-    // Best result
     bestResult: null,
 
     questions: [
@@ -566,6 +738,13 @@ new Vue({
         correctAnswer: ['هَذَا', 'كِتَابٌ'],
         explanation: 'هَذَا + كِتَابٌ — «это книга» (мужской род).'
       },
+      {
+        type: 'typing', lesson: 'Урок 1',
+        questionText: '✏️ Введите ответ по-арабски:',
+        prompt: 'Это дом',
+        correctAnswer: 'هَذَا بَيْتٌ',
+        explanation: 'هَذَا (это, м.р.) + بَيْتٌ (дом). Харакаты можно не ставить.'
+      },
 
       // ===== УРОК 2 =====
       {
@@ -591,6 +770,13 @@ new Vue({
         correctAnswer: 'Местоимения',
         explanation: 'هُوَ — «он», личное местоимение → харакаты не меняются.'
       },
+      {
+        type: 'typing', lesson: 'Урок 2',
+        questionText: '✏️ Введите ответ по-арабски:',
+        prompt: 'Тот студент',
+        correctAnswer: 'ذَلِكَ طَالِبٌ',
+        explanation: 'ذَلِكَ (тот, м.р., далеко) + طَالِبٌ (студент).'
+      },
 
       // ===== УРОК 3 =====
       {
@@ -615,6 +801,13 @@ new Vue({
         options: ['Дверь открыта', 'Дверь закрыта', 'Дверь сломана', 'Дверь новая'],
         correctAnswer: 'Дверь открыта',
         explanation: 'الْبَابُ — дверь, مَفْتُوحٌ — открытый.'
+      },
+      {
+        type: 'typing', lesson: 'Урок 3',
+        questionText: '✏️ Введите предложение по-арабски:',
+        prompt: 'Дверь открыта',
+        correctAnswer: 'الْبَابُ مَفْتُوحٌ',
+        explanation: 'الْبَابُ (дверь с артиклем) + مَفْتُوحٌ (открытый).'
       },
 
       // ===== УРОК 4 =====
@@ -670,6 +863,13 @@ new Vue({
         correctAnswer: 'يَا مُحَمَّدُ',
         explanation: 'Мунада — дамма, но без танвина.'
       },
+      {
+        type: 'typing', lesson: 'Урок 5',
+        questionText: '✏️ Введите идафу по-арабски:',
+        prompt: 'Книга Мухаммада',
+        correctAnswer: 'كِتَابُ مُحَمَّدٍ',
+        explanation: 'كِتَابُ (мудоф, без الـ и без танвина) + مُحَمَّدٍ (мудоф иляйхи, с касрой).'
+      },
 
       // ===== УРОК 6 =====
       {
@@ -694,6 +894,13 @@ new Vue({
         options: ['Рука', 'Нога', 'Глаз', 'Ухо'],
         correctAnswer: 'Рука',
         explanation: 'يَدٌ — рука (женский род, особое слово).'
+      },
+      {
+        type: 'typing', lesson: 'Урок 6',
+        questionText: '✏️ Введите предложение по-арабски:',
+        prompt: 'Это учительница',
+        correctAnswer: 'هَذِهِ مُدَرِّسَةٌ',
+        explanation: 'هَذِهِ (это, ж.р.) + مُدَرِّسَةٌ (учительница).'
       },
 
       // ===== УРОК 7 =====
@@ -799,6 +1006,13 @@ new Vue({
         options: ['Я пошёл', 'Ты пошёл', 'Он пошёл', 'Мы пошли'],
         correctAnswer: 'Я пошёл',
         explanation: 'أَنَا + ذَهَبْتُ — «я пошёл» (1-е лицо ед.ч.).'
+      },
+      {
+        type: 'typing', lesson: 'Урок 10',
+        questionText: '✏️ Введите предложение по-арабски:',
+        prompt: 'У меня есть машина',
+        correctAnswer: 'عِنْدِي سَيَّارَةٌ',
+        explanation: 'عِنْدِي (у меня есть) + سَيَّارَةٌ (машина).'
       }
     ]
   },
@@ -808,11 +1022,19 @@ new Vue({
     progressPercentage() {
       return (this.questionIndex / this.questions.length) * 100;
     },
+    hintText() {
+      const q = this.currentQuestion;
+      if (!q) return '';
+      if (q.type === 'typing') return 'Введите ответ и нажмите «Проверить» (или Enter)';
+      if (q.type === 'matching') return 'Соедините все пары';
+      return 'Выберите ответ и нажмите «Проверить»';
+    },
     canCheck() {
       const q = this.currentQuestion;
       if (!q) return false;
       if (['multiple-choice', 'listening'].includes(q.type)) return this.selectedOption !== null;
       if (q.type === 'word-bank') return this.selectedWords.length > 0;
+      if (q.type === 'typing') return this.typedAnswer.trim().length > 0;
       return false;
     },
     feedbackType() {
@@ -825,6 +1047,10 @@ new Vue({
       }
       if (q.type === 'word-bank') {
         return this.selectedWords.join(' ') === q.correctAnswer.join(' ') ? 'correct' : 'wrong';
+      }
+      if (q.type === 'typing') {
+        return this.normalizeArabic(this.typedAnswer) === this.normalizeArabic(q.correctAnswer)
+          ? 'correct' : 'wrong';
       }
       return '';
     },
@@ -859,6 +1085,20 @@ new Vue({
     }
   },
 
+  watch: {
+    currentQuestion: {
+      immediate: true,
+      handler() {
+        this.$nextTick(() => {
+          if (this.currentQuestion && this.currentQuestion.type === 'typing' && !this.isAnswered) {
+            const el = this.$refs.typingInput;
+            if (el) el.focus();
+          }
+        });
+      }
+    }
+  },
+
   mounted() {
     this.initSpeech();
     this.bestResult = Progress.getBestExamResult();
@@ -869,6 +1109,22 @@ new Vue({
   },
 
   methods: {
+    /* ============ NORMALIZATION ============ */
+    normalizeArabic(text) {
+      if (!text) return '';
+      return text
+        .replace(/[\u064B-\u065F\u0670]/g, '')      // харакаты
+        .replace(/[أإآٱا]/g, 'ا')                   // все алифы → ا
+        .replace(/[ىي]/g, 'ي')                       // алиф максура → ي
+        .replace(/ة/g, 'ه')                          // та-марбута → ه
+        .replace(/ؤ/g, 'و')
+        .replace(/ئ/g, 'ي')
+        .replace(/[.,،؛;:!?؟]/g, '')                 // пунктуация
+        .replace(/\s+/g, ' ')                        // множественные пробелы
+        .trim()
+        .toLowerCase();
+    },
+
     /* ============ SPEECH ============ */
     initSpeech() {
       if (!('speechSynthesis' in window)) { this.audioSupported = false; return; }
@@ -953,6 +1209,7 @@ new Vue({
 
     resetTransientState() {
       this.selectedOption = null; this.selectedWords = []; this.availableWords = [];
+      this.typedAnswer = '';
       this.matchingLeft = []; this.matchingRight = [];
       this.selectedLeft = null; this.selectedRight = null;
       this.leftShake = null; this.rightShake = null;
@@ -967,6 +1224,9 @@ new Vue({
         this.matchingLeft = q.pairs.map(p => ({ id: p.id, text: p.ar, matched: false })).sort(() => Math.random() - 0.5);
         this.matchingRight = q.pairs.map(p => ({ id: p.id, text: p.ru, matched: false })).sort(() => Math.random() - 0.5);
         this.selectedLeft = null; this.selectedRight = null;
+      } else if (q.type === 'typing') {
+        // автофокус уже в watcher
+        this.typedAnswer = '';
       }
     },
 
@@ -982,6 +1242,12 @@ new Vue({
       if (option === q.correctAnswer) classes.correct = true;
       else if (option === this.selectedOption) classes.wrong = true;
       return classes;
+    },
+    getTypingInputClass() {
+      if (!this.isAnswered) return '';
+      if (this.feedbackType === 'correct') return 'correct';
+      if (this.feedbackType === 'wrong') return 'wrong';
+      return '';
     },
     selectWord(index) {
       if (this.isAnswered) return;
@@ -1042,6 +1308,8 @@ new Vue({
         isCorrect = this.selectedOption === q.correctAnswer;
       } else if (q.type === 'word-bank') {
         isCorrect = this.selectedWords.join(' ') === q.correctAnswer.join(' ');
+      } else if (q.type === 'typing') {
+        isCorrect = this.normalizeArabic(this.typedAnswer) === this.normalizeArabic(q.correctAnswer);
       }
       if (isCorrect) { this.correctCount++; this.playSuccess(); }
       else {
@@ -1060,7 +1328,6 @@ new Vue({
       }
     },
     finishExam() {
-      // Save result to progress.js
       Progress.saveExamResult(this.correctCount, this.questions.length);
       this.bestResult = Progress.getBestExamResult();
       const pct = this.correctCount / this.questions.length;
