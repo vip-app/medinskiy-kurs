@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 7 — Изучаем арабский (Мединский курс)</title>
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="progress.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary-color: #58cc02; --primary-hover: #4caf00; --primary-shadow: #46a302;
+  --bg-color: #f7f7f7; --text-color: #3c3c3c; --text-muted: #7a7a7a;
+  --border-color: #e5e5e5; --correct-color: #d7ffb8; --correct-text: #58a700;
+  --wrong-color: #ffdfe0; --wrong-text: #ea2b2b;
+  --blue-color: #1cb0f6; --blue-bg: #ddf4ff; --gold-color: #ffc800;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+#app { max-width: 620px; margin: 0 auto; padding: 20px; min-height: 100vh; }
+
+.audio-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text-color); color: white; padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 0.9em; z-index: 1000; max-width: 90%; text-align: center; line-height: 1.4; animation: toastIn 0.3s ease-out; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+.menu-view { background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 28px 24px; animation: fadeInUp 0.4s ease-out; position: relative; }
+.back-to-index { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); text-decoration: none; font-size: 0.9em; font-weight: 700; padding: 6px 12px; border-radius: 10px; margin-bottom: 12px; transition: all 0.15s; }
+.back-to-index:hover { background: var(--bg-color); color: var(--text-color); }
+.menu-header { text-align: center; margin-bottom: 24px; }
+.menu-arabic { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.6em; color: var(--primary-color); margin-bottom: 4px; font-weight: 700; }
+.menu-title { font-size: 2.2em; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
+.menu-subtitle { font-family: 'Noto Naskh Arabic', 'Nunito', serif; font-size: 1em; color: var(--text-muted); margin-top: 8px; direction: rtl; }
+.menu-progress { display: flex; align-items: center; gap: 10px; background: var(--bg-color); border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.9em; font-weight: 700; }
+.menu-progress-bar { flex: 1; height: 10px; background: var(--border-color); border-radius: 5px; overflow: hidden; }
+.menu-progress-fill { height: 100%; background: var(--primary-color); transition: width 0.4s; }
+.sublesson-grid { display: flex; flex-direction: column; gap: 12px; }
+.sublesson-card { display: flex; align-items: center; gap: 16px; padding: 16px; border: 2px solid var(--border-color); border-radius: 16px; background: white; cursor: pointer; transition: all 0.2s; }
+.sublesson-card:hover { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(88,204,2,0.15); }
+.sublesson-card.completed { border-color: var(--primary-color); background: linear-gradient(135deg, #fff 0%, #f4fde9 100%); }
+.sublesson-icon { flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px; background: var(--bg-color); display: flex; align-items: center; justify-content: center; font-size: 1.6em; transition: all 0.2s; }
+.sublesson-card.completed .sublesson-icon { background: var(--primary-color); box-shadow: 0 3px 0 var(--primary-shadow); }
+.sublesson-content { flex: 1; min-width: 0; }
+.sublesson-title { font-size: 1.05em; font-weight: 800; margin-bottom: 2px; font-family: 'Noto Naskh Arabic', 'Nunito', sans-serif; }
+.sublesson-subtitle { font-size: 0.85em; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+.sublesson-desc { font-size: 0.8em; color: #9a9a9a; line-height: 1.3; }
+.sublesson-arrow { flex-shrink: 0; font-size: 1.4em; color: var(--primary-color); font-weight: 900; }
+.check-icon { font-size: 1.3em; }
+.progress-badge { font-size: 0.75em; font-weight: 800; color: var(--primary-color); background: rgba(88,204,2,0.1); padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+
+.app-container { background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); display: flex; flex-direction: column; height: calc(100vh - 40px); max-height: 820px; overflow: hidden; animation: fadeInUp 0.3s ease-out; }
+.header { padding: 14px 20px; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; gap: 10px; }
+.back-btn { background: none; border: none; font-size: 1.3em; cursor: pointer; color: var(--text-muted); padding: 4px 8px; border-radius: 8px; transition: background 0.15s; }
+.back-btn:hover { background: var(--bg-color); }
+.progress-bar { flex-grow: 1; height: 14px; background: var(--border-color); border-radius: 7px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--primary-color); width: 0%; transition: width 0.3s ease; }
+.hearts { color: #ff4b4b; font-size: 1.1em; font-weight: 800; white-space: nowrap; }
+.sound-toggle { background: none; border: none; font-size: 1.2em; cursor: pointer; padding: 4px 6px; border-radius: 8px; transition: background 0.15s; opacity: 0.8; }
+.sound-toggle:hover { background: var(--bg-color); opacity: 1; }
+
+.main-content { flex-grow: 1; padding: 20px 24px; display: flex; flex-direction: column; justify-content: flex-start; overflow-y: auto; }
+.question-meta { display: inline-block; background: var(--bg-color); color: var(--text-muted); padding: 4px 12px; border-radius: 999px; font-size: 0.78em; font-weight: 700; margin-bottom: 12px; }
+.question-title { font-size: 1.25em; margin-bottom: 14px; font-weight: 800; line-height: 1.3; }
+.arabic-question { text-align: center; margin-bottom: 14px; }
+.arabic-text { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 2em; color: var(--blue-color); font-weight: 700; display: inline-block; line-height: 1.4; }
+.audio-btn { background: none; border: 2px solid var(--blue-color); color: var(--blue-color); border-radius: 50%; width: 40px; height: 40px; font-size: 1.05em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin-left: 8px; transition: all 0.2s; vertical-align: middle; }
+.audio-btn:hover { background: var(--blue-bg); transform: scale(1.08); }
+.audio-btn:active { transform: scale(0.95); }
+.question-visual { font-size: 4.5em; text-align: center; margin: 8px 0 16px; line-height: 1; animation: popIn 0.35s ease-out; }
+@keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.goals-card { background: linear-gradient(135deg, #fff 0%, #f0fbe8 100%); border: 2px solid #c8e6a0; border-radius: 16px; padding: 22px; animation: fadeInUp 0.3s ease-out; }
+.goals-title { font-size: 1.15em; font-weight: 900; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.goals-list { list-style: none; padding: 0; margin: 0; }
+.goals-list li { padding: 10px 0; display: flex; gap: 12px; align-items: flex-start; font-size: 0.98em; font-weight: 600; line-height: 1.4; border-bottom: 1px solid #e8f5db; }
+.goals-list li:last-child { border: none; padding-bottom: 0; }
+.goals-list li::before { content: '✓'; color: var(--primary-color); font-weight: 900; font-size: 1.15em; flex-shrink: 0; line-height: 1.3; }
+.goals-meta { margin-top: 14px; padding-top: 14px; border-top: 2px solid #e8f5db; color: var(--text-muted); font-size: 0.88em; font-weight: 700; text-align: center; }
+
+.info-card { background: linear-gradient(135deg, #fff 0%, var(--blue-bg) 100%); border: 2px solid #bde7fd; border-radius: 16px; padding: 20px; animation: fadeInUp 0.3s ease-out; }
+.info-icon { font-size: 2em; margin-bottom: 8px; }
+.info-title { font-size: 1.15em; font-weight: 900; margin: 0 0 12px; }
+.info-body { font-size: 1em; line-height: 1.6; }
+.info-body p { margin: 8px 0; }
+.info-body ul, .info-body ol { margin: 8px 0; padding-right: 20px; padding-left: 0; }
+.info-body li { margin: 6px 0; }
+.info-body .ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.25em; color: var(--blue-color); font-weight: 700; display: inline-block; padding: 0 4px; }
+.info-example { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: white; border: 1px solid #e0f2ff; border-radius: 10px; padding: 10px 14px; margin: 8px 0; flex-wrap: wrap; }
+.info-example-ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.3em; color: var(--blue-color); font-weight: 700; }
+.info-example-ru { color: var(--text-muted); font-weight: 600; font-size: 0.95em; }
+.info-note { margin-top: 14px; padding: 10px 14px; background: rgba(255, 200, 0, 0.12); border-right: 4px solid var(--gold-color); border-radius: 8px; font-size: 0.9em; }
+.info-note-green { margin-top: 14px; padding: 10px 14px; background: rgba(88, 204, 2, 0.1); border-right: 4px solid var(--primary-color); border-radius: 8px; font-size: 0.9em; }
+.pairs-table { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pair-box { background: white; border: 1px solid #e0f2ff; border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.pair-box-ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.2em; color: var(--blue-color); font-weight: 700; }
+.pair-box-ru { color: var(--text-muted); font-weight: 600; font-size: 0.85em; }
+
+.fill-blank-hint { font-size: 0.88em; color: var(--text-muted); font-weight: 700; margin: 10px 0 8px; text-align: center; }
+.fill-blank-sentence { background: var(--blue-bg); border: 2px solid #bde7fd; border-radius: 14px; padding: 22px 16px; margin: 12px 0 16px; text-align: center; font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.55em; font-weight: 700; color: var(--text-color); line-height: 1.8; }
+.fill-blank-gap { display: inline-block; min-width: 80px; border-bottom: 3px dashed var(--blue-color); color: var(--blue-color); padding: 0 10px; margin: 0 6px; text-align: center; font-weight: 800; transition: all 0.2s; }
+.fill-blank-gap.is-correct { border-bottom-color: var(--correct-text); color: var(--correct-text); border-bottom-style: solid; }
+.fill-blank-gap.is-wrong { border-bottom-color: var(--wrong-text); color: var(--wrong-text); }
+
+.error-sentence-wrap { text-align: center; margin: 12px 0 16px; }
+.error-sentence-label { color: var(--text-muted); font-size: 0.85em; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.error-sentence { display: inline-block; background: var(--wrong-color); border: 2px solid #ffb8ba; border-radius: 14px; padding: 16px 24px; font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.5em; font-weight: 700; color: var(--wrong-text); }
+
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.option-btn { padding: 14px; border: 2px solid var(--border-color); border-radius: 12px; background: white; font-family: inherit; font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; color: var(--text-color); line-height: 1.35; min-height: 56px; display: flex; align-items: center; justify-content: center; }
+.option-btn:hover:not(.is-disabled) { background: #f0f0f0; }
+.option-btn.selected { border-color: var(--blue-color); background: var(--blue-bg); color: var(--blue-color); }
+.option-btn.correct { border-color: var(--correct-text); background: var(--correct-color); color: var(--correct-text); }
+.option-btn.wrong { border-color: var(--wrong-text); background: var(--wrong-color); color: var(--wrong-text); }
+.option-btn.is-disabled { cursor: not-allowed; }
+.option-btn .arabic-text { font-size: 1.2em; color: inherit; direction: rtl; }
+
+.word-bank-answer { min-height: 64px; border-bottom: 2px solid var(--border-color); margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 4px 12px; align-items: flex-start; min-width: 0; }
+.word-bank-answer.is-rtl, .word-bank-available.is-rtl { direction: rtl; }
+.word-bank-label { font-size: 0.8em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+.word-bank-available { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; padding: 4px 0; }
+.word-btn { padding: 10px 14px; border: 2px solid var(--border-color); border-radius: 12px; background: white; font-family: inherit; font-size: 1em; font-weight: 700; cursor: pointer; transition: background 0.2s; box-shadow: 0 2px 0 var(--border-color); color: var(--text-color); }
+.word-btn:active:not(:disabled) { box-shadow: none; transform: translateY(2px); }
+.word-btn.arabic { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 1.4em; line-height: 1; padding: 8px 14px; }
+.word-btn.disabled { background: #f0f0f0; color: #ccc; border-color: #e5e5e5; box-shadow: none; cursor: default; }
+
+.matching-container { display: flex; gap: 14px; margin-top: 12px; }
+.matching-column { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.matching-item { padding: 12px; border: 2px solid var(--border-color); border-radius: 12px; background: white; cursor: pointer; text-align: center; font-size: 1em; font-weight: 700; transition: all 0.2s; user-select: none; color: var(--text-color); min-height: 52px; display: flex; align-items: center; justify-content: center; }
+.matching-item:hover:not(.matched) { background: #f0f0f0; }
+.matching-item.selected { border-color: var(--blue-color); background: var(--blue-bg); color: var(--blue-color); }
+.matching-item.matched { border-color: var(--correct-text); background: var(--correct-color); color: transparent; pointer-events: none; position: relative; }
+.matching-item.matched::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--correct-text); font-size: 1.4em; font-weight: bold; }
+.matching-item.shake { animation: shake 0.35s; border-color: var(--wrong-text); background: var(--wrong-color); }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.footer { padding: 14px 24px; border-top: 2px solid var(--border-color); background: white; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.feedback { font-size: 0.98em; font-weight: 800; flex: 1; line-height: 1.4; }
+.feedback.correct { color: var(--correct-text); }
+.feedback.wrong { color: var(--wrong-text); }
+.feedback .explanation { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid currentColor; opacity: 0.85; font-size: 0.85em; font-weight: 600; line-height: 1.4; }
+.feedback-hint { color: var(--text-muted); font-weight: 600; font-size: 0.88em; flex: 1; padding-top: 10px; }
+.check-btn { background: var(--primary-color); color: white; border: none; padding: 14px 24px; font-family: inherit; font-size: 0.95em; font-weight: 800; border-radius: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.03em; transition: background 0.2s; box-shadow: 0 4px 0 var(--primary-shadow); white-space: nowrap; align-self: center; }
+.check-btn:active:not(:disabled) { box-shadow: none; transform: translateY(4px); }
+.check-btn:disabled { background: var(--border-color); color: #afafaf; box-shadow: none; transform: none; cursor: not-allowed; }
+
+.result-view { background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 32px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 60vh; animation: fadeInUp 0.4s ease-out; }
+.result-emoji { font-size: 4em; animation: popIn 0.4s ease-out; }
+.result-title { font-size: 1.8em; font-weight: 900; margin: 0; }
+.result-subtitle { color: var(--text-muted); font-size: 1em; margin: 0 0 8px; line-height: 1.5; max-width: 400px; }
+.result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 360px; margin: 8px 0; }
+.stat-card { background: var(--bg-color); border-radius: 12px; padding: 14px; text-align: center; }
+.stat-value { font-size: 1.5em; font-weight: 900; margin-bottom: 4px; }
+.stat-value.correct { color: var(--correct-text); }
+.stat-value.wrong { color: var(--wrong-text); }
+.stat-value.hearts { color: #ff4b4b; }
+.stat-value.time { color: var(--blue-color); }
+.stat-label { font-size: 0.72em; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.result-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; margin-top: 12px; }
+.btn-primary, .btn-secondary { padding: 14px 24px; border-radius: 12px; font-family: inherit; font-size: 1em; font-weight: 800; cursor: pointer; border: none; transition: all 0.15s; }
+.btn-primary { background: var(--primary-color); color: white; box-shadow: 0 4px 0 var(--primary-shadow); }
+.btn-primary:active { box-shadow: none; transform: translateY(4px); }
+.btn-secondary { background: white; color: var(--text-color); border: 2px solid var(--border-color); box-shadow: 0 4px 0 var(--border-color); }
+.btn-secondary:active { box-shadow: none; transform: translateY(4px); }
+.btn-review { background: var(--gold-color); color: #663c00; box-shadow: 0 4px 0 #cc9f00; }
+.btn-review:active { box-shadow: none; transform: translateY(4px); }
+
+.gameover-view { background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 48px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 60vh; animation: fadeInUp 0.4s ease-out; }
+.gameover-emoji { font-size: 4.5em; animation: popIn 0.4s ease-out; }
+.gameover-title { font-size: 2em; font-weight: 900; margin: 0; }
+
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 500px) {
+  #app { padding: 12px; }
+  .app-container { height: calc(100vh - 24px); border-radius: 16px; }
+  .main-content { padding: 16px; }
+  .question-title { font-size: 1.1em; }
+  .arabic-text { font-size: 1.7em; }
+  .question-visual { font-size: 4em; }
+  .fill-blank-sentence { font-size: 1.35em; padding: 18px 12px; }
+  .options-grid { grid-template-columns: 1fr; }
+  .info-card { padding: 16px; }
+  .goals-card { padding: 18px; }
+  .menu-title { font-size: 1.7em; }
+  .header { padding: 12px 16px; }
+  .footer { padding: 12px 16px; }
+  .check-btn { padding: 12px 18px; font-size: 0.85em; }
+  .matching-container { gap: 8px; }
+  .matching-item { padding: 10px 6px; font-size: 0.9em; min-height: 46px; }
+  .pairs-table { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <div v-if="audioError" class="audio-toast">{{ audioError }}</div>
+
+  <div v-if="view === 'menu'" class="menu-view">
+    <a href="index.html" class="back-to-index">← К списку уроков</a>
+    <div class="menu-header">
+      <div class="menu-arabic">الدَّرْسُ السَّابِعُ</div>
+      <h1 class="menu-title">Урок 7</h1>
+      <div class="menu-subtitle">تِلْكَ · ذَلِكَ · هَذِهِ ... وَ تِلْكَ ...</div>
+    </div>
+    <div class="menu-progress">
+      <span>📚 Пройдено</span>
+      <div class="menu-progress-bar">
+        <div class="menu-progress-fill" :style="{ width: (completedCount / subLessons.length * 100) + '%' }"></div>
+      </div>
+      <span>{{ completedCount }} / {{ subLessons.length }}</span>
+    </div>
+    <div class="sublesson-grid">
+      <div v-for="(sub, i) in subLessons" :key="i" class="sublesson-card"
+           :class="{ completed: subLessonProgress[i] }" @click="startSubLesson(i)">
+        <div class="sublesson-icon">{{ sub.icon }}</div>
+        <div class="sublesson-content">
+          <div class="sublesson-title">
+            {{ sub.title }}
+            <span v-if="subLessonProgress[i]" class="progress-badge">✓ Пройден</span>
+          </div>
+          <div class="sublesson-subtitle">{{ sub.subtitle }}</div>
+          <div class="sublesson-desc">{{ sub.description }}</div>
+        </div>
+        <div class="sublesson-arrow">
+          <span v-if="subLessonProgress[i]" class="check-icon">✓</span>
+          <span v-else>→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="view === 'lesson'" class="app-container">
+    <div class="header">
+      <button class="back-btn" @click="view = 'menu'; refreshProgress()" title="К списку">←</button>
+      <div class="progress-bar">
+        <div class="progress-fill" :style="{ width: progressPercentage + '%' }"></div>
+      </div>
+      <button class="sound-toggle" @click="toggleSound" :title="soundEnabled ? 'Выключить звуки' : 'Включить звуки'">
+        {{ soundEnabled ? '🔊' : '🔇' }}
+      </button>
+      <div class="hearts">❤️ {{ hearts }}</div>
+    </div>
+
+    <div class="main-content" v-if="currentQuestion">
+      <div v-if="currentQuestion.type === 'goals'" class="goals-card">
+        <h3 class="goals-title">🎯 {{ currentQuestion.title }}</h3>
+        <ul class="goals-list">
+          <li v-for="(g, i) in currentQuestion.goals" :key="i">{{ g }}</li>
+        </ul>
+        <div class="goals-meta">📝 {{ currentQuestion.exerciseCount }} упражнений · ~{{ currentQuestion.minutes }} мин</div>
+      </div>
+
+      <div v-else-if="currentQuestion.type === 'info'" class="info-card">
+        <div class="info-icon">{{ currentQuestion.icon || '💡' }}</div>
+        <h3 class="info-title">{{ currentQuestion.title }}</h3>
+        <div class="info-body" v-html="currentQuestion.body"></div>
+      </div>
+
+      <template v-else>
+        <div class="question-meta">{{ typeIcon(currentQuestion.type) }} {{ typeLabel(currentQuestion.type) }} · Вопрос {{ currentQuestionNumber }} из {{ realQuestionCount }}</div>
+        <div class="question-title" v-html="currentQuestion.questionText"></div>
+
+        <div v-if="currentQuestion.type === 'error-correction' && currentQuestion.wrongSentence" class="error-sentence-wrap">
+          <div class="error-sentence-label">В этом предложении есть ошибка</div>
+          <div class="error-sentence">{{ currentQuestion.wrongSentence }}</div>
+        </div>
+
+        <div v-if="currentQuestion.type === 'fill-in-the-blank' && currentQuestion.sentence" class="fill-blank-sentence">
+          <template v-for="(part, i) in questionParts">
+            <span :key="'p'+i">{{ part }}</span>
+            <span v-if="i < questionParts.length - 1" :key="'g'+i"
+              class="fill-blank-gap"
+              :class="{ 'is-correct': isAnswered && feedbackType === 'correct', 'is-wrong': isAnswered && feedbackType === 'wrong' }">
+              {{ getGapDisplay() }}
+            </span>
+          </template>
+        </div>
+
+        <div v-if="currentQuestion.visual" class="question-visual">{{ currentQuestion.visual }}</div>
+
+        <div v-if="currentQuestion.arabicText && currentQuestion.type !== 'error-correction' && currentQuestion.type !== 'fill-in-the-blank'" class="arabic-question">
+          <span class="arabic-text">{{ currentQuestion.arabicText }}</span>
+          <button class="audio-btn" @click="speak(currentQuestion.arabicText)" title="Прослушать">🔊</button>
+        </div>
+
+        <div v-if="currentQuestion.type === 'fill-in-the-blank'" class="fill-blank-hint">
+          ✏️ Выберите слово для пропуска
+        </div>
+        <div v-else-if="currentQuestion.type === 'error-correction'" class="fill-blank-hint">
+          ⚠️ Выберите правильный вариант
+        </div>
+
+        <div v-if="['multiple-choice', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(currentQuestion.type)" class="options-grid">
+          <div v-for="(option, index) in currentQuestion.options" :key="index"
+               class="option-btn"
+               :class="getOptionClass(option)"
+               @click="!isAnswered && selectOption(option)">
+            <span v-if="currentQuestion.isArabicOptions" class="arabic-text">{{ option }}</span>
+            <span v-else>{{ option }}</span>
+          </div>
+        </div>
+
+        <div v-if="currentQuestion.type === 'word-bank'">
+          <div class="word-bank-label">Ваш ответ:</div>
+          <div class="word-bank-answer" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
+            <button v-for="(word, index) in selectedWords" :key="'sel-'+index"
+                    class="word-btn" :class="{ arabic: currentQuestion.isArabicTarget }"
+                    @click="removeWord(index)" :disabled="isAnswered">{{ word }}</button>
+          </div>
+          <div class="word-bank-label">Доступные слова:</div>
+          <div class="word-bank-available" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
+            <button v-for="(word, index) in availableWords" :key="'avail-'+index"
+                    class="word-btn" :class="{ arabic: currentQuestion.isArabicTarget, disabled: word === null }"
+                    @click="selectWord(index)" :disabled="word === null || isAnswered">{{ word || '' }}</button>
+          </div>
+        </div>
+
+        <div v-if="currentQuestion.type === 'listening'">
+          <div style="display: flex; justify-content: center; margin: 20px 0;">
+            <button class="audio-btn" style="width: 76px; height: 76px; font-size: 2em;" @click="speak(currentQuestion.audioText)" title="Прослушать">🔊</button>
+          </div>
+          <div class="options-grid">
+            <div v-for="(option, index) in currentQuestion.options" :key="index"
+                 class="option-btn" :class="getOptionClass(option)"
+                 @click="!isAnswered && selectOption(option)">{{ option }}</div>
+          </div>
+        </div>
+
+        <div v-if="currentQuestion.type === 'matching'" class="matching-container">
+          <div class="matching-column">
+            <div v-for="item in matchingLeft" :key="'l-'+item.id"
+                 class="matching-item"
+                 :class="{ selected: selectedLeft === item.id, matched: item.matched, shake: leftShake === item.id }"
+                 @click="selectLeft(item.id)">
+              <span class="arabic-text" style="font-size: 1.05em; color: inherit;">{{ item.text }}</span>
+            </div>
+          </div>
+          <div class="matching-column">
+            <div v-for="item in matchingRight" :key="'r-'+item.id"
+                 class="matching-item"
+                 :class="{ selected: selectedRight === item.id, matched: item.matched, shake: rightShake === item.id }"
+                 @click="selectRight(item.id)">{{ item.text }}</div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <div class="footer">
+      <template v-if="currentQuestion && currentQuestion.type === 'goals'">
+        <div class="feedback-hint">Прочитайте цели и нажмите «Начать»</div>
+        <button class="check-btn" @click="nextQuestion">Начать</button>
+      </template>
+      <template v-else-if="currentQuestion && currentQuestion.type === 'info'">
+        <div class="feedback-hint">Прочитайте правило и нажмите «Дальше»</div>
+        <button class="check-btn" @click="nextQuestion">Дальше</button>
+      </template>
+      <template v-else-if="currentQuestion">
+        <div v-if="isAnswered" class="feedback" :class="feedbackType">
+          {{ feedbackText }}
+          <span v-if="currentQuestion.explanation" class="explanation">{{ currentQuestion.explanation }}</span>
+        </div>
+        <div v-else class="feedback-hint">
+          {{ currentQuestion.type === 'matching' ? 'Соедините все пары' : 'Выберите ответ и нажмите «Проверить»' }}
+        </div>
+        <button v-if="!isAnswered && currentQuestion.type !== 'matching'"
+                class="check-btn" :disabled="!canCheck" @click="checkAnswer">Проверить</button>
+        <button v-else-if="isAnswered" class="check-btn" @click="nextQuestion"
+                :style="{ backgroundColor: feedbackType === 'wrong' ? '#ea2b2b' : 'var(--primary-color)', boxShadow: feedbackType === 'wrong' ? '0 4px 0 #c22020' : '' }">
+          {{ isLastQuestion ? 'Завершить' : 'Продолжить' }}
+        </button>
+      </template>
+    </div>
+  </div>
+
+  <div v-if="view === 'result'" class="result-view">
+    <div class="result-emoji">{{ resultEmoji }}</div>
+    <h1 class="result-title">{{ resultTitle }}</h1>
+    <p class="result-subtitle">{{ resultSubtitle }}</p>
+    <div class="result-stats">
+      <div class="stat-card"><div class="stat-value correct">{{ resultStats.correct }}/{{ resultStats.total }}</div><div class="stat-label">Правильных</div></div>
+      <div class="stat-card"><div class="stat-value wrong">{{ resultStats.wrong }}</div><div class="stat-label">Ошибок</div></div>
+      <div class="stat-card"><div class="stat-value hearts">{{ hearts }}</div><div class="stat-label">Жизней</div></div>
+      <div class="stat-card"><div class="stat-value time">{{ formatTime(resultStats.seconds) }}</div><div class="stat-label">Время</div></div>
+    </div>
+    <div class="result-actions">
+      <button v-if="wrongQuestions.length > 0" class="btn-review btn-primary" @click="startReview">🔁 Повторить ошибки ({{ wrongQuestions.length }})</button>
+      <button class="btn-primary" @click="restartSubLesson">↻ Пройти заново</button>
+      <button class="btn-secondary" @click="view = 'menu'; refreshProgress()">← К списку подуроков</button>
+    </div>
+  </div>
+
+  <div v-if="view === 'gameover'" class="gameover-view">
+    <div class="gameover-emoji">💔</div>
+    <h1 class="gameover-title">Жизни закончились</h1>
+    <p class="result-subtitle">Правильных: <b>{{ correctCount }}</b> из {{ realQuestionCount }}. Попробуйте ещё раз!</p>
+    <div class="result-actions">
+      <button class="btn-primary" @click="restartSubLesson">Попробовать снова</button>
+      <button class="btn-secondary" @click="view = 'menu'">← К списку подуроков</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LESSON_ID = 7;
+
+new Vue({
+  el: '#app',
+  data: {
+    view: 'menu', activeSubLesson: 0, activeQuestions: [], questionIndex: 0,
+    hearts: 3, correctCount: 0, wrongQuestions: [], startTime: 0, endTime: 0,
+    isAnswered: false, reviewMode: false, subLessonProgress: [],
+    audioSupported: true, voicesLoaded: false, arabicVoice: null,
+    audioError: null, _toastTimer: null, audioCtx: null, soundEnabled: true,
+    selectedOption: null, selectedWords: [], availableWords: [],
+    matchingLeft: [], matchingRight: [], selectedLeft: null, selectedRight: null,
+    leftShake: null, rightShake: null,
+    resultStats: { correct: 0, wrong: 0, total: 0, seconds: 0 },
+
+    subLessons: [
+      // ============================================================
+      // ПОДУРОК 1: تِلْكَ и ذَلِكَ — дальние указательные
+      // ============================================================
+      {
+        icon: '👉',
+        title: 'تِلْكَ и ذَلِكَ',
+        subtitle: 'Дальние указательные — полная таблица 4 форм',
+        description: 'Таблица из книги (стр. 15) + отработка',
+        questions: [
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Повторите все 4 указательных местоимения (таблица из книги)',
+              'Поймёте разницу: близко / далеко + муж. / жен.',
+              'Отработаете تِلْكَ и ذَلِكَ в 12 примерах',
+              'Запомните: تِلْكَ — далёкий женский, ذَلِكَ — далёкий мужской'
+            ],
+            exerciseCount: 14, minutes: 5 },
+          { type: 'info', icon: '💡', title: 'Полная таблица указательных местоимений (стр. 15)',
+            body: `
+              <p><b>Из таблицы книги:</b></p>
+              <p style="margin: 14px 0; text-align: center; font-weight: 800;">أَسْمَاءُ الْإِشَارَةِ لِلْقَرِيبِ (близко) / لِلْبَعِيدِ (далеко)</p>
+              <div class="pairs-table">
+                <div class="pair-box"><div class="pair-box-ar">هَذَا</div><div class="pair-box-ru">этот (м.р., близко)</div></div>
+                <div class="pair-box"><div class="pair-box-ar">ذَلِكَ</div><div class="pair-box-ru">тот (м.р., далеко)</div></div>
+                <div class="pair-box"><div class="pair-box-ar">هَذِهِ</div><div class="pair-box-ru">эта (ж.р., близко)</div></div>
+                <div class="pair-box"><div class="pair-box-ar">تِلْكَ</div><div class="pair-box-ru">та (ж.р., далеко)</div></div>
+              </div>
+              <p style="margin-top: 14px;"><b>Таблица из книги (стр. 15):</b></p>
+              <div class="info-example"><span class="info-example-ar">هَذَا مُحَمَّدٌ · هَذِهِ آمِنَةُ</span><span class="info-example-ru">близко</span></div>
+              <div class="info-example"><span class="info-example-ar">ذَلِكَ حَامِدٌ · تِلْكَ رَبَابُ</span><span class="info-example-ru">далеко</span></div>
+              <p><b>Примеры из диалога (стр. 13):</b></p>
+              <div class="info-example"><span class="info-example-ar">مَنْ هَذِهِ؟ هَذِهِ آمِنَةُ</span><span class="info-example-ru">Кто эта? Эта — Амина</span></div>
+              <div class="info-example"><span class="info-example-ar">وَ مَنْ تِلْكَ؟ تِلْكَ فَاطِمَةُ</span><span class="info-example-ru">А кто та? Та — Фатима</span></div>
+              <div class="info-example"><span class="info-example-ar">مَنْ هَذَا؟ هَذَا حَامِدٌ</span><span class="info-example-ru">Кто этот? Этот — Хамид</span></div>
+              <div class="info-example"><span class="info-example-ar">وَ مَنْ ذَلِكَ؟ ذَلِكَ عَلِيٌّ</span><span class="info-example-ru">А кто тот? Тот — Али</span></div>
+              <p class="info-note">📌 <b>Ключ:</b> <span class="ar">هَذَا ↔ ذَلِكَ</span> (м.р.) · <span class="ar">هَذِهِ ↔ تِلْكَ</span> (ж.р.)<br>
+                <b>В правиле книги указано:</b> указательные слова — <b>неизменяемые</b> (харакаты никогда не меняются).</p>
+            ` },
+          { type: 'multiple-choice', questionText: 'Какая форма означает «та» (далеко, ж.р.)?',
+            options: ['تِلْكَ', 'ذَلِكَ', 'هَذِهِ', 'هَذَا'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'تِلْكَ — «та» (далёкий женский род).' },
+          { type: 'multiple-choice', questionText: 'Какая форма означает «тот» (далеко, м.р.)?',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذَا', 'هَذِهِ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'ذَلِكَ — «тот» (далёкий мужской род).' },
+          { type: 'multiple-choice', questionText: 'Какая форма означает «эта» (близко, ж.р.)?',
+            options: ['هَذِهِ', 'تِلْكَ', 'هَذَا', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'هَذِهِ',
+            explanation: 'هَذِهِ — «эта» (близкий женский род).' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'مَنْ هَذِهِ؟ هَذِهِ آمِنَةُ',
+            options: ['Кто эта? Эта — Амина', 'Кто эта? Эта — Фатима', 'Где Амина?', 'Что это?'],
+            correctAnswer: 'Кто эта? Эта — Амина',
+            explanation: 'هَذِهِ — эта (близко), آمِنَةُ — Амина.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'وَ مَنْ تِلْكَ؟ تِلْكَ فَاطِمَةُ',
+            options: ['А кто та? Та — Фатима', 'А кто эта? Эта — Амина', 'Где Фатима?', 'Что это?'],
+            correctAnswer: 'А кто та? Та — Фатима',
+            explanation: 'تِلْكَ — та (далеко), فَاطِمَةُ — Фатима.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'مَنْ هَذَا؟ هَذَا حَامِدٌ',
+            options: ['Кто этот? Этот — Хамид', 'Кто тот? Тот — Хамид', 'Кто этот? Этот — Али', 'Что это?'],
+            correctAnswer: 'Кто этот? Этот — Хамид',
+            explanation: 'هَذَا — этот (близко), حَامِدٌ — Хамид.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'وَ مَنْ ذَلِكَ؟ ذَلِكَ عَلِيٌّ',
+            options: ['А кто тот? Тот — Али', 'А кто этот? Этот — Али', 'А кто та? Та — Али', 'Где Али?'],
+            correctAnswer: 'А кто тот? Тот — Али',
+            explanation: 'ذَلِكَ — тот (далеко), عَلِيٌّ — Али.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильную форму:',
+            arabicText: '___ فَاطِمَةُ',
+            options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا', 'هَذِهِ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'Фатима — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильную форму:',
+            arabicText: '___ عَلِيٌّ',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذِهِ', 'هَذَا'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'Али — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильную форму:',
+            arabicText: '___ آمِنَةُ',
+            options: ['هَذِهِ', 'هَذَا', 'ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'هَذِهِ',
+            explanation: 'Амина — ж.р., близко → هَذِهِ.' },
+          { type: 'multiple-choice', questionText: 'Выберите правильную форму:',
+            arabicText: '___ حَامِدٌ',
+            options: ['هَذَا', 'هَذِهِ', 'تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'هَذَا',
+            explanation: 'Хамид — м.р., близко → هَذَا.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ دَجَاجَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا'],
+            correctAnswer: 'تِلْكَ',
+            explanation: 'دَجَاجَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ دِيكٌ',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذِهِ'],
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'دِيكٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ بَقَرَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا'],
+            correctAnswer: 'تِلْكَ',
+            explanation: 'بَقَرَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Кто эта? Эта — Амина»',
+            isArabicTarget: true,
+            words: ['مَنْ', 'هَذِهِ؟', 'هَذِهِ', 'آمِنَةُ', 'تِلْكَ'],
+            correctAnswer: ['مَنْ', 'هَذِهِ؟', 'هَذِهِ', 'آمِنَةُ'],
+            explanation: 'Вопрос + ответ с هَذِهِ.' },
+          { type: 'word-bank', questionText: 'Соберите: «А кто та? Та — Фатима»',
+            isArabicTarget: true,
+            words: ['وَ', 'مَنْ', 'تِلْكَ؟', 'تِلْكَ', 'فَاطِمَةُ', 'هَذِهِ'],
+            correctAnswer: ['وَ', 'مَنْ', 'تِلْكَ؟', 'تِلْكَ', 'فَاطِمَةُ'],
+            explanation: 'Вопрос + ответ с تِلْكَ.' },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'تِلْكَ حَامِدٌ',
+            options: ['ذَلِكَ حَامِدٌ', 'تِلْكَ حَامِدَةٌ', 'هَذِهِ حَامِدٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ حَامِدٌ',
+            explanation: 'حَامِدٌ — м.р., далеко → ذَلِكَ (не تِلْكَ).' },
+          { type: 'matching', questionText: 'Соедините формы с переводом:',
+            pairs: [
+              { id: 1, ar: 'هَذَا', ru: 'Этот' },
+              { id: 2, ar: 'ذَلِكَ', ru: 'Тот' },
+              { id: 3, ar: 'هَذِهِ', ru: 'Эта' },
+              { id: 4, ar: 'تِلْكَ', ru: 'Та' }
+            ] },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'تِلْكَ فَاطِمَةُ',
+            options: ['Та — Фатима', 'Эта — Фатима', 'Та — Амина', 'Эта — Амина'],
+            correctAnswer: 'Та — Фатима',
+            explanation: 'تِلْكَ — та (далеко, ж.р.), فَاطِمَةُ — Фатима.' }
+        ]
+      },
+
+      // ============================================================
+      // ПОДУРОК 2: هذه ... و تلك ... — Сравнение
+      // ============================================================
+      {
+        icon: '⚖️',
+        title: 'هذه ... و تلك ...',
+        subtitle: 'Сравнение «эта ..., а та ...»',
+        description: 'Все 5 сравнений из книги + женские профессии',
+        questions: [
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Поймёте конструкцию «эта ..., а та ...»',
+              'Запомните женские профессии: طَبِيبَة، مُمَرِّضَة',
+              'Запомните прилагательные: طَوِيلَة، قَصِيرَة',
+              'Отработаете все 5 сравнений из книги (стр. 13)'
+            ],
+            exerciseCount: 16, minutes: 5 },
+          { type: 'info', icon: '💡', title: 'Противопоставление: эта ↔ та',
+            body: `
+              <p>В арабских предложениях часто противопоставляют <b>близкое</b> и <b>далёкое</b> через <b>وَ</b> (а/и):</p>
+              <div class="info-example"><span class="info-example-ar">هَذِهِ طَبِيبَةٌ وَ تِلْكَ مُمَرِّضَةٌ</span><span class="info-example-ru">эта — врач, а та — медсестра</span></div>
+              <div class="info-example"><span class="info-example-ar">هَذِهِ مِنَ الْهِندِ وَ تِلْكَ مِنَ الْيَابَانِ</span><span class="info-example-ru">эта — из Индии, а та — из Японии</span></div>
+              <div class="info-example"><span class="info-example-ar">هَذِهِ طَوِيلَةٌ وَ تِلْكَ قَصِيرَةٌ</span><span class="info-example-ru">эта высокая, а та низкая</span></div>
+              <p><b>Новая лексика:</b></p>
+              <div class="pairs-table">
+                <div class="pair-box"><div class="pair-box-ar">طَبِيبَةٌ</div><div class="pair-box-ru">врач (ж.р.)</div></div>
+                <div class="pair-box"><div class="pair-box-ar">مُمَرِّضَةٌ</div><div class="pair-box-ru">медсестра</div></div>
+                <div class="pair-box"><div class="pair-box-ar">طَوِيلَةٌ</div><div class="pair-box-ru">высокая</div></div>
+                <div class="pair-box"><div class="pair-box-ar">قَصِيرَةٌ</div><div class="pair-box-ru">низкая</div></div>
+                <div class="pair-box"><div class="pair-box-ar">الْهِندُ</div><div class="pair-box-ru">Индия</div></div>
+                <div class="pair-box"><div class="pair-box-ar">الْيَابَانُ</div><div class="pair-box-ru">Япония</div></div>
+              </div>
+            ` },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'طَبِيبَةٌ',
+            options: ['Врач (ж.р.)', 'Медсестра', 'Учительница', 'Инженер'],
+            correctAnswer: 'Врач (ж.р.)',
+            explanation: 'طَبِيبَةٌ — врач (женщина).' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'مُمَرِّضَةٌ',
+            options: ['Медсестра', 'Врач', 'Учительница', 'Студентка'],
+            correctAnswer: 'Медсестра',
+            explanation: 'مُمَرِّضَةٌ — медсестра.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'طَوِيلَةٌ',
+            options: ['Высокая', 'Низкая', 'Красивая', 'Умная'],
+            correctAnswer: 'Высокая',
+            explanation: 'طَوِيلَةٌ — высокая (ж.р. от طَوِيلٌ).' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'قَصِيرَةٌ',
+            options: ['Низкая', 'Высокая', 'Молодая', 'Старая'],
+            correctAnswer: 'Низкая',
+            explanation: 'قَصِيرَةٌ — низкая (ж.р. от قَصِيرٌ).' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'هَذِهِ طَبِيبَةٌ وَ تِلْكَ مُمَرِّضَةٌ',
+            options: ['Эта — врач, а та — медсестра', 'Эта — медсестра, а та — врач', 'Эта — учительница, а та — врач', 'Обе — врачи'],
+            correctAnswer: 'Эта — врач, а та — медсестра',
+            explanation: 'هَذِهِ — эта, تِلْكَ — та, وَ — а.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'هَذِهِ مِنَ الْهِندِ وَ تِلْكَ مِنَ الْيَابَانِ',
+            options: ['Эта — из Индии, а та — из Японии', 'Эта — из Японии, а та — из Индии', 'Обе из Индии', 'Обе из Японии'],
+            correctAnswer: 'Эта — из Индии, а та — из Японии',
+            explanation: 'مِنَ الْهِندِ — из Индии, مِنَ الْيَابَانِ — из Японии.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'هَذِهِ طَوِيلَةٌ وَ تِلْكَ قَصِيرَةٌ',
+            options: ['Эта высокая, а та низкая', 'Эта низкая, а та высокая', 'Обе высокие', 'Обе низкие'],
+            correctAnswer: 'Эта высокая, а та низкая',
+            explanation: 'طَوِيلَةٌ — высокая, قَصِيرَةٌ — низкая.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'هَذِهِ سَيَّارَةُ الْمُدَرِّسِ وَ تِلْكَ سَيَّارَةُ الْمُدِيرِ',
+            options: ['Эта машина учителя, а та — машина директора', 'Эта машина директора, а та — учителя', 'Обе машины учителя', 'Обе машины директора'],
+            correctAnswer: 'Эта машина учителя, а та — машина директора',
+            explanation: 'Идафы: سَيَّارَةُ الْمُدَرِّسِ и سَيَّارَةُ الْمُدِيرِ.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'أَسَاعَةُ عَبَّاسٍ هَذِهِ؟ لَا، هَذِهِ سَاعَةُ حَامِدٍ. تِلْكَ سَاعَةُ عَبَّاسٍ',
+            options: ['Это часы Аббаса? Нет, это часы Хамида. Те — часы Аббаса', 'Это часы Хамида? Нет, это часы Аббаса. Те — часы Хамида', 'Это часы Аббаса? Да. Те — часы Хамида', 'Где часы Аббаса? У Хамида'],
+            correctAnswer: 'Это часы Аббаса? Нет, это часы Хамида. Те — часы Аббаса',
+            explanation: 'Сложное предложение-диалог с сравнением двух часов.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'ذَلِكَ دِيكٌ وَ تِلْكَ دَجَاجَةٌ',
+            options: ['Тот — петух, а та — курица', 'Тот — курица, а та — петух', 'Эта — петух, а та — курица', 'Оба — куры'],
+            correctAnswer: 'Тот — петух, а та — курица',
+            explanation: 'ذَلِكَ (м.р. далеко) + دِيكٌ, تِلْكَ (ж.р. далеко) + دَجَاجَةٌ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: 'هَذِهِ طَبِيبَةٌ وَ ___ مُمَرِّضَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا'],
+            correctAnswer: 'تِلْكَ',
+            explanation: 'مُمَرِّضَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: 'هَذَا كَلْبٌ وَ ___ قِطٌّ',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذِهِ'],
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'قِطٌّ — м.р., далеко → ذَلِكَ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Эта — врач, а та — медсестра»',
+            isArabicTarget: true,
+            words: ['هَذِهِ', 'طَبِيبَةٌ', 'وَ', 'تِلْكَ', 'مُمَرِّضَةٌ'],
+            correctAnswer: ['هَذِهِ', 'طَبِيبَةٌ', 'وَ', 'تِلْكَ', 'مُمَرِّضَةٌ'],
+            explanation: 'Сравнение с союзом وَ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Эта высокая, а та низкая»',
+            isArabicTarget: true,
+            words: ['هَذِهِ', 'طَوِيلَةٌ', 'وَ', 'تِلْكَ', 'قَصِيرَةٌ'],
+            correctAnswer: ['هَذِهِ', 'طَوِيلَةٌ', 'وَ', 'تِلْكَ', 'قَصِيرَةٌ'],
+            explanation: 'Сравнение с союзом وَ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Эта — из Индии, а та — из Японии»',
+            isArabicTarget: true,
+            words: ['هَذِهِ', 'مِنَ', 'الْهِندِ', 'وَ', 'تِلْكَ', 'مِنَ', 'الْيَابَانِ'],
+            correctAnswer: ['هَذِهِ', 'مِنَ', 'الْهِندِ', 'وَ', 'تِلْكَ', 'مِنَ', 'الْيَابَانِ'],
+            explanation: 'Сравнение двух стран происхождения.' },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'هَذِهِ طَبِيبَةٌ وَ تِلْكَ مُمَرِّضٌ',
+            options: ['هَذِهِ طَبِيبَةٌ وَ تِلْكَ مُمَرِّضَةٌ', 'هَذِهِ طَبِيبٌ وَ تِلْكَ مُمَرِّضَةٌ', 'هَذِهِ طَبِيبَةٌ وَ ذَلِكَ مُمَرِّضَةٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'هَذِهِ طَبِيبَةٌ وَ تِلْكَ مُمَرِّضَةٌ',
+            explanation: 'تِلْكَ — ж.р., значит прилагательное тоже ж.р.: مُمَرِّضَةٌ.' },
+          { type: 'matching', questionText: 'Соедините мужские и женские формы:',
+            pairs: [
+              { id: 1, ar: 'طَبِيبٌ', ru: 'طَبِيبَةٌ' },
+              { id: 2, ar: 'طَوِيلٌ', ru: 'طَوِيلَةٌ' },
+              { id: 3, ar: 'قَصِيرٌ', ru: 'قَصِيرَةٌ' },
+              { id: 4, ar: 'مُمَرِّضٌ', ru: 'مُمَرِّضَةٌ' }
+            ] },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'هَذِهِ طَبِيبَةٌ وَ تِلْكَ مُمَرِّضَةٌ',
+            options: ['Эта — врач, а та — медсестра', 'Эта — медсестра, а та — врач', 'Обе — врачи', 'Обе — медсёстры'],
+            correctAnswer: 'Эта — врач, а та — медсестра',
+            explanation: 'Сравнение с союзом وَ.' }
+        ]
+      },
+
+      // ============================================================
+      // ПОДУРОК 3: Новая лексика + вопросы (стр. 13-14)
+      // ============================================================
+      {
+        icon: '🦆',
+        title: 'Новая лексика + вопросы',
+        subtitle: 'بَطَّة · بَيْضَة · نَاقَة · جَامِعَة · حَدِيقَة',
+        description: 'Расширяем словарный запас + новые вопросы',
+        questions: [
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Выучите 6 новых слов: بَطَّة، بَيْضَة، نَاقَة، جَامِعَة، حَدِيقَة، حَدِيقَة',
+              'Поймёте разницу: جَمَل (верблюд) vs نَاقَة (верблюдица)',
+              'Отработаете вопросы مَا تِلْكَ؟ / أَتِلْكَ...؟',
+              'Проработаете все 4 диалога из книги (стр. 13)'
+            ],
+            exerciseCount: 16, minutes: 6 },
+          { type: 'info', icon: '💡', title: 'Новая лексика + вопросы о далёком',
+            body: `
+              <p><b>Новая лексика:</b></p>
+              <div class="pairs-table">
+                <div class="pair-box"><div class="pair-box-ar">بَطَّةٌ</div><div class="pair-box-ru">утка</div></div>
+                <div class="pair-box"><div class="pair-box-ar">بَيْضَةٌ</div><div class="pair-box-ru">яйцо</div></div>
+                <div class="pair-box"><div class="pair-box-ar">نَاقَةٌ</div><div class="pair-box-ru">верблюдица</div></div>
+                <div class="pair-box"><div class="pair-box-ar">جَامِعَةٌ</div><div class="pair-box-ru">университет</div></div>
+                <div class="pair-box"><div class="pair-box-ar">حَدِيقَةٌ</div><div class="pair-box-ru">сад</div></div>
+                <div class="pair-box"><div class="pair-box-ar">دَجَاجَةٌ</div><div class="pair-box-ru">курица</div></div>
+              </div>
+              <p style="margin-top: 14px;"><b>Вопросы о далёком:</b></p>
+              <div class="info-example"><span class="info-example-ar">أَتِلْكَ دَجَاجَةٌ؟ لَا، تِلْكَ بَطَّةٌ</span><span class="info-example-ru">Та — курица? Нет, та — утка</span></div>
+              <div class="info-example"><span class="info-example-ar">مَا تِلْكَ؟ تِلْكَ بَيْضَةٌ</span><span class="info-example-ru">Что то? То — яйцо</span></div>
+              <div class="info-example"><span class="info-example-ar">هَذَا جَمَلٌ وَ هَذِهِ نَاقَةٌ</span><span class="info-example-ru">Это верблюд, а это — верблюдица</span></div>
+              <div class="info-example"><span class="info-example-ar">ذَلِكَ دِيكٌ وَ تِلْكَ دَجَاجَةٌ</span><span class="info-example-ru">Тот — петух, а та — курица</span></div>
+              <p class="info-note">📌 <b>Важно:</b> <span class="ar">جَمَل</span> (верблюд) — м.р., <span class="ar">نَاقَة</span> (верблюдица) — ж.р. Это <b>разные</b> животные!</p>
+            ` },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'بَطَّةٌ',
+            options: ['Утка', 'Курица', 'Петух', 'Гусь'],
+            correctAnswer: 'Утка',
+            explanation: 'بَطَّةٌ — утка (ж.р.).' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'بَيْضَةٌ',
+            options: ['Яйцо', 'Молоко', 'Сыр', 'Мясо'],
+            correctAnswer: 'Яйцо',
+            explanation: 'بَيْضَةٌ — яйцо.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'نَاقَةٌ',
+            options: ['Верблюдица', 'Корова', 'Кобыла', 'Осёл'],
+            correctAnswer: 'Верблюдица',
+            explanation: 'نَاقَةٌ — верблюдица (ж.р. от جَمَلٌ).' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'جَامِعَةٌ',
+            options: ['Университет', 'Школа', 'Мечеть', 'Больница'],
+            correctAnswer: 'Университет',
+            explanation: 'جَامِعَةٌ — университет.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'حَدِيقَةٌ',
+            options: ['Сад', 'Двор', 'Дом', 'Комната'],
+            correctAnswer: 'Сад',
+            explanation: 'حَدِيقَةٌ — сад.' },
+          { type: 'multiple-choice', questionText: 'Что означает:', arabicText: 'دَجَاجَةٌ',
+            options: ['Курица', 'Утка', 'Петух', 'Яйцо'],
+            correctAnswer: 'Курица',
+            explanation: 'دَجَاجَةٌ — курица.' },
+          { type: 'multiple-choice', questionText: 'На картинке утка. Что это?',
+            visual: '🦆',
+            arabicText: 'مَا تِلْكَ؟',
+            options: ['تِلْكَ بَطَّةٌ', 'تِلْكَ دَجَاجَةٌ', 'تِلْكَ بَيْضَةٌ', 'تِلْكَ نَاقَةٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ بَطَّةٌ',
+            explanation: 'بَطَّةٌ — утка.' },
+          { type: 'multiple-choice', questionText: 'На картинке курица. Какой ответ правильный?',
+            visual: '🐔',
+            arabicText: 'أَتِلْكَ بَطَّةٌ؟',
+            options: ['لَا، تِلْكَ دَجَاجَةٌ', 'نَعَمْ، تِلْكَ بَطَّةٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'لَا، تِلْكَ دَجَاجَةٌ',
+            explanation: 'На картинке курица (دَجَاجَةٌ), а не утка.' },
+          { type: 'multiple-choice', questionText: 'На картинке яйцо. Что это?',
+            visual: '🥚',
+            arabicText: 'مَا تِلْكَ؟',
+            options: ['تِلْكَ بَيْضَةٌ', 'تِلْكَ بَطَّةٌ', 'تِلْكَ دَجَاجَةٌ', 'تِلْكَ نَاقَةٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ بَيْضَةٌ',
+            explanation: 'بَيْضَةٌ — яйцо.' },
+          { type: 'multiple-choice', questionText: 'На картинке верблюдица. Что это?',
+            visual: '🐫',
+            arabicText: 'مَا هَذِهِ؟',
+            options: ['هَذِهِ نَاقَةٌ', 'هَذَا جَمَلٌ', 'هَذِهِ بَقَرَةٌ', 'هَذِهِ دَجَاجَةٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'هَذِهِ نَاقَةٌ',
+            explanation: 'نَاقَةٌ — верблюдица (ж.р.), поэтому هَذِهِ.' },
+          { type: 'multiple-choice', questionText: 'На картинке петух. Какой ответ правильный?',
+            visual: '🐓',
+            arabicText: 'أَذَلِكَ دَجَاجَةٌ؟',
+            options: ['لَا، ذَلِكَ دِيكٌ', 'نَعَمْ، ذَلِكَ دَجَاجَةٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'لَا، ذَلِكَ دِيكٌ',
+            explanation: 'На картинке петух (دِيكٌ), а не курица.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'أَتِلْكَ دَجَاجَةٌ؟ لَا، تِلْكَ بَطَّةٌ',
+            options: ['Та — курица? Нет, та — утка', 'Та — утка? Нет, та — курица', 'Эта — курица?', 'Та — курица? Да'],
+            correctAnswer: 'Та — курица? Нет, та — утка',
+            explanation: 'Сравнение с отрицанием.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'مَا تِلْكَ؟ تِلْكَ بَيْضَةٌ',
+            options: ['Что то? То — яйцо', 'Кто то? То — яйцо', 'Где яйцо?', 'Что это? Это утка'],
+            correctAnswer: 'Что то? То — яйцо',
+            explanation: 'مَا تِلْكَ — что то, تِلْكَ بَيْضَةٌ — то яйцо.' },
+          { type: 'multiple-choice', questionText: 'Как переводится:',
+            arabicText: 'هَذَا جَمَلٌ وَ هَذِهِ نَاقَةٌ',
+            options: ['Это верблюд, а это — верблюдица', 'Это верблюдица, а это — верблюд', 'Это два верблюда', 'Это корова и осёл'],
+            correctAnswer: 'Это верблюд, а это — верблюдица',
+            explanation: 'جَمَلٌ (м.р.) → هَذَا, نَاقَةٌ (ж.р.) → هَذِهِ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ بَطَّةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا'],
+            correctAnswer: 'تِلْكَ',
+            explanation: 'بَطَّةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте слово для вопроса:',
+            sentence: '___ تِلْكَ؟ تِلْكَ بَيْضَةٌ',
+            options: ['مَا', 'مَنْ', 'أَيْنَ'],
+            correctAnswer: 'مَا',
+            explanation: 'بَيْضَةٌ — неодушевлённое → مَا.' },
+          { type: 'word-bank', questionText: 'Соберите: «Та — курица? Нет, та — утка»',
+            isArabicTarget: true,
+            words: ['أَتِلْكَ', 'دَجَاجَةٌ؟', 'لَا،', 'تِلْكَ', 'بَطَّةٌ', 'بَيْضَةٌ'],
+            correctAnswer: ['أَتِلْكَ', 'دَجَاجَةٌ؟', 'لَا،', 'تِلْكَ', 'بَطَّةٌ'],
+            explanation: 'Вопрос + ответ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Это верблюд, а это — верблюдица»',
+            isArabicTarget: true,
+            words: ['هَذَا', 'جَمَلٌ', 'وَ', 'هَذِهِ', 'نَاقَةٌ'],
+            correctAnswer: ['هَذَا', 'جَمَلٌ', 'وَ', 'هَذِهِ', 'نَاقَةٌ'],
+            explanation: 'Сравнение м.р. и ж.р.' },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'هَذَا نَاقَةٌ',
+            options: ['هَذِهِ نَاقَةٌ', 'هَذَا جَمَلٌ', 'هَذَا نَاقَةً'],
+            isArabicOptions: true,
+            correctAnswer: 'هَذِهِ نَاقَةٌ',
+            explanation: 'نَاقَةٌ — женский род (на ـة), нужно هَذِهِ.' },
+          { type: 'matching', questionText: 'Соедините животных с переводом:',
+            pairs: [
+              { id: 1, ar: 'بَطَّةٌ', ru: 'Утка' },
+              { id: 2, ar: 'دَجَاجَةٌ', ru: 'Курица' },
+              { id: 3, ar: 'نَاقَةٌ', ru: 'Верблюдица' },
+              { id: 4, ar: 'دِيكٌ', ru: 'Петух' }
+            ] },
+          { type: 'matching', questionText: 'Соедините новые слова с переводом:',
+            pairs: [
+              { id: 1, ar: 'بَيْضَةٌ', ru: 'Яйцо' },
+              { id: 2, ar: 'جَامِعَةٌ', ru: 'Университет' },
+              { id: 3, ar: 'حَدِيقَةٌ', ru: 'Сад' },
+              { id: 4, ar: 'بَقَرَةٌ', ru: 'Корова' }
+            ] },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'تِلْكَ بَطَّةٌ',
+            options: ['Та — утка', 'Та — курица', 'Та — яйцо', 'Та — верблюдица'],
+            correctAnswer: 'Та — утка',
+            explanation: 'تِلْكَ — та, بَطَّةٌ — утка.' }
+        ]
+      },
+
+      // ============================================================
+      // ПОДУРОК 4: Упражнение «Прочитайте» (стр. 14)
+      // ============================================================
+      {
+        icon: '📖',
+        title: 'Упражнение «Прочитайте»',
+        subtitle: '7 предложений из книги (стр. 14)',
+        description: 'Все предложения для чтения из упражнения',
+        questions: [
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Проработаете все 7 предложений из книги (стр. 14)',
+              'Отработаете сравнение: هَذِهِ ↔ تِلْكَ · هَذَا ↔ ذَلِكَ',
+              'Повторите слова: مدرسة، جامعة، حمار، بقرة، مسجد، جمل، ناقة، كلب، قطّ',
+              'Закрепите конструкцию «это ..., а то ...»'
+            ],
+            exerciseCount: 14, minutes: 5 },
+          { type: 'info', icon: '📖', title: 'Предложения для чтения (стр. 14)',
+            body: `
+              <p><b>1.</b> <span class="ar">هَذِهِ مَدْرَسَةٌ وَ تِلْكَ جَامِعَةٌ</span></p>
+              <p><b>2.</b> <span class="ar">ذَلِكَ حِمَارٌ وَ تِلْكَ بَقَرَةٌ</span></p>
+              <p><b>3.</b> <span class="ar">أَذَلِكَ مَسْجِدٌ؟ لَا، تِلْكَ مَدْرَسَةٌ</span></p>
+              <p><b>4.</b> <span class="ar">هَذَا جَمَلٌ وَ هَذِهِ نَاقَةٌ</span></p>
+              <p><b>5.</b> <span class="ar">هَذِهِ مُدَرِّسَةٌ وَ تِلْكَ طَالِبَةٌ</span></p>
+              <p><b>6.</b> <span class="ar">هَذَا كَلْبٌ وَ ذَلِكَ قِطٌّ</span></p>
+              <p><b>7.</b> <span class="ar">هَذَا بَيْتُ الْمُدَرِّسِ وَ تِلْكَ حَدِيقَةُ التَّاجِرِ</span></p>
+              <p class="info-note">📌 <b>Все 7 предложений</b> — из упражнения книги. В прошлой версии было только 4 — теперь полностью.</p>
+            ` },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذِهِ مَدْرَسَةٌ وَ تِلْكَ جَامِعَةٌ',
+            options: ['Это школа, а та — университет', 'Это университет, а та — школа', 'Это школа и университет', 'Обе школы'],
+            correctAnswer: 'Это школа, а та — университет',
+            explanation: 'مَدْرَسَةٌ — школа, جَامِعَةٌ — университет.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'ذَلِكَ حِمَارٌ وَ تِلْكَ بَقَرَةٌ',
+            options: ['Тот — осёл, а та — корова', 'Тот — корова, а та — осёл', 'Тот — осёл и корова', 'Оба — ослы'],
+            correctAnswer: 'Тот — осёл, а та — корова',
+            explanation: 'حِمَارٌ — осёл, بَقَرَةٌ — корова.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'أَذَلِكَ مَسْجِدٌ؟ لَا، تِلْكَ مَدْرَسَةٌ',
+            options: ['Тот — мечеть? Нет, та — школа', 'Тот — школа? Нет, та — мечеть', 'Это мечеть?', 'Где мечеть?'],
+            correctAnswer: 'Тот — мечеть? Нет, та — школа',
+            explanation: 'أَ — вопросительная частица, لَا — нет.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذَا جَمَلٌ وَ هَذِهِ نَاقَةٌ',
+            options: ['Это верблюд, а это — верблюдица', 'Это верблюдица, а это — верблюд', 'Это два верблюда', 'Это корова и осёл'],
+            correctAnswer: 'Это верблюд, а это — верблюдица',
+            explanation: 'جَمَلٌ — верблюд, نَاقَةٌ — верблюдица.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذِهِ مُدَرِّسَةٌ وَ تِلْكَ طَالِبَةٌ',
+            options: ['Эта — учительница, а та — студентка', 'Эта — студентка, а та — учительница', 'Это две учительницы', 'Это две студентки'],
+            correctAnswer: 'Эта — учительница, а та — студентка',
+            explanation: 'مُدَرِّسَةٌ — учительница, طَالِبَةٌ — студентка.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذَا كَلْبٌ وَ ذَلِكَ قِطٌّ',
+            options: ['Это собака, а тот — кот', 'Это кот, а тот — собака', 'Это две собаки', 'Это два кота'],
+            correctAnswer: 'Это собака, а тот — кот',
+            explanation: 'كَلْبٌ — собака, قِطٌّ — кот.' },
+          { type: 'multiple-choice', questionText: 'Переведите:',
+            arabicText: 'هَذَا بَيْتُ الْمُدَرِّسِ وَ تِلْكَ حَدِيقَةُ التَّاجِرِ',
+            options: ['Это дом учителя, а та — сад торговца', 'Это сад учителя, а тот — дом торговца', 'Это дом торговца, а та — сад учителя', 'Это два дома'],
+            correctAnswer: 'Это дом учителя, а та — сад торговца',
+            explanation: 'Идафа: بَيْتُ الْمُدَرِّسِ, حَدِيقَةُ التَّاجِرِ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное слово:',
+            sentence: 'هَذِهِ مَدْرَسَةٌ وَ تِلْكَ ___',
+            options: ['جَامِعَةٌ', 'مَدْرَسَةٌ', 'بَيْتٌ'],
+            correctAnswer: 'جَامِعَةٌ',
+            explanation: 'По предложению из книги: та — университет → جَامِعَةٌ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: '___ حِمَارٌ وَ تِلْكَ بَقَرَةٌ',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذَا'],
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'حِمَارٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'fill-in-the-blank', questionText: 'Вставьте правильное указательное:',
+            sentence: 'هَذَا كَلْبٌ وَ ___ قِطٌّ',
+            options: ['ذَلِكَ', 'تِلْكَ', 'هَذِهِ'],
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'قِطٌّ — м.р., далеко → ذَلِكَ.' },
+          { type: 'word-bank', questionText: 'Соберите: «Это школа, а та — университет»',
+            isArabicTarget: true,
+            words: ['هَذِهِ', 'مَدْرَسَةٌ', 'وَ', 'تِلْكَ', 'جَامِعَةٌ'],
+            correctAnswer: ['هَذِهِ', 'مَدْرَسَةٌ', 'وَ', 'تِلْكَ', 'جَامِعَةٌ'],
+            explanation: 'Сравнение из книги.' },
+          { type: 'word-bank', questionText: 'Соберите: «Это дом учителя, а та — сад торговца»',
+            isArabicTarget: true,
+            words: ['هَذَا', 'بَيْتُ', 'الْمُدَرِّسِ', 'وَ', 'تِلْكَ', 'حَدِيقَةُ', 'التَّاجِرِ'],
+            correctAnswer: ['هَذَا', 'بَيْتُ', 'الْمُدَرِّسِ', 'وَ', 'تِلْكَ', 'حَدِيقَةُ', 'التَّاجِرِ'],
+            explanation: 'Идафы из книги.' },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'هَذَا كَلْبٌ وَ ذَلِكَ قِطَّةٌ',
+            options: ['هَذَا كَلْبٌ وَ ذَلِكَ قِطٌّ', 'هَذَا كَلْبٌ وَ تِلْكَ قِطٌّ', 'هَذِهِ كَلْبٌ وَ ذَلِكَ قِطٌّ'],
+            isArabicOptions: true,
+            correctAnswer: 'هَذَا كَلْبٌ وَ ذَلِكَ قِطٌّ',
+            explanation: 'قِطٌّ — м.р. без ـة (قِطَّةٌ — это кошка-самка).' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'هَذِهِ مَدْرَسَةٌ وَ تِلْكَ جَامِعَةٌ',
+            options: ['Это школа, а та — университет', 'Это университет, а та — школа', 'Это школа и университет', 'Обе — школы'],
+            correctAnswer: 'Это школа, а та — университет',
+            explanation: 'Сравнение школа ↔ университет.' }
+        ]
+      },
+
+      // ============================================================
+      // ПОДУРОК 5: «تلك или ذلك» — 20 пар + практика
+      // ============================================================
+      {
+        icon: '🏆',
+        title: '«تلك или ذلك» + практика',
+        subtitle: '20 пар из книги (стр. 14–15)',
+        description: 'Финальное закрепление урока',
+        questions: [
+          { type: 'goals', title: 'В этом подуроке вы:',
+            goals: [
+              'Проработаете все 20 пар «тільки или ذلك» из книги',
+              'Поймёте, как выбирать форму по роду и расстоянию',
+              'Проверите себя на всех ключевых словах урока',
+              'Закрепите лексику: قلم، أب، أم، حجر، ملعقة، عين، ناقة...'
+            ],
+            exerciseCount: 24, minutes: 8 },
+          { type: 'info', icon: '📋', title: 'Как выбрать: تلك или ذلك?',
+            body: `
+              <p><b>Правило выбора:</b></p>
+              <ul>
+                <li><b>Мужской род</b> → <span class="ar">ذَلِكَ</span> (тот)</li>
+                <li><b>Женский род</b> → <span class="ar">تِلْكَ</span> (та)</li>
+              </ul>
+              <p><b>Как определить род?</b></p>
+              <ul>
+                <li>Если оканчивается на <b>ـة</b> → женский род → <span class="ar">تِلْكَ</span></li>
+                <li>Если нет <b>ـة</b> → чаще мужской → <span class="ar">ذَلِكَ</span></li>
+              </ul>
+              <p class="info-note">⚠️ <b>Исключения (из урока 6):</b> особые слова женского рода без ـة — <span class="ar">عَيْن، شَمْس، رِجْل، يَد، أُذُن</span> → для них тоже <span class="ar">تِلْكَ</span>!<br>
+                В этом упражнении встретятся <span class="ar">عَيْن</span> — это ж.р.</p>
+              <p class="info-note-green">📖 <b>20 пар из книги (стр. 14–15):</b></p>
+              <div class="pairs-table">
+                <div class="pair-box"><div class="pair-box-ar">قَلَمٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">أَبٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">أُمٌّ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">حَجَرٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">مِلْعَقَةٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">عَيْنٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">نَاقَةٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">قَمِيصٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">قِدْرٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">نَافِذَةٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">مُهَنْدِسٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">مَكْتَبٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">رَجُلٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">مُمَرِّضَةٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">حَدِيقَةٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">طَالِبَةٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">جَمَلٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">بَطَّةٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">بَقَرَةٌ</div><div class="pair-box-ru">تِلْكَ</div></div>
+                <div class="pair-box"><div class="pair-box-ar">سَرِيرٌ</div><div class="pair-box-ru">ذَلِكَ</div></div>
+              </div>
+            ` },
+          // 20 пар «تلك или ذلك»
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ قَلَمٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'قَلَمٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ أَبٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'أَبٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ أُمٌّ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'أُمٌّ — ж.р. (особое слово), далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ حَجَرٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'حَجَرٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ مِلْعَقَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'مِلْعَقَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ عَيْنٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'عَيْنٌ — ж.р. (особое слово из урока 6!), далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ نَاقَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'نَاقَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ قَمِيصٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'قَمِيصٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ قِدْرٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'قِدْرٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ نَافِذَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'نَافِذَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ مُهَنْدِسٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'مُهَنْدِسٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ مَكْتَبٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'مَكْتَبٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ رَجُلٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'رَجُلٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ مُمَرِّضَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'مُمَرِّضَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ حَدِيقَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'حَدِيقَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ طَالِبَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'طَالِبَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ جَمَلٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'جَمَلٌ — м.р., далеко → ذَلِكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ بَطَّةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'بَطَّةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ بَقَرَةٌ',
+            options: ['تِلْكَ', 'ذَلِكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ',
+            explanation: 'بَقَرَةٌ — ж.р., далеко → تِلْكَ.' },
+          { type: 'multiple-choice', questionText: 'تِلْكَ или ذَلِكَ?', arabicText: '___ سَرِيرٌ',
+            options: ['ذَلِكَ', 'تِلْكَ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ',
+            explanation: 'سَرِيرٌ — м.р., далеко → ذَلِكَ.' },
+          // Практические задания
+          { type: 'word-bank', questionText: 'Соберите: «Тот — верблюд, а та — верблюдица»',
+            isArabicTarget: true,
+            words: ['ذَلِكَ', 'جَمَلٌ', 'وَ', 'تِلْكَ', 'نَاقَةٌ'],
+            correctAnswer: ['ذَلِكَ', 'جَمَلٌ', 'وَ', 'تِلْكَ', 'نَاقَةٌ'],
+            explanation: 'جَمَلٌ — м.р. (ذَلِكَ), نَاقَةٌ — ж.р. (تِلْكَ).' },
+          { type: 'word-bank', questionText: 'Соберите: «Тот — петух, а та — курица»',
+            isArabicTarget: true,
+            words: ['ذَلِكَ', 'دِيكٌ', 'وَ', 'تِلْكَ', 'دَجَاجَةٌ'],
+            correctAnswer: ['ذَلِكَ', 'دِيكٌ', 'وَ', 'تِلْكَ', 'دَجَاجَةٌ'],
+            explanation: 'دِيكٌ — м.р. (ذَلِكَ), دَجَاجَةٌ — ж.р. (تِلْكَ).' },
+          { type: 'matching', questionText: 'Соедините слово с правильным указательным:',
+            pairs: [
+              { id: 1, ar: 'قَلَمٌ', ru: 'ذَلِكَ' },
+              { id: 2, ar: 'أُمٌّ', ru: 'تِلْكَ' },
+              { id: 3, ar: 'عَيْنٌ', ru: 'تِلْكَ' },
+              { id: 4, ar: 'قَمِيصٌ', ru: 'ذَلِكَ' }
+            ] },
+          { type: 'matching', questionText: 'Соедините слово с правильным указательным:',
+            pairs: [
+              { id: 1, ar: 'نَاقَةٌ', ru: 'تِلْكَ' },
+              { id: 2, ar: 'مَكْتَبٌ', ru: 'ذَلِكَ' },
+              { id: 3, ar: 'بَطَّةٌ', ru: 'تِلْكَ' },
+              { id: 4, ar: 'رَجُلٌ', ru: 'ذَلِكَ' }
+            ] },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'تِلْكَ قَلَمٌ',
+            options: ['ذَلِكَ قَلَمٌ', 'تِلْكَ قَلَمَةٌ', 'هَذِهِ قَلَمٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'ذَلِكَ قَلَمٌ',
+            explanation: 'قَلَمٌ — м.р., далеко → ذَلِكَ (не تِلْكَ).' },
+          { type: 'error-correction', questionText: 'Найдите ошибку:',
+            wrongSentence: 'ذَلِكَ عَيْنٌ',
+            options: ['تِلْكَ عَيْنٌ', 'ذَلِكَ عَيْنَةٌ', 'هَذَا عَيْنٌ'],
+            isArabicOptions: true,
+            correctAnswer: 'تِلْكَ عَيْنٌ',
+            explanation: 'عَيْنٌ — женский род (особое слово!), далеко → تِلْكَ.' },
+          { type: 'listening', questionText: 'Прослушайте и выберите перевод:',
+            audioText: 'ذَلِكَ جَمَلٌ وَ تِلْكَ نَاقَةٌ',
+            options: ['Тот — верблюд, а та — верблюдица', 'Тот — верблюдица, а та — верблюд', 'Оба верблюда', 'Тот — осёл, а та — корова'],
+            correctAnswer: 'Тот — верблюд, а та — верблюдица',
+            explanation: 'Сравнение из книги.' }
+        ]
+      }
+    ]
+  },
+
+  computed: {
+    currentSubLesson() { return this.subLessons[this.activeSubLesson] || null; },
+    currentQuestion() { return this.activeQuestions[this.questionIndex] || null; },
+    completedCount() { return this.subLessonProgress.filter(Boolean).length; },
+    realQuestionCount() { return this.activeQuestions.filter(q => q.type !== 'goals' && q.type !== 'info').length; },
+    currentQuestionNumber() {
+      let count = 0;
+      for (let i = 0; i <= this.questionIndex && i < this.activeQuestions.length; i++) {
+        const t = this.activeQuestions[i].type;
+        if (t !== 'goals' && t !== 'info') count++;
+      }
+      return count;
+    },
+    isLastQuestion() {
+      for (let i = this.questionIndex + 1; i < this.activeQuestions.length; i++) {
+        if (this.activeQuestions[i].type !== 'goals') return false;
+      }
+      return true;
+    },
+    progressPercentage() {
+      if (!this.realQuestionCount) return 0;
+      const current = this.currentQuestionNumber - (this.isAnswered ? 0 : 1);
+      return Math.max(0, (current / this.realQuestionCount) * 100);
+    },
+    questionParts() {
+      const q = this.currentQuestion;
+      if (!q || !q.sentence) return [];
+      return q.sentence.split('___');
+    },
+    canCheck() {
+      const q = this.currentQuestion;
+      if (!q) return false;
+      if (['multiple-choice', 'listening', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(q.type)) return this.selectedOption !== null;
+      if (q.type === 'word-bank') return this.selectedWords.length > 0;
+      return false;
+    },
+    feedbackType() {
+      if (!this.isAnswered) return '';
+      const q = this.currentQuestion;
+      if (!q) return '';
+      if (q.type === 'goals' || q.type === 'info') return '';
+      if (q.type === 'matching') return 'correct';
+      if (['multiple-choice', 'listening', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(q.type)) {
+        return this.selectedOption === q.correctAnswer ? 'correct' : 'wrong';
+      }
+      if (q.type === 'word-bank') {
+        return this.selectedWords.join(' ') === q.correctAnswer.join(' ') ? 'correct' : 'wrong';
+      }
+      return '';
+    },
+    feedbackText() {
+      const q = this.currentQuestion;
+      if (!q) return '';
+      if (q.type === 'matching') return 'Все пары соединены! 👍';
+      if (q.type === 'goals' || q.type === 'info') return '';
+      if (this.feedbackType === 'correct') return '✓ Верно!';
+      const correct = Array.isArray(q.correctAnswer) ? q.correctAnswer.join(' ') : q.correctAnswer;
+      return '✗ Правильный ответ: ' + correct;
+    },
+    resultEmoji() {
+      const pct = this.resultStats.correct / this.resultStats.total;
+      if (pct >= 0.9) return '🏆';
+      if (pct >= 0.7) return '🎉';
+      if (pct >= 0.5) return '👍';
+      return '💪';
+    },
+    resultTitle() {
+      const pct = this.resultStats.correct / this.resultStats.total;
+      if (pct >= 0.9) return 'Превосходно!';
+      if (pct >= 0.7) return 'Отлично!';
+      if (pct >= 0.5) return 'Хорошо!';
+      return 'Есть над чем поработать';
+    },
+    resultSubtitle() {
+      const pct = this.resultStats.correct / this.resultStats.total;
+      if (pct >= 0.9) return 'Вы отлично усвоили материал. Продолжайте!';
+      if (pct >= 0.7) return 'Хороший результат! Немного повторите — и будет отлично.';
+      if (pct >= 0.5) return 'Основа усвоена. Стоит повторить ошибки.';
+      return 'Не расстраивайтесь — пройдите урок ещё раз!';
+    }
+  },
+
+  mounted() {
+    this.refreshProgress();
+    this.initSpeech();
+    try {
+      const saved = localStorage.getItem('arabic_sound_enabled');
+      if (saved !== null) this.soundEnabled = saved === '1';
+    } catch (e) {}
+  },
+
+  methods: {
+    refreshProgress() { this.subLessonProgress = this.subLessons.map((_, i) => Progress.isSubLessonComplete(LESSON_ID, i)); },
+    initSpeech() {
+      if (!('speechSynthesis' in window)) { this.audioSupported = false; return; }
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        this.arabicVoice = voices.find(v => v.lang.startsWith('ar')) || null;
+        this.voicesLoaded = true;
+      };
+      loadVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) window.speechSynthesis.onvoiceschanged = loadVoices;
+    },
+    speak(text) {
+      if (!text) return;
+      if (!this.audioSupported) { this.showToast('Озвучка не поддерживается'); return; }
+      if (!this.voicesLoaded) { this.initSpeech(); this.showToast('Загружаем голоса'); return; }
+      if (!this.arabicVoice) { this.showToast('В системе нет арабского голоса'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA'; u.rate = 0.8; u.voice = this.arabicVoice;
+      u.onerror = () => this.showToast('Не удалось воспроизвести');
+      window.speechSynthesis.speak(u);
+    },
+    showToast(msg) {
+      this.audioError = msg;
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => { this.audioError = null; }, 3500);
+    },
+    initAudioCtx() {
+      if (!this.soundEnabled) return null;
+      if (!this.audioCtx) {
+        try { this.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      }
+      if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+      return this.audioCtx;
+    },
+    playTone(freq, startOffset, duration, type = 'sine', volume = 0.15) {
+      const ctx = this.initAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        osc.connect(gain); gain.connect(ctx.destination);
+        const now = ctx.currentTime + startOffset;
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.start(now); osc.stop(now + duration);
+      } catch (e) {}
+    },
+    playSuccess() {
+      if (!this.soundEnabled) return;
+      this.playTone(523.25, 0, 0.12, 'sine', 0.12);
+      this.playTone(659.25, 0.09, 0.12, 'sine', 0.12);
+      this.playTone(783.99, 0.18, 0.22, 'sine', 0.14);
+    },
+    playError() {
+      if (!this.soundEnabled) return;
+      this.playTone(220, 0, 0.16, 'triangle', 0.15);
+      this.playTone(164.81, 0.15, 0.28, 'triangle', 0.15);
+    },
+    toggleSound() {
+      this.soundEnabled = !this.soundEnabled;
+      try { localStorage.setItem('arabic_sound_enabled', this.soundEnabled ? '1' : '0'); } catch (e) {}
+      if (this.soundEnabled) { this.initAudioCtx(); this.playSuccess(); this.showToast('🔊 Звуки включены'); }
+      else this.showToast('🔇 Звуки выключены');
+    },
+    shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    },
+    typeIcon(type) {
+      return { 'multiple-choice': '📝', 'word-bank': '🧩', 'listening': '🎧', 'matching': '🔗', 'fill-in-the-blank': '✏️', 'error-correction': '⚠️', 'make-question': '❓' }[type] || '📝';
+    },
+    typeLabel(type) {
+      return { 'multiple-choice': 'Выберите ответ', 'word-bank': 'Соберите предложение', 'listening': 'Аудирование', 'matching': 'Соедините пары', 'fill-in-the-blank': 'Вставьте слово', 'error-correction': 'Исправьте ошибку', 'make-question': 'Поставьте вопрос' }[type] || '';
+    },
+    startSubLesson(index) {
+      this.activeSubLesson = index;
+      this.activeQuestions = this.subLessons[index].questions.map(q => {
+        const copy = JSON.parse(JSON.stringify(q));
+        if (copy.options && copy.options.length > 1) copy.options = this.shuffleArray(copy.options);
+        return copy;
+      });
+      this.questionIndex = 0; this.hearts = 3; this.correctCount = 0; this.wrongQuestions = [];
+      this.isAnswered = false; this.reviewMode = false; this.startTime = Date.now();
+      this.view = 'lesson'; this.resetTransientState(); this.initAudioCtx();
+      this.$nextTick(() => this.initializeQuestion());
+    },
+    startReview() {
+      if (!this.wrongQuestions.length) return;
+      const goals = this.subLessons[this.activeSubLesson].questions[0];
+      this.activeQuestions = [JSON.parse(JSON.stringify(goals)), ...this.wrongQuestions.map(q => {
+        const copy = JSON.parse(JSON.stringify(q));
+        if (copy.options && copy.options.length > 1) copy.options = this.shuffleArray(copy.options);
+        return copy;
+      })];
+      this.questionIndex = 0; this.hearts = 3; this.correctCount = 0; this.wrongQuestions = [];
+      this.isAnswered = false; this.reviewMode = true; this.startTime = Date.now();
+      this.view = 'lesson'; this.resetTransientState(); this.initAudioCtx();
+      this.$nextTick(() => this.initializeQuestion());
+    },
+    restartSubLesson() { this.startSubLesson(this.activeSubLesson); },
+    resetTransientState() {
+      this.selectedOption = null; this.selectedWords = []; this.availableWords = [];
+      this.matchingLeft = []; this.matchingRight = [];
+      this.selectedLeft = null; this.selectedRight = null;
+      this.leftShake = null; this.rightShake = null;
+    },
+    initializeQuestion() {
+      const q = this.currentQuestion;
+      if (!q) return;
+      if (q.type === 'word-bank') {
+        this.availableWords = this.shuffleArray([...q.words]);
+        this.selectedWords = [];
+      } else if (q.type === 'matching') {
+        this.matchingLeft = q.pairs.map(p => ({ id: p.id, text: p.ar, matched: false })).sort(() => Math.random() - 0.5);
+        this.matchingRight = q.pairs.map(p => ({ id: p.id, text: p.ru, matched: false })).sort(() => Math.random() - 0.5);
+        this.selectedLeft = null; this.selectedRight = null;
+      }
+    },
+    selectOption(option) { if (this.isAnswered) return; this.selectedOption = option; },
+    getOptionClass(option) {
+      const classes = { 'is-disabled': this.isAnswered };
+      if (!this.isAnswered) { if (this.selectedOption === option) classes.selected = true; return classes; }
+      const q = this.currentQuestion;
+      if (option === q.correctAnswer) classes.correct = true;
+      else if (option === this.selectedOption) classes.wrong = true;
+      return classes;
+    },
+    getGapDisplay() {
+      const q = this.currentQuestion;
+      if (!q) return '___';
+      if (!this.isAnswered) return this.selectedOption || '___';
+      if (this.feedbackType === 'wrong') return this.selectedOption + ' → ' + q.correctAnswer;
+      return this.selectedOption;
+    },
+    selectWord(index) {
+      if (this.isAnswered) return;
+      const word = this.availableWords[index];
+      if (word) { this.selectedWords.push(word); this.$set(this.availableWords, index, null); }
+    },
+    removeWord(index) {
+      if (this.isAnswered) return;
+      const word = this.selectedWords[index];
+      this.selectedWords.splice(index, 1);
+      const emptyIndex = this.availableWords.indexOf(null);
+      if (emptyIndex !== -1) this.$set(this.availableWords, emptyIndex, word);
+    },
+    selectLeft(id) {
+      if (this.isAnswered) return;
+      const item = this.matchingLeft.find(i => i.id === id);
+      if (!item || item.matched) return;
+      this.selectedLeft = id; this.checkMatch();
+    },
+    selectRight(id) {
+      if (this.isAnswered) return;
+      const item = this.matchingRight.find(i => i.id === id);
+      if (!item || item.matched) return;
+      this.selectedRight = id; this.checkMatch();
+    },
+    checkMatch() {
+      if (this.selectedLeft !== null && this.selectedRight !== null) {
+        if (this.selectedLeft === this.selectedRight) {
+          this.matchingLeft.find(i => i.id === this.selectedLeft).matched = true;
+          this.matchingRight.find(i => i.id === this.selectedRight).matched = true;
+          this.selectedLeft = null; this.selectedRight = null;
+          this.playTone(659.25, 0, 0.1, 'sine', 0.1);
+          if (this.matchingLeft.every(i => i.matched)) {
+            this.isAnswered = true; this.correctCount++; this.playSuccess();
+          }
+        } else {
+          this.playError(); this.hearts--;
+          if (this.hearts <= 0) { this.view = 'gameover'; return; }
+          const l = this.selectedLeft, r = this.selectedRight;
+          this.leftShake = l; this.rightShake = r;
+          setTimeout(() => {
+            this.leftShake = null; this.rightShake = null;
+            this.selectedLeft = null; this.selectedRight = null;
+          }, 450);
+        }
+      }
+    },
+    checkAnswer() {
+      const q = this.currentQuestion;
+      if (!q) return;
+      this.isAnswered = true;
+      let isCorrect = false;
+      if (['multiple-choice', 'listening', 'error-correction', 'make-question', 'fill-in-the-blank'].includes(q.type)) isCorrect = this.selectedOption === q.correctAnswer;
+      else if (q.type === 'word-bank') isCorrect = this.selectedWords.join(' ') === q.correctAnswer.join(' ');
+      if (isCorrect) { this.correctCount++; this.playSuccess(); }
+      else {
+        this.hearts--; this.wrongQuestions.push(q); this.playError();
+        if (this.hearts <= 0) this.view = 'gameover';
+      }
+    },
+    nextQuestion() {
+      if (this.questionIndex < this.activeQuestions.length - 1) {
+        this.questionIndex++; this.isAnswered = false; this.resetTransientState();
+        this.$nextTick(() => this.initializeQuestion());
+      } else {
+        this.finishLesson();
+      }
+    },
+    finishLesson() {
+      this.endTime = Date.now();
+      const seconds = Math.round((this.endTime - this.startTime) / 1000);
+      const total = this.realQuestionCount;
+      this.resultStats = { correct: this.correctCount, wrong: total - this.correctCount, total: total, seconds: seconds };
+      if (!this.reviewMode) Progress.markSubLessonComplete(LESSON_ID, this.activeSubLesson, { correct: this.correctCount, total: total });
+      if (this.correctCount / total >= 0.7) { this.playSuccess(); setTimeout(() => this.playSuccess(), 400); }
+      this.view = 'result';
+    },
+    formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+  }
+});
+</script>
+
+</body>
+</html>
