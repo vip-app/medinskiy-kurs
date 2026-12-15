@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Финальный экзамен — Изучаем арабский</title>
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="progress.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary-color: #58cc02; --primary-hover: #4caf00; --primary-shadow: #46a302;
+  --bg-color: #f7f7f7; --text-color: #3c3c3c; --text-muted: #7a7a7a;
+  --border-color: #e5e5e5; --correct-color: #d7ffb8; --correct-text: #58a700;
+  --wrong-color: #ffdfe0; --wrong-text: #ea2b2b;
+  --blue-color: #1cb0f6; --blue-bg: #ddf4ff; --gold-color: #ffc800;
+  --purple-color: #ce82ff; --purple-bg: #f3e0ff; --purple-shadow: #a568d8;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg-color); color: var(--text-color);
+  margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+#app { max-width: 620px; margin: 0 auto; padding: 20px; min-height: 100vh; }
+
+/* TOAST */
+.audio-toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-color); color: white;
+  padding: 12px 22px; border-radius: 12px;
+  font-weight: 700; font-size: 0.9em;
+  z-index: 1000; max-width: 90%;
+  text-align: center; line-height: 1.4;
+  animation: toastIn 0.3s ease-out;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* INTRO */
+.intro-view {
+  background: white; border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  padding: 48px 32px; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 16px; min-height: 70vh; justify-content: center;
+  animation: fadeInUp 0.4s ease-out;
+}
+.intro-icon {
+  font-size: 5em;
+  background: linear-gradient(135deg, var(--purple-color), #b366ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: popIn 0.5s ease-out;
+}
+.intro-title { font-size: 2.2em; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
+.intro-subtitle {
+  font-size: 1.05em; color: var(--text-muted);
+  margin: 0; line-height: 1.6; max-width: 420px;
+}
+.intro-features {
+  display: flex; gap: 24px; margin: 16px 0 8px;
+  flex-wrap: wrap; justify-content: center;
+}
+.intro-feature { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.intro-feature-num { font-size: 1.8em; font-weight: 900; color: var(--purple-color); }
+.intro-feature-label { font-size: 0.8em; color: var(--text-muted); font-weight: 700; }
+.intro-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 300px; margin-top: 12px; }
+
+/* EXAM */
+.app-container {
+  background: white; border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  display: flex; flex-direction: column;
+  height: calc(100vh - 40px); max-height: 820px;
+  overflow: hidden; animation: fadeInUp 0.3s ease-out;
+}
+.header {
+  padding: 14px 20px; border-bottom: 2px solid var(--border-color);
+  display: flex; align-items: center; gap: 10px;
+}
+.back-btn {
+  background: none; border: none; font-size: 1.3em; cursor: pointer;
+  color: var(--text-muted); padding: 4px 8px; border-radius: 8px; transition: background 0.15s;
+}
+.back-btn:hover { background: var(--bg-color); }
+.progress-bar {
+  flex-grow: 1; height: 14px; background: var(--border-color);
+  border-radius: 7px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--purple-color);
+  width: 0%; transition: width 0.3s ease;
+}
+.score-tag {
+  font-weight: 800; font-size: 0.9em;
+  color: var(--purple-color); white-space: nowrap;
+  background: var(--purple-bg); padding: 4px 12px; border-radius: 999px;
+}
+.hearts { color: #ff4b4b; font-size: 1.1em; font-weight: 800; white-space: nowrap; }
+.sound-toggle {
+  background: none; border: none; font-size: 1.2em;
+  cursor: pointer; padding: 4px 6px; border-radius: 8px;
+  transition: background 0.15s; opacity: 0.8;
+}
+.sound-toggle:hover { background: var(--bg-color); opacity: 1; }
+
+.main-content {
+  flex-grow: 1; padding: 20px 24px;
+  display: flex; flex-direction: column;
+  justify-content: flex-start; overflow-y: auto;
+}
+.question-meta {
+  display: inline-block;
+  background: var(--bg-color); color: var(--text-muted);
+  padding: 4px 12px; border-radius: 999px;
+  font-size: 0.78em; font-weight: 700; margin-bottom: 12px;
+}
+.question-title { font-size: 1.25em; margin-bottom: 14px; font-weight: 800; line-height: 1.3; }
+.arabic-question { text-align: center; margin-bottom: 14px; }
+.arabic-text {
+  font-family: 'Noto Naskh Arabic', serif; direction: rtl;
+  font-size: 2em; color: var(--blue-color);
+  font-weight: 700; display: inline-block; line-height: 1.4;
+}
+.audio-btn {
+  background: none; border: 2px solid var(--blue-color); color: var(--blue-color);
+  border-radius: 50%; width: 40px; height: 40px; font-size: 1.05em; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 8px; transition: all 0.2s; vertical-align: middle;
+}
+.audio-btn:hover { background: var(--blue-bg); transform: scale(1.08); }
+.audio-btn:active { transform: scale(0.95); }
+
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.option-btn {
+  padding: 14px; border: 2px solid var(--border-color); border-radius: 12px; background: white;
+  font-family: inherit; font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  text-align: center; color: var(--text-color); line-height: 1.35; min-height: 56px;
+  display: flex; align-items: center; justify-content: center;
+}
+.option-btn:hover:not(.is-disabled) { background: #f0f0f0; }
+.option-btn.selected { border-color: var(--blue-color); background: var(--blue-bg); color: var(--blue-color); }
+.option-btn.correct { border-color: var(--correct-text); background: var(--correct-color); color: var(--correct-text); }
+.option-btn.wrong { border-color: var(--wrong-text); background: var(--wrong-color); color: var(--wrong-text); }
+.option-btn.is-disabled { cursor: not-allowed; }
+.option-btn .arabic-text { font-size: 1.15em; color: inherit; direction: rtl; }
+
+.word-bank-answer {
+  min-height: 64px; border-bottom: 2px solid var(--border-color);
+  margin-bottom: 16px; display: flex; flex-wrap: wrap;
+  gap: 8px; padding: 8px 4px 12px; align-items: flex-start; min-width: 0;
+}
+.word-bank-answer.is-rtl, .word-bank-available.is-rtl { direction: rtl; }
+.word-bank-label {
+  font-size: 0.8em; color: var(--text-muted);
+  font-weight: 700; margin-bottom: 4px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.word-bank-available { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; padding: 4px 0; }
+.word-btn {
+  padding: 10px 14px; border: 2px solid var(--border-color); border-radius: 12px; background: white;
+  font-family: inherit; font-size: 1em; font-weight: 700; cursor: pointer; transition: background 0.2s;
+  box-shadow: 0 2px 0 var(--border-color); color: var(--text-color);
+}
+.word-btn:active:not(:disabled) { box-shadow: none; transform: translateY(2px); }
+.word-btn.arabic {
+  font-family: 'Noto Naskh Arabic', serif; direction: rtl;
+  font-size: 1.4em; line-height: 1; padding: 8px 14px;
+}
+.word-btn.disabled { background: #f0f0f0; color: #ccc; border-color: #e5e5e5; box-shadow: none; cursor: default; }
+
+.matching-container { display: flex; gap: 14px; margin-top: 12px; }
+.matching-column { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.matching-item {
+  padding: 12px; border: 2px solid var(--border-color); border-radius: 12px; background: white;
+  cursor: pointer; text-align: center; font-size: 1em; font-weight: 700; transition: all 0.2s;
+  user-select: none; color: var(--text-color); min-height: 52px;
+  display: flex; align-items: center; justify-content: center;
+}
+.matching-item:hover:not(.matched) { background: #f0f0f0; }
+.matching-item.selected { border-color: var(--blue-color); background: var(--blue-bg); color: var(--blue-color); }
+.matching-item.matched {
+  border-color: var(--correct-text); background: var(--correct-color);
+  color: transparent; pointer-events: none; position: relative;
+}
+.matching-item.matched::after {
+  content: '✓'; position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  color: var(--correct-text); font-size: 1.4em; font-weight: bold;
+}
+.matching-item.shake {
+  animation: shake 0.35s; border-color: var(--wrong-text);
+  background: var(--wrong-color);
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.footer {
+  padding: 14px 24px; border-top: 2px solid var(--border-color);
+  background: white; display: flex;
+  justify-content: space-between; align-items: flex-start; gap: 12px;
+}
+.feedback { font-size: 0.98em; font-weight: 800; flex: 1; line-height: 1.4; }
+.feedback.correct { color: var(--correct-text); }
+.feedback.wrong { color: var(--wrong-text); }
+.feedback .explanation {
+  display: block; margin-top: 6px; padding-top: 6px;
+  border-top: 1px solid currentColor; opacity: 0.85;
+  font-size: 0.85em; font-weight: 600; line-height: 1.4;
+}
+.feedback-hint {
+  color: var(--text-muted); font-weight: 600;
+  font-size: 0.88em; flex: 1; padding-top: 10px;
+}
+.check-btn {
+  background: var(--purple-color); color: white; border: none; padding: 14px 24px;
+  font-family: inherit; font-size: 0.95em; font-weight: 800; border-radius: 12px; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.03em; transition: background 0.2s;
+  box-shadow: 0 4px 0 var(--purple-shadow); white-space: nowrap; align-self: center;
+}
+.check-btn:active:not(:disabled) { box-shadow: none; transform: translateY(4px); }
+.check-btn:disabled {
+  background: var(--border-color); color: #afafaf;
+  box-shadow: none; transform: none; cursor: not-allowed;
+}
+
+/* RESULT */
+.result-view {
+  background: white; border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  padding: 40px 28px; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; min-height: 70vh;
+  animation: fadeInUp 0.4s ease-out;
+}
+.result-emoji { font-size: 5em; animation: popIn 0.4s ease-out; }
+.result-title { font-size: 2.2em; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
+.result-subtitle {
+  font-size: 1.05em; color: var(--text-muted);
+  margin: 0; line-height: 1.5; max-width: 420px;
+}
+.result-score {
+  display: flex; align-items: baseline; gap: 6px;
+  margin: 16px 0 8px;
+}
+.result-score-num { font-size: 4em; font-weight: 900; color: var(--purple-color); line-height: 1; }
+.result-score-total { font-size: 1.5em; font-weight: 800; color: var(--text-muted); }
+.result-stats {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px; width: 100%; max-width: 420px; margin: 12px 0;
+}
+.stat-card {
+  background: var(--bg-color); border-radius: 12px;
+  padding: 12px; text-align: center;
+}
+.stat-value { font-size: 1.3em; font-weight: 900; margin-bottom: 4px; color: var(--text-color); }
+.stat-value.correct { color: var(--correct-text); }
+.stat-value.wrong { color: var(--wrong-text); }
+.stat-value.hearts { color: #ff4b4b; }
+.stat-label {
+  font-size: 0.68em; color: var(--text-muted);
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.result-actions {
+  display: flex; flex-direction: column;
+  gap: 10px; width: 100%; max-width: 320px; margin-top: 16px;
+}
+.btn-primary, .btn-secondary {
+  padding: 14px 24px; border-radius: 12px;
+  font-family: inherit; font-size: 1em; font-weight: 800;
+  cursor: pointer; border: none; transition: all 0.15s;
+}
+.btn-primary { background: var(--purple-color); color: white; box-shadow: 0 4px 0 var(--purple-shadow); }
+.btn-primary:active { box-shadow: none; transform: translateY(4px); }
+.btn-secondary {
+  background: white; color: var(--text-color);
+  border: 2px solid var(--border-color);
+  box-shadow: 0 4px 0 var(--border-color);
+}
+.btn-secondary:active { box-shadow: none; transform: translateY(4px); }
+
+/* GAMEOVER */
+.gameover-view {
+  background: white; border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  padding: 48px 28px; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; min-height: 60vh;
+  animation: fadeInUp 0.4s ease-out;
+}
+.gameover-emoji { font-size: 4.5em; animation: popIn 0.4s ease-out; }
+.gameover-title { font-size: 2em; font-weight: 900; margin: 0; }
+
+@keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 500px) {
+  #app { padding: 12px; }
+  .app-container { height: calc(100vh - 24px); border-radius: 16px; }
+  .main-content { padding: 16px; }
+  .question-title { font-size: 1.1em; }
+  .arabic-text { font-size: 1.7em; }
+  .options-grid { grid-template-columns: 1fr; }
+  .header { padding: 12px 16px; }
+  .footer { padding: 12px 16px; }
+  .check-btn { padding: 12px 18px; font-size: 0.85em; }
+  .intro-view, .result-view, .gameover-view { padding: 32px 20px; }
+  .intro-title { font-size: 1.8em; }
+  .result-score-num { font-size: 3em; }
+  .matching-container { gap: 8px; }
+  .matching-item { padding: 10px 6px; font-size: 0.9em; min-height: 46px; }
+  .result-stats { grid-template-columns: 1fr 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <div v-if="audioError" class="audio-toast">{{ audioError }}</div>
+
+  <!-- INTRO -->
+  <div v-if="view === 'intro'" class="intro-view">
+    <div class="intro-icon">🎓</div>
+    <h1 class="intro-title">Финальный экзамен</h1>
+    <p class="intro-subtitle">
+      Проверьте, насколько хорошо вы усвоили <b>первый том Мединского курса</b> — все 10 уроков в одном экзамене.
+    </p>
+    <div class="intro-features">
+      <div class="intro-feature">
+        <div class="intro-feature-num">30</div>
+        <div class="intro-feature-label">вопросов</div>
+      </div>
+      <div class="intro-feature">
+        <div class="intro-feature-num">5</div>
+        <div class="intro-feature-label">жизней</div>
+      </div>
+      <div class="intro-feature">
+        <div class="intro-feature-num">10</div>
+        <div class="intro-feature-label">уроков</div>
+      </div>
+    </div>
+    <p class="intro-subtitle" style="font-size: 0.9em;">
+      По 3 вопроса на каждый урок — грамматика, лексика, чтение, аудирование.
+    </p>
+    <div class="intro-actions">
+      <button class="btn-primary" @click="startExam">Начать экзамен</button>
+      <button class="btn-secondary" @click="goHome">← На главную</button>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div v-if="view === 'exam'" class="app-container">
+    <div class="header">
+      <button class="back-btn" @click="view = 'intro'" title="Выйти">←</button>
+      <div class="progress-bar">
+        <div class="progress-fill" :style="{ width: progressPercentage + '%' }"></div>
+      </div>
+      <div class="score-tag">{{ correctCount }} / {{ questions.length }}</div>
+      <button class="sound-toggle" @click="toggleSound" :title="soundEnabled ? 'Выключить звуки' : 'Включить звуки'">
+        {{ soundEnabled ? '🔊' : '🔇' }}
+      </button>
+      <div class="hearts">❤️ {{ hearts }}</div>
+    </div>
+
+    <div class="main-content" v-if="currentQuestion">
+      <div class="question-meta">{{ currentQuestion.lesson }} · Вопрос {{ questionIndex + 1 }} из {{ questions.length }}</div>
+      <div class="question-title" v-html="currentQuestion.questionText"></div>
+
+      <div v-if="currentQuestion.arabicText" class="arabic-question">
+        <span class="arabic-text">{{ currentQuestion.arabicText }}</span>
+        <button class="audio-btn" @click="speak(currentQuestion.arabicText)" title="Прослушать">🔊</button>
+      </div>
+
+      <!-- MC -->
+      <div v-if="currentQuestion.type === 'multiple-choice'" class="options-grid">
+        <div v-for="(option, index) in currentQuestion.options" :key="index"
+             class="option-btn"
+             :class="getOptionClass(option)"
+             @click="!isAnswered && selectOption(option)">
+          <span v-if="currentQuestion.isArabicOptions" class="arabic-text">{{ option }}</span>
+          <span v-else>{{ option }}</span>
+        </div>
+      </div>
+
+      <!-- WORD BANK -->
+      <div v-if="currentQuestion.type === 'word-bank'">
+        <div class="word-bank-label">Ваш ответ:</div>
+        <div class="word-bank-answer" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
+          <button v-for="(word, index) in selectedWords" :key="'sel-'+index"
+                  class="word-btn" :class="{ arabic: currentQuestion.isArabicTarget }"
+                  @click="removeWord(index)" :disabled="isAnswered">{{ word }}</button>
+        </div>
+        <div class="word-bank-label">Доступные слова:</div>
+        <div class="word-bank-available" :class="{ 'is-rtl': currentQuestion.isArabicTarget }">
+          <button v-for="(word, index) in availableWords" :key="'avail-'+index"
+                  class="word-btn" :class="{ arabic: currentQuestion.isArabicTarget, disabled: word === null }"
+                  @click="selectWord(index)" :disabled="word === null || isAnswered">{{ word || '' }}</button>
+        </div>
+      </div>
+
+      <!-- LISTENING -->
+      <div v-if="currentQuestion.type === 'listening'">
+        <div style="display: flex; justify-content: center; margin: 20px 0;">
+          <button class="audio-btn" style="width: 76px; height: 76px; font-size: 2em;" @click="speak(currentQuestion.audioText)" title="Прослушать">🔊</button>
+        </div>
+        <div class="options-grid">
+          <div v-for="(option, index) in currentQuestion.options" :key="index"
+               class="option-btn" :class="getOptionClass(option)"
+               @click="!isAnswered && selectOption(option)">{{ option }}</div>
+        </div>
+      </div>
+
+      <!-- MATCHING -->
+      <div v-if="currentQuestion.type === 'matching'" class="matching-container">
+        <div class="matching-column">
+          <div v-for="item in matchingLeft" :key="'l-'+item.id"
+               class="matching-item"
+               :class="{ selected: selectedLeft === item.id, matched: item.matched, shake: leftShake === item.id }"
+               @click="selectLeft(item.id)">
+            <span class="arabic-text" style="font-size: 1.05em; color: inherit;">{{ item.text }}</span>
+          </div>
+        </div>
+        <div class="matching-column">
+          <div v-for="item in matchingRight" :key="'r-'+item.id"
+               class="matching-item"
+               :class="{ selected: selectedRight === item.id, matched: item.matched, shake: rightShake === item.id }"
+               @click="selectRight(item.id)">{{ item.text }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div v-if="isAnswered" class="feedback" :class="feedbackType">
+        {{ feedbackText }}
+        <span v-if="currentQuestion.explanation" class="explanation">{{ currentQuestion.explanation }}</span>
+      </div>
+      <div v-else class="feedback-hint">
+        {{ currentQuestion && currentQuestion.type === 'matching' ? 'Соедините все пары' : 'Выберите ответ и нажмите «Проверить»' }}
+      </div>
+
+      <button v-if="!isAnswered && currentQuestion && currentQuestion.type !== 'matching'"
+              class="check-btn" :disabled="!canCheck" @click="checkAnswer">Проверить</button>
+
+      <button v-else-if="isAnswered"
+              class="check-btn" @click="nextQuestion"
+              :style="{ backgroundColor: feedbackType === 'wrong' ? '#ea2b2b' : 'var(--purple-color)', boxShadow: feedbackType === 'wrong' ? '0 4px 0 #c22020' : '0 4px 0 var(--purple-shadow)' }">
+        {{ questionIndex === questions.length - 1 ? 'Завершить' : 'Продолжить' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div v-if="view === 'result'" class="result-view">
+    <div class="result-emoji">{{ resultEmoji }}</div>
+    <h1 class="result-title">{{ resultTitle }}</h1>
+    <p class="result-subtitle">{{ resultSubtitle }}</p>
+
+    <div class="result-score">
+      <span class="result-score-num">{{ correctCount }}</span>
+      <span class="result-score-total">/ {{ questions.length }}</span>
+    </div>
+
+    <div class="result-stats">
+      <div class="stat-card">
+        <div class="stat-value correct">{{ Math.round(correctCount / questions.length * 100) }}%</div>
+        <div class="stat-label">Правильных</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value wrong">{{ questions.length - correctCount }}</div>
+        <div class="stat-label">Ошибок</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value hearts">{{ hearts }}</div>
+        <div class="stat-label">Жизней</div>
+      </div>
+    </div>
+
+    <p v-if="bestResult" style="font-size: 0.9em; color: var(--text-muted); margin: 4px 0;">
+      🏅 Лучший предыдущий результат: <b>{{ bestResult.score }}/{{ bestResult.total }}</b>
+    </p>
+
+    <div class="result-actions">
+      <button class="btn-primary" @click="restartExam">Пройти ещё раз</button>
+      <button class="btn-secondary" @click="goHome">← На главную</button>
+    </div>
+  </div>
+
+  <!-- GAMEOVER -->
+  <div v-if="view === 'gameover'" class="gameover-view">
+    <div class="gameover-emoji">💔</div>
+    <h1 class="gameover-title">Жизни закончились</h1>
+    <p class="result-subtitle">
+      Правильных ответов: <b>{{ correctCount }}</b> из {{ questions.length }}. Попробуйте ещё раз — вы справитесь!
+    </p>
+    <div class="result-actions">
+      <button class="btn-primary" @click="restartExam">Попробовать снова</button>
+      <button class="btn-secondary" @click="goHome">← На главную</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+new Vue({
+  el: '#app',
+  data: {
+    view: 'intro',
+    questionIndex: 0,
+    hearts: 5,
+    correctCount: 0,
+    selectedOption: null,
+    selectedWords: [],
+    availableWords: [],
+    isAnswered: false,
+    matchingLeft: [],
+    matchingRight: [],
+    selectedLeft: null,
+    selectedRight: null,
+    leftShake: null,
+    rightShake: null,
+
+    // Audio
+    audioSupported: true,
+    voicesLoaded: false,
+    arabicVoice: null,
+    audioError: null,
+    _toastTimer: null,
+    audioCtx: null,
+    soundEnabled: true,
+
+    // Best result
+    bestResult: null,
+
+    questions: [
+      // ===== УРОК 1 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 1',
+        questionText: 'Что означает:',
+        arabicText: 'هَذَا',
+        options: ['Это (м.р.)', 'Это (ж.р.)', 'Тот (м.р.)', 'Та (ж.р.)'],
+        correctAnswer: 'Это (м.р.)',
+        explanation: 'هَذَا — указательное местоимение мужского рода, «этот / это».'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 1',
+        questionText: 'Что такое мубтада?',
+        options: ['Подлежащее — тема предложения', 'Сказуемое — сообщение о теме', 'Вопросительное слово', 'Предлог'],
+        correctAnswer: 'Подлежащее — тема предложения',
+        explanation: 'الْمُبْتَدَأُ — «подлежащее», то, с чего начинается предложение.'
+      },
+      {
+        type: 'word-bank', lesson: 'Урок 1',
+        questionText: 'Соберите: «Это книга»',
+        isArabicTarget: true,
+        words: ['هَذَا', 'كِتَابٌ', 'هَذِهِ', 'مَدْرَسَةٌ'],
+        correctAnswer: ['هَذَا', 'كِتَابٌ'],
+        explanation: 'هَذَا + كِتَابٌ — «это книга» (мужской род).'
+      },
+
+      // ===== УРОК 2 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 2',
+        questionText: 'Что означает:',
+        arabicText: 'ذَلِكَ',
+        options: ['Тот (м.р.)', 'Этот (м.р.)', 'Та (ж.р.)', 'Эта (ж.р.)'],
+        correctAnswer: 'Тот (м.р.)',
+        explanation: 'ذَلِكَ — указательное мужского рода «тот» (далёкий).'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 2',
+        questionText: 'Какая форма — для далёкого женского рода?',
+        options: ['تِلْكَ', 'ذَلِكَ', 'هَذِهِ', 'هَذَا'],
+        isArabicOptions: true,
+        correctAnswer: 'تِلْكَ',
+        explanation: 'تِلْكَ — «та» (далёкий женский род).'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 2',
+        questionText: 'К какой группе неизменяемых слов относится هُوَ?',
+        options: ['Местоимения', 'Предлоги', 'Указательные', 'Соединительные'],
+        correctAnswer: 'Местоимения',
+        explanation: 'هُوَ — «он», личное местоимение → харакаты не меняются.'
+      },
+
+      // ===== УРОК 3 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 3',
+        questionText: 'Что делает артикль الـ?',
+        options: ['Делает слово определённым', 'Делает слово неопределённым', 'Меняет род', 'Указывает на время'],
+        correctAnswer: 'Делает слово определённым',
+        explanation: 'الـ — определённый артикль: بَيْتٌ → الْبَيْتُ.'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 3',
+        questionText: 'Как правильно читается?',
+        arabicText: 'الشَّمْسُ',
+        options: ['аш-шамсу', 'аль-шамсу', 'а-шамсу', 'аль-аль-шамсу'],
+        correctAnswer: 'аш-шамсу',
+        explanation: 'ش — солнечная буква, «л» не читается → аш-шамсу.'
+      },
+      {
+        type: 'listening', lesson: 'Урок 3',
+        questionText: 'Прослушайте и выберите перевод:',
+        audioText: 'الْبَابُ مَفْتُوحُ',
+        options: ['Дверь открыта', 'Дверь закрыта', 'Дверь сломана', 'Дверь новая'],
+        correctAnswer: 'Дверь открыта',
+        explanation: 'الْبَابُ — дверь, مَفْتُوحٌ — открытый.'
+      },
+
+      // ===== УРОК 4 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 4',
+        questionText: 'Переведите:',
+        arabicText: 'فِي الْبَيْتِ',
+        options: ['В доме', 'На доме', 'Из дома', 'К дому'],
+        correctAnswer: 'В доме',
+        explanation: 'فِي — «в», الْبَيْتِ — дом (касра после предлога).'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 4',
+        questionText: 'Переведите:',
+        arabicText: 'هُوَ فِي الْغُرْفَةِ',
+        options: ['Он в комнате', 'Она в комнате', 'Он на кухне', 'Он в ванной'],
+        correctAnswer: 'Он в комнате',
+        explanation: 'هُوَ — он, فِي الْغُرْفَةِ — в комнате.'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 4',
+        questionText: 'Кто в предложении является фаилем?',
+        arabicText: 'ذَهَبَ عَلِيٌّ إِلَى الْمُدِيرِ',
+        options: ['عَلِيٌّ', 'ذَهَبَ', 'الْمُدِيرِ', 'إِلَى'],
+        isArabicOptions: true,
+        correctAnswer: 'عَلِيٌّ',
+        explanation: 'Фаиль — действующее лицо, кто совершил действие. Али пошёл → عَلِيٌّ (с даммой).'
+      },
+
+      // ===== УРОК 5 =====
+      {
+        type: 'matching', lesson: 'Урок 5',
+        questionText: 'Соедините идафу с переводом:',
+        pairs: [
+          { id: 1, ar: 'كِتَابُ مُحَمَّدٍ', ru: 'Книга Мухаммада' },
+          { id: 2, ar: 'قَلَمُ الْمُدَرِّسِ', ru: 'Ручка учителя' },
+          { id: 3, ar: 'بَيْتُ عَبَّاسٍ', ru: 'Дом Аббаса' },
+          { id: 4, ar: 'غُرْفَةُ عَلِيٍّ', ru: 'Комната Али' }
+        ]
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 5',
+        questionText: 'Какой смысл у идафы خَاتَمُ حَدِيدٍ?',
+        options: ['Из (مِنْ) — кольцо из железа', 'Принадлежность (لِـ)', 'В (فِي)', 'Не идафа'],
+        correctAnswer: 'Из (مِنْ) — кольцо из железа',
+        explanation: 'Кольцо сделано ИЗ железа → смысл مِنْ.'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 5',
+        questionText: 'Как правильно обратиться к Мухаммаду?',
+        options: ['يَا مُحَمَّدُ', 'يَا مُحَمَّدٌ', 'يَا مُحَمَّدٍ', 'يَا مُحَمَّدًا'],
+        isArabicOptions: true,
+        correctAnswer: 'يَا مُحَمَّدُ',
+        explanation: 'Мунада — дамма, но без танвина.'
+      },
+
+      // ===== УРОК 6 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 6',
+        questionText: 'Переведите:',
+        arabicText: 'هَذِهِ مُدَرِّسَةٌ',
+        options: ['Это учительница', 'Это учитель', 'Это школа', 'Это ученица'],
+        correctAnswer: 'Это учительница',
+        explanation: 'هَذِهِ — ж.р., مُدَرِّسَةٌ — учительница.'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 6',
+        questionText: 'Какого рода слово شَمْسٌ?',
+        options: ['Женского (особое слово)', 'Мужского', 'Среднего', 'Любого'],
+        correctAnswer: 'Женского (особое слово)',
+        explanation: 'شَمْسٌ — женский род, хотя и без ـة (особое слово из правила).'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 6',
+        questionText: 'Что означает:',
+        arabicText: 'يَدٌ',
+        options: ['Рука', 'Нога', 'Глаз', 'Ухо'],
+        correctAnswer: 'Рука',
+        explanation: 'يَدٌ — рука (женский род, особое слово).'
+      },
+
+      // ===== УРОК 7 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 7',
+        questionText: 'Выберите правильное указательное:',
+        arabicText: '___ فَاطِمَةُ',
+        options: ['تِلْكَ', 'ذَلِكَ', 'هَذَا', 'هَذِهِ'],
+        isArabicOptions: true,
+        correctAnswer: 'تِلْكَ',
+        explanation: 'Фатима — ж.р., далеко → تِلْكَ.'
+      },
+      {
+        type: 'word-bank', lesson: 'Урок 7',
+        questionText: 'Соберите: «Эта — врач, а та — медсестра»',
+        isArabicTarget: true,
+        words: ['هَذِهِ', 'طَبِيبَةٌ', 'وَ', 'تِلْكَ', 'مُمَرِّضَةٌ', 'طَبِيبٌ'],
+        correctAnswer: ['هَذِهِ', 'طَبِيبَةٌ', 'وَ', 'تِلْكَ', 'مُمَرِّضَةٌ'],
+        explanation: 'Сравнение с союзом وَ.'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 7',
+        questionText: 'Что означает:',
+        arabicText: 'بَيْضَةٌ',
+        options: ['Яйцо', 'Утка', 'Курица', 'Верблюдица'],
+        correctAnswer: 'Яйцо',
+        explanation: 'بَيْضَةٌ — яйцо.'
+      },
+
+      // ===== УРОК 8 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 8',
+        questionText: 'Переведите:',
+        arabicText: 'بَيْتُ التَّاجِرِ أَمَامَ الْمَسْجِدِ',
+        options: ['Дом торговца перед мечетью', 'Дом торговца за мечетью', 'Дом торговца в мечети', 'Дом торговца около мечети'],
+        correctAnswer: 'Дом торговца перед мечетью',
+        explanation: 'أَمَامَ — «перед» (зарф, всегда с фатхой).'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 8',
+        questionText: 'Как правильно соединить لِـ + الطَّبِيبُ?',
+        options: ['لِلطَّبِيبِ', 'لِالطَّبِيبِ', 'لَاطَّبِيبِ', 'لُطَّبِيبِ'],
+        isArabicOptions: true,
+        correctAnswer: 'لِلطَّبِيبِ',
+        explanation: 'Правило: لِـ + الـ = لِلـ (алиф удаляется).'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 8',
+        questionText: 'Какое слово является бадалем?',
+        arabicText: 'هَذَا الرَّجُلُ تَاجِرٌ',
+        options: ['الرَّجُلُ', 'هَذَا', 'تَاجِرٌ', 'Все слово'],
+        isArabicOptions: true,
+        correctAnswer: 'الرَّجُلُ',
+        explanation: 'После указательного слова + сущ. с الـ → оно бадаль (приложение).'
+      },
+
+      // ===== УРОК 9 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 9',
+        questionText: 'Сколько признаков согласования у сыфы и маусуфа?',
+        options: ['4', '2', '3', '5'],
+        correctAnswer: '4',
+        explanation: 'Определённость, род, число, харакат.'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 9',
+        questionText: 'Какая особенность у мамнуъ мин ас-сарф?',
+        options: ['Без касры и танвина', 'С касрой всегда', 'С танвином всегда', 'Только мужского рода'],
+        correctAnswer: 'Без касры и танвина',
+        explanation: 'Мамнуъ: вместо касры — фатха, и никогда нет танвина.'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 9',
+        questionText: 'Выберите правильное местоимение:',
+        arabicText: 'الْبِنْتُ ___ فِي الْغُرْفَةِ',
+        options: ['الَّتِي', 'الَّذِي', 'الَّذِينَ', 'مَنْ'],
+        isArabicOptions: true,
+        correctAnswer: 'الَّتِي',
+        explanation: 'الْبِنْتُ — женский род, поэтому الَّتِي.'
+      },
+
+      // ===== УРОК 10 =====
+      {
+        type: 'multiple-choice', lesson: 'Урок 10',
+        questionText: 'Что означает:',
+        arabicText: 'عِنْدِي',
+        options: ['У меня есть', 'Со мной', 'Между мной', 'У тебя есть'],
+        correctAnswer: 'У меня есть',
+        explanation: 'عِنْدَ + ـِي = у меня есть.'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 10',
+        questionText: 'Как правильно: «твой отец»?',
+        options: ['أَبُوكَ', 'أَبُكَ', 'أَبُوهُ', 'أَبِي'],
+        isArabicOptions: true,
+        correctAnswer: 'أَبُوكَ',
+        explanation: 'أَبٌ + ـكَ = أَبُوكَ (возвращается «و»!).'
+      },
+      {
+        type: 'multiple-choice', lesson: 'Урок 10',
+        questionText: 'Что означает:',
+        arabicText: 'أَنَا ذَهَبْتُ',
+        options: ['Я пошёл', 'Ты пошёл', 'Он пошёл', 'Мы пошли'],
+        correctAnswer: 'Я пошёл',
+        explanation: 'أَنَا + ذَهَبْتُ — «я пошёл» (1-е лицо ед.ч.).'
+      }
+    ]
+  },
+
+  computed: {
+    currentQuestion() { return this.questions[this.questionIndex] || null; },
+    progressPercentage() {
+      return (this.questionIndex / this.questions.length) * 100;
+    },
+    canCheck() {
+      const q = this.currentQuestion;
+      if (!q) return false;
+      if (['multiple-choice', 'listening'].includes(q.type)) return this.selectedOption !== null;
+      if (q.type === 'word-bank') return this.selectedWords.length > 0;
+      return false;
+    },
+    feedbackType() {
+      if (!this.isAnswered) return '';
+      const q = this.currentQuestion;
+      if (!q) return '';
+      if (q.type === 'matching') return 'correct';
+      if (['multiple-choice', 'listening'].includes(q.type)) {
+        return this.selectedOption === q.correctAnswer ? 'correct' : 'wrong';
+      }
+      if (q.type === 'word-bank') {
+        return this.selectedWords.join(' ') === q.correctAnswer.join(' ') ? 'correct' : 'wrong';
+      }
+      return '';
+    },
+    feedbackText() {
+      const q = this.currentQuestion;
+      if (!q) return '';
+      if (q.type === 'matching') return 'Все пары соединены! 👍';
+      if (this.feedbackType === 'correct') return '✓ Правильно!';
+      const correct = Array.isArray(q.correctAnswer) ? q.correctAnswer.join(' ') : q.correctAnswer;
+      return '✗ Правильный ответ: ' + correct;
+    },
+    resultEmoji() {
+      const pct = this.correctCount / this.questions.length;
+      if (pct >= 0.9) return '🏆';
+      if (pct >= 0.7) return '🎉';
+      if (pct >= 0.5) return '👏';
+      return '💪';
+    },
+    resultTitle() {
+      const pct = this.correctCount / this.questions.length;
+      if (pct >= 0.9) return 'Превосходно!';
+      if (pct >= 0.7) return 'Отличный результат!';
+      if (pct >= 0.5) return 'Хороший результат!';
+      return 'Есть над чем поработать';
+    },
+    resultSubtitle() {
+      const pct = this.correctCount / this.questions.length;
+      if (pct >= 0.9) return 'Вы отлично освоили первый том Мединского курса. Продолжайте в том же духе!';
+      if (pct >= 0.7) return 'Хорошее понимание материала. Немного повторите — и будет отлично.';
+      if (pct >= 0.5) return 'Основы усвоены, но стоит повторить пройденные уроки.';
+      return 'Пройдите уроки ещё раз и возвращайтесь — у вас всё получится!';
+    }
+  },
+
+  mounted() {
+    this.initSpeech();
+    this.bestResult = Progress.getBestExamResult();
+    try {
+      const saved = localStorage.getItem('arabic_sound_enabled');
+      if (saved !== null) this.soundEnabled = saved === '1';
+    } catch (e) {}
+  },
+
+  methods: {
+    /* ============ SPEECH ============ */
+    initSpeech() {
+      if (!('speechSynthesis' in window)) { this.audioSupported = false; return; }
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        this.arabicVoice = voices.find(v => v.lang.startsWith('ar')) || null;
+        this.voicesLoaded = true;
+      };
+      loadVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    },
+    speak(text) {
+      if (!text) return;
+      if (!this.audioSupported) { this.showToast('Озвучка не поддерживается'); return; }
+      if (!this.voicesLoaded) { this.initSpeech(); this.showToast('Загружаем голоса'); return; }
+      if (!this.arabicVoice) { this.showToast('В системе нет арабского голоса'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA'; u.rate = 0.8; u.voice = this.arabicVoice;
+      u.onerror = () => this.showToast('Не удалось воспроизвести');
+      window.speechSynthesis.speak(u);
+    },
+    showToast(msg) {
+      this.audioError = msg;
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => { this.audioError = null; }, 3500);
+    },
+
+    /* ============ SOUNDS ============ */
+    initAudioCtx() {
+      if (!this.soundEnabled) return null;
+      if (!this.audioCtx) {
+        try { this.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      }
+      if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+      return this.audioCtx;
+    },
+    playTone(freq, startOffset, duration, type = 'sine', volume = 0.15) {
+      const ctx = this.initAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        osc.connect(gain); gain.connect(ctx.destination);
+        const now = ctx.currentTime + startOffset;
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.start(now); osc.stop(now + duration);
+      } catch (e) {}
+    },
+    playSuccess() {
+      if (!this.soundEnabled) return;
+      this.playTone(523.25, 0, 0.12, 'sine', 0.12);
+      this.playTone(659.25, 0.09, 0.12, 'sine', 0.12);
+      this.playTone(783.99, 0.18, 0.22, 'sine', 0.14);
+    },
+    playError() {
+      if (!this.soundEnabled) return;
+      this.playTone(220, 0, 0.16, 'triangle', 0.15);
+      this.playTone(164.81, 0.15, 0.28, 'triangle', 0.15);
+    },
+    toggleSound() {
+      this.soundEnabled = !this.soundEnabled;
+      try { localStorage.setItem('arabic_sound_enabled', this.soundEnabled ? '1' : '0'); } catch (e) {}
+      if (this.soundEnabled) { this.initAudioCtx(); this.playSuccess(); this.showToast('🔊 Звуки включены'); }
+      else this.showToast('🔇 Звуки выключены');
+    },
+
+    /* ============ NAVIGATION ============ */
+    goHome() { window.location.href = 'index.html'; },
+    startExam() {
+      this.questionIndex = 0; this.hearts = 5; this.correctCount = 0;
+      this.isAnswered = false; this.view = 'exam';
+      this.resetTransientState();
+      this.initAudioCtx();
+      this.$nextTick(() => this.initializeQuestion());
+    },
+    restartExam() { this.startExam(); },
+
+    resetTransientState() {
+      this.selectedOption = null; this.selectedWords = []; this.availableWords = [];
+      this.matchingLeft = []; this.matchingRight = [];
+      this.selectedLeft = null; this.selectedRight = null;
+      this.leftShake = null; this.rightShake = null;
+    },
+    initializeQuestion() {
+      const q = this.currentQuestion;
+      if (!q) return;
+      if (q.type === 'word-bank') {
+        this.availableWords = [...q.words].sort(() => Math.random() - 0.5);
+        this.selectedWords = [];
+      } else if (q.type === 'matching') {
+        this.matchingLeft = q.pairs.map(p => ({ id: p.id, text: p.ar, matched: false })).sort(() => Math.random() - 0.5);
+        this.matchingRight = q.pairs.map(p => ({ id: p.id, text: p.ru, matched: false })).sort(() => Math.random() - 0.5);
+        this.selectedLeft = null; this.selectedRight = null;
+      }
+    },
+
+    /* ============ SELECTION ============ */
+    selectOption(option) { if (this.isAnswered) return; this.selectedOption = option; },
+    getOptionClass(option) {
+      const classes = { 'is-disabled': this.isAnswered };
+      if (!this.isAnswered) {
+        if (this.selectedOption === option) classes.selected = true;
+        return classes;
+      }
+      const q = this.currentQuestion;
+      if (option === q.correctAnswer) classes.correct = true;
+      else if (option === this.selectedOption) classes.wrong = true;
+      return classes;
+    },
+    selectWord(index) {
+      if (this.isAnswered) return;
+      const word = this.availableWords[index];
+      if (word) { this.selectedWords.push(word); this.$set(this.availableWords, index, null); }
+    },
+    removeWord(index) {
+      if (this.isAnswered) return;
+      const word = this.selectedWords[index];
+      this.selectedWords.splice(index, 1);
+      const emptyIndex = this.availableWords.indexOf(null);
+      if (emptyIndex !== -1) this.$set(this.availableWords, emptyIndex, word);
+    },
+    selectLeft(id) {
+      if (this.isAnswered) return;
+      const item = this.matchingLeft.find(i => i.id === id);
+      if (!item || item.matched) return;
+      this.selectedLeft = id; this.checkMatch();
+    },
+    selectRight(id) {
+      if (this.isAnswered) return;
+      const item = this.matchingRight.find(i => i.id === id);
+      if (!item || item.matched) return;
+      this.selectedRight = id; this.checkMatch();
+    },
+    checkMatch() {
+      if (this.selectedLeft !== null && this.selectedRight !== null) {
+        if (this.selectedLeft === this.selectedRight) {
+          this.matchingLeft.find(i => i.id === this.selectedLeft).matched = true;
+          this.matchingRight.find(i => i.id === this.selectedRight).matched = true;
+          this.selectedLeft = null; this.selectedRight = null;
+          this.playTone(659.25, 0, 0.1, 'sine', 0.1);
+          if (this.matchingLeft.every(i => i.matched)) {
+            this.isAnswered = true;
+            this.correctCount++;
+            this.playSuccess();
+          }
+        } else {
+          this.playError(); this.hearts--;
+          if (this.hearts <= 0) { this.view = 'gameover'; return; }
+          const l = this.selectedLeft, r = this.selectedRight;
+          this.leftShake = l; this.rightShake = r;
+          setTimeout(() => {
+            this.leftShake = null; this.rightShake = null;
+            this.selectedLeft = null; this.selectedRight = null;
+          }, 450);
+        }
+      }
+    },
+
+    /* ============ ANSWER ============ */
+    checkAnswer() {
+      const q = this.currentQuestion;
+      if (!q) return;
+      this.isAnswered = true;
+      let isCorrect = false;
+      if (['multiple-choice', 'listening'].includes(q.type)) {
+        isCorrect = this.selectedOption === q.correctAnswer;
+      } else if (q.type === 'word-bank') {
+        isCorrect = this.selectedWords.join(' ') === q.correctAnswer.join(' ');
+      }
+      if (isCorrect) { this.correctCount++; this.playSuccess(); }
+      else {
+        this.hearts--; this.playError();
+        if (this.hearts <= 0) this.view = 'gameover';
+      }
+    },
+    nextQuestion() {
+      if (this.questionIndex < this.questions.length - 1) {
+        this.questionIndex++;
+        this.isAnswered = false;
+        this.resetTransientState();
+        this.$nextTick(() => this.initializeQuestion());
+      } else {
+        this.finishExam();
+      }
+    },
+    finishExam() {
+      // Save result to progress.js
+      Progress.saveExamResult(this.correctCount, this.questions.length);
+      this.bestResult = Progress.getBestExamResult();
+      const pct = this.correctCount / this.questions.length;
+      if (pct >= 0.7) {
+        this.playSuccess();
+        setTimeout(() => this.playSuccess(), 400);
+      }
+      this.view = 'result';
+    }
+  }
+});
+</script>
+</body>
+</html>
