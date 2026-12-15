@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сертификат — Kalimat</title>
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="progress.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Noto+Naskh+Arabic:wght@400;700&family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-color: #f7f7f7;
+  --text-color: #3c3c3c;
+  --text-muted: #7a7a7a;
+  --border-color: #e5e5e5;
+  --purple-color: #ce82ff;
+  --purple-shadow: #a568d8;
+  --gold: #c9a227;
+  --gold-light: #e8c46a;
+  --gold-dark: #9c7e1f;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg-color); color: var(--text-color);
+  margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+
+.page-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  gap: 16px;
+  animation: fadeInUp 0.4s ease-out;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.loading-spinner {
+  width: 48px; height: 48px;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--purple-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-icon { font-size: 4em; margin-bottom: 8px; }
+.page-view h1 { font-size: 2em; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
+.page-view p { color: var(--text-muted); font-size: 1.05em; margin: 0; max-width: 420px; line-height: 1.5; }
+
+.btn-primary, .btn-secondary {
+  padding: 14px 28px; border-radius: 12px;
+  font-family: inherit; font-size: 1em; font-weight: 800;
+  cursor: pointer; border: none; transition: all 0.15s;
+  text-decoration: none; display: inline-flex;
+  align-items: center; justify-content: center; gap: 6px;
+}
+.btn-primary {
+  background: var(--purple-color); color: white;
+  box-shadow: 0 4px 0 var(--purple-shadow);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.05); }
+.btn-primary:active:not(:disabled) { box-shadow: none; transform: translateY(4px); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.btn-secondary {
+  background: white; color: var(--text-color);
+  border: 2px solid var(--border-color);
+  box-shadow: 0 4px 0 var(--border-color);
+}
+.btn-secondary:active { box-shadow: none; transform: translateY(4px); }
+
+/* FORM */
+.form-page { gap: 20px; }
+.form-icon { font-size: 4em; margin-bottom: 4px; }
+
+.exam-result-preview {
+  display: flex; align-items: center; gap: 20px;
+  background: white; border: 2px solid var(--border-color);
+  border-radius: 16px; padding: 20px 28px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.preview-score {
+  font-size: 3em; font-weight: 900;
+  color: var(--purple-color); line-height: 1;
+}
+.preview-label {
+  text-align: left; font-size: 0.95em; line-height: 1.5;
+  color: var(--text-color);
+}
+.preview-label b { font-size: 1.1em; }
+.grade-badge {
+  display: inline-block;
+  padding: 2px 10px; border-radius: 999px;
+  font-size: 0.75em; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  margin-top: 4px;
+}
+.grade-badge.excellent { background: #d7ffb8; color: #58a700; }
+.grade-badge.good { background: #ddf4ff; color: #0074a8; }
+.grade-badge.satisfactory { background: #fff3cc; color: #a56800; }
+.grade-badge.pass { background: #e8e8e8; color: #666; }
+
+.form-group {
+  width: 100%; max-width: 400px;
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 8px 0 4px;
+}
+.form-group label {
+  font-size: 0.85em; font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  text-align: left;
+}
+.form-group input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  font-family: inherit; font-size: 1.05em;
+  font-weight: 700; color: var(--text-color);
+  background: white; outline: none;
+  transition: all 0.2s;
+}
+.form-group input:focus {
+  border-color: var(--purple-color);
+  box-shadow: 0 4px 12px rgba(206,130,255,0.15);
+}
+.form-actions {
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-width: 400px; margin-top: 12px;
+}
+
+/* CERTIFICATE PAGE */
+.cert-page {
+  justify-content: flex-start;
+  padding: 30px 20px 40px;
+  gap: 20px;
+}
+
+.cert-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+/* ============ THE CERTIFICATE ============ */
+.certificate {
+  width: 1000px;
+  height: 707px;
+  background-color: #fdfbf5;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(201,162,39,0.025) 0%, transparent 55%),
+    radial-gradient(circle at 75% 75%, rgba(201,162,39,0.025) 0%, transparent 55%),
+    linear-gradient(135deg, #fdfbf5 0%, #f9f3e6 100%);
+  position: relative;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.18), 0 8px 20px rgba(0,0,0,0.08);
+  flex-shrink: 0;
+  overflow: hidden;
+  font-family: 'Nunito', sans-serif;
+}
+.certificate::before {
+  content: '';
+  position: absolute;
+  top: 20px; left: 20px; right: 20px; bottom: 20px;
+  border: 3px solid var(--gold);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.certificate::after {
+  content: '';
+  position: absolute;
+  top: 32px; left: 32px; right: 32px; bottom: 32px;
+  border: 1px solid var(--gold-light);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.cert-ornament {
+  position: absolute;
+  font-size: 42px;
+  color: var(--gold);
+  line-height: 1;
+  z-index: 3;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+}
+.cert-ornament-tl { top: 40px; left: 40px; }
+.cert-ornament-tr { top: 40px; right: 40px; transform: scaleX(-1); }
+.cert-ornament-bl { bottom: 40px; left: 40px; transform: scaleY(-1); }
+.cert-ornament-br { bottom: 40px; right: 40px; transform: scale(-1); }
+
+.cert-inner {
+  position: relative;
+  z-index: 1;
+  padding: 56px 80px 36px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cert-top {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%;
+  margin-bottom: 16px;
+}
+.cert-arabic-top {
+  font-family: 'Noto Naskh Arabic', serif;
+  direction: rtl;
+  font-size: 1.05em;
+  color: var(--gold-dark);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.cert-brand { display: flex; align-items: center; gap: 10px; }
+.cert-brand-mark {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  color: white;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 1.7em;
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--gold-dark);
+  line-height: 1;
+  padding-bottom: 3px;
+}
+.cert-brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5em;
+  font-weight: 900;
+  color: var(--gold-dark);
+  letter-spacing: 0.02em;
+}
+
+.cert-title-section { margin-bottom: 6px; }
+.cert-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.4em;
+  font-weight: 900;
+  color: var(--gold-dark);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.cert-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.32em;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--text-color);
+  line-height: 1.4;
+}
+
+.cert-divider {
+  font-size: 1.35em;
+  color: var(--gold);
+  letter-spacing: 0.7em;
+  margin: 14px 0 12px;
+  text-indent: 0.7em;
+  line-height: 1;
+}
+
+.cert-body { margin-bottom: 12px; width: 100%; }
+.cert-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2em;
+  font-weight: 500;
+  color: var(--text-color);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+.cert-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4em;
+  font-weight: 900;
+  color: var(--text-color);
+  margin: 6px auto 10px;
+  padding: 0 20px 8px;
+  border-bottom: 2px solid var(--gold);
+  line-height: 1.2;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  letter-spacing: -0.01em;
+}
+
+.cert-score { margin: 4px 0 12px; }
+.score-badge {
+  display: inline-block;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, #fff8e0 0%, #fef9e8 100%);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(201,162,39,0.15);
+}
+.score-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2em;
+  font-weight: 900;
+  color: var(--gold-dark);
+  line-height: 1;
+}
+.score-detail {
+  font-size: 0.75em;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.score-grade {
+  font-family: 'Playfair Display', serif;
+  font-size: 1em;
+  font-weight: 900;
+  color: var(--gold-dark);
+  letter-spacing: 0.14em;
+  margin-top: 6px;
+}
+
+.cert-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 20px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.cert-date { justify-self: start; text-align: left; }
+.date-label {
+  font-size: 0.68em;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-bottom: 4px;
+}
+.date-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.12em;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.cert-seal {
+  justify-self: center;
+  width: 66px; height: 66px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: linear-gradient(135deg, #fff9e8 0%, #fef9e8 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1px;
+  box-shadow: 0 3px 10px rgba(201,162,39,0.2);
+}
+.seal-ornament {
+  color: var(--gold);
+  font-size: 0.85em;
+  line-height: 1;
+  font-family: 'Cormorant Garamond', serif;
+}
+.seal-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.48em;
+  font-weight: 900;
+  color: var(--gold-dark);
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.cert-sign { justify-self: end; text-align: right; }
+.sign-line {
+  width: 180px;
+  height: 1px;
+  background: var(--text-muted);
+  margin-bottom: 4px;
+}
+.sign-label {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.02em;
+  font-weight: 900;
+  color: var(--gold-dark);
+  letter-spacing: 0.03em;
+}
+.sign-site {
+  font-size: 0.76em;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ACTIONS */
+.cert-actions {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 12px;
+  width: 100%; max-width: 500px;
+}
+.btn-download {
+  width: 100%;
+  padding: 16px 28px;
+  font-size: 1.05em;
+}
+.cert-actions-row {
+  display: flex; gap: 10px;
+  width: 100%;
+}
+.cert-actions-row .btn-secondary { flex: 1; }
+
+/* TOAST */
+.cert-toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-color); color: white;
+  padding: 12px 22px; border-radius: 12px;
+  font-weight: 700; font-size: 0.9em;
+  z-index: 1000; max-width: 90%;
+  text-align: center;
+  animation: toastIn 0.3s ease-out;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 1040px) {
+  .cert-page { padding: 20px 10px 30px; }
+  .cert-container { justify-content: flex-start; }
+}
+
+@media (max-width: 600px) {
+  .form-page h1 { font-size: 1.6em; }
+  .form-icon { font-size: 3em; }
+  .exam-result-preview {
+    flex-direction: column; gap: 8px;
+    padding: 16px 20px;
+  }
+  .preview-label { text-align: center; }
+  .btn-download { font-size: 0.95em; padding: 14px 20px; }
+  .cert-actions-row { flex-direction: column; }
+  .cert-actions-row .btn-secondary { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- LOADING -->
+  <div v-if="view === 'loading'" class="page-view">
+    <div class="loading-spinner"></div>
+    <p>Проверяем данные...</p>
+  </div>
+
+  <!-- NO EXAM -->
+  <div v-if="view === 'no-exam'" class="page-view">
+    <div class="empty-icon">📝</div>
+    <h1>Сначала пройдите экзамен</h1>
+    <p>Чтобы получить сертификат, нужно успешно сдать финальный экзамен по первому тому курса.</p>
+    <a href="exam.html" class="btn-primary" style="margin-top: 8px;">Перейти к экзамену →</a>
+    <a href="index.html" class="btn-secondary" style="margin-top: 8px;">← На главную</a>
+  </div>
+
+  <!-- FORM -->
+  <div v-if="view === 'form'" class="page-view form-page">
+    <div class="form-icon">🎓</div>
+    <h1>Получите сертификат</h1>
+    <p>Введите ваше имя — оно появится на сертификате</p>
+
+    <div v-if="examResult" class="exam-result-preview">
+      <div class="preview-score">{{ percentage }}%</div>
+      <div class="preview-label">
+        <b>{{ examResult.score }} / {{ examResult.total }}</b> правильных ответов<br>
+        <span class="grade-badge" :class="gradeClass">{{ gradeLabel }}</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Ваше имя</label>
+      <input
+        ref="nameInput"
+        v-model="name"
+        type="text"
+        placeholder="Например: Абдулла Иванов"
+        maxlength="50"
+        @keyup.enter="submitForm"
+      />
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-primary" @click="submitForm" :disabled="!name.trim()">
+        Создать сертификат
+      </button>
+      <button class="btn-secondary" @click="goHome">← На главную</button>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE -->
+  <div v-if="view === 'certificate'" class="page-view cert-page">
+    <div class="cert-container" ref="certificate">
+      <div class="certificate">
+        <div class="cert-ornament cert-ornament-tl">❦</div>
+        <div class="cert-ornament cert-ornament-tr">❦</div>
+        <div class="cert-ornament cert-ornament-bl">❦</div>
+        <div class="cert-ornament cert-ornament-br">❦</div>
+
+        <div class="cert-inner">
+          <div class="cert-top">
+            <div class="cert-arabic-top">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+            <div class="cert-brand">
+              <div class="cert-brand-mark">ك</div>
+              <div class="cert-brand-name">Kalimat</div>
+            </div>
+          </div>
+
+          <div class="cert-title-section">
+            <div class="cert-title">СЕРТИФИКАТ</div>
+            <div class="cert-subtitle">
+              о прохождении первого тома<br>
+              Мединского курса арабского языка
+            </div>
+          </div>
+
+          <div class="cert-divider">✦ ✦ ✦</div>
+
+          <div class="cert-body">
+            <div class="cert-text">Настоящим подтверждается, что</div>
+            <div class="cert-name">{{ name }}</div>
+            <div class="cert-text">успешно завершил(а) обучение и сдал(а) финальный экзамен</div>
+          </div>
+
+          <div class="cert-score">
+            <div class="score-badge">
+              <div class="score-num">{{ percentage }}%</div>
+              <div class="score-detail">{{ examResult.score }} из {{ examResult.total }} правильных ответов</div>
+              <div class="score-grade">{{ gradeLabel }}</div>
+            </div>
+          </div>
+
+          <div class="cert-footer">
+            <div class="cert-date">
+              <div class="date-label">Дата выдачи</div>
+              <div class="date-value">{{ formattedDate }}</div>
+            </div>
+            <div class="cert-seal">
+              <div class="seal-ornament">✦</div>
+              <div class="seal-text">KALIMAT</div>
+            </div>
+            <div class="cert-sign">
+              <div class="sign-line"></div>
+              <div class="sign-label">Kalimat</div>
+              <div class="sign-site">kalimat.pwa5.ru</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cert-actions">
+      <button class="btn-primary btn-download" @click="downloadPNG" :disabled="downloading">
+        <span v-if="downloading">⏳ Создаём PNG...</span>
+        <span v-else>⬇️ Скачать сертификат (PNG)</span>
+      </button>
+      <div class="cert-actions-row">
+        <button class="btn-secondary" @click="view = 'form'">✏️ Изменить имя</button>
+        <button class="btn-secondary" @click="goHome">← На главную</button>
+      </div>
+    </div>
+
+    <div v-if="toast" class="cert-toast">{{ toast }}</div>
+  </div>
+
+</div>
+
+<script>
+new Vue({
+  el: '#app',
+  data: {
+    view: 'loading',
+    name: '',
+    examResult: null,
+    downloading: false,
+    toast: null,
+    _toastTimer: null
+  },
+  computed: {
+    percentage() {
+      if (!this.examResult) return 0;
+      return Math.round(this.examResult.score / this.examResult.total * 100);
+    },
+    gradeLabel() {
+      const p = this.percentage;
+      if (p >= 90) return 'ОТЛИЧНО';
+      if (p >= 75) return 'ХОРОШО';
+      if (p >= 60) return 'УДОВЛЕТВОРИТЕЛЬНО';
+      return 'ЗАЧТЕНО';
+    },
+    gradeClass() {
+      const p = this.percentage;
+      if (p >= 90) return 'excellent';
+      if (p >= 75) return 'good';
+      if (p >= 60) return 'satisfactory';
+      return 'pass';
+    },
+    formattedDate() {
+      const months = [
+        'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+      ];
+      const d = new Date();
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+  },
+  mounted() {
+    this.loadData();
+  },
+  methods: {
+    loadData() {
+      const best = Progress.getBestExamResult();
+      if (!best) {
+        this.view = 'no-exam';
+        return;
+      }
+      this.examResult = best;
+
+      try {
+        const savedName = localStorage.getItem('arabic_cert_name');
+        if (savedName) this.name = savedName;
+      } catch (e) {}
+
+      if (this.name && this.name.trim()) {
+        this.view = 'certificate';
+      } else {
+        this.view = 'form';
+        this.$nextTick(() => {
+          if (this.$refs.nameInput) this.$refs.nameInput.focus();
+        });
+      }
+    },
+    submitForm() {
+      if (!this.name.trim()) return;
+      this.name = this.name.trim();
+      try {
+        localStorage.setItem('arabic_cert_name', this.name);
+      } catch (e) {}
+      this.view = 'certificate';
+    },
+    goHome() {
+      window.location.href = 'index.html';
+    },
+    async downloadPNG() {
+      if (this.downloading) return;
+      this.downloading = true;
+      try {
+        // Wait for fonts to load
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const el = this.$refs.certificate.querySelector('.certificate');
+        const canvas = await html2canvas(el, {
+          scale: 2,
+          backgroundColor: '#fdfbf5',
+          useCORS: true,
+          logging: false,
+          onclone: (clonedDoc) => {
+            const cert = clonedDoc.querySelector('.certificate');
+            if (cert) cert.style.boxShadow = 'none';
+          }
+        });
+
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            this.showToast('❌ Не удалось создать PNG');
+            this.downloading = false;
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = `certificate-kalimat-${this.name.replace(/\s+/g, '-')}.png`;
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 100);
+
+          this.showToast('✅ Сертификат скачан!');
+          this.downloading = false;
+        }, 'image/png');
+      } catch (e) {
+        console.error('Download error:', e);
+        this.showToast('❌ Ошибка при создании PNG');
+        this.downloading = false;
+      }
+    },
+    showToast(msg) {
+      this.toast = msg;
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => { this.toast = null; }, 3000);
+    }
+  }
+});
+</script>
+</body>
+</html>
