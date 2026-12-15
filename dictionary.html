@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Словарь — Изучаем арабский</title>
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary-color: #58cc02; --primary-hover: #4caf00; --primary-shadow: #46a302;
+  --bg-color: #f7f7f7; --text-color: #3c3c3c; --text-muted: #7a7a7a;
+  --border-color: #e5e5e5;
+  --blue-color: #1cb0f6; --blue-bg: #ddf4ff;
+  --gold-color: #ffc800;
+  --purple-color: #ce82ff; --purple-bg: #f3e0ff;
+  --card-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
+}
+* { box-sizing: border-box; }
+body {
+  font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg-color); color: var(--text-color);
+  margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+
+/* HEADER */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: white; border-bottom: 2px solid var(--border-color);
+}
+.topbar-inner {
+  max-width: 1080px; margin: 0 auto; padding: 14px 24px;
+  display: flex; align-items: center; gap: 16px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--text-color); flex-shrink: 0;
+}
+.brand-mark {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--primary-color), #7ed321);
+  color: white; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 1.6em; font-weight: 700;
+  box-shadow: 0 2px 0 var(--primary-shadow);
+}
+.brand-name { font-weight: 900; font-size: 1.2em; letter-spacing: -0.02em; }
+.nav-links { display: flex; gap: 8px; margin-left: auto; }
+.nav-link {
+  text-decoration: none; color: var(--text-muted);
+  padding: 8px 14px; border-radius: 10px;
+  font-weight: 700; font-size: 0.95em; transition: all 0.15s;
+}
+.nav-link:hover { background: var(--bg-color); color: var(--text-color); }
+.nav-link.active { color: var(--primary-color); background: #eefbe3; }
+
+/* CONTAINER */
+.container { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+
+/* HERO */
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, #fff 0%, #eef8ff 100%);
+  border: 2px solid #d5ecff; border-radius: 24px;
+  padding: 32px 40px; margin-bottom: 32px;
+  overflow: hidden; animation: fadeInUp 0.5s ease-out;
+}
+.hero::before {
+  content: 'ك';
+  position: absolute; right: -20px; top: -50px;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 15em; font-weight: 700;
+  color: rgba(28, 176, 246, 0.06);
+  line-height: 1; pointer-events: none; user-select: none;
+}
+.hero-content { position: relative; z-index: 1; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.hero-text { flex: 1; min-width: 200px; }
+.hero-arabic {
+  font-family: 'Noto Naskh Arabic', serif; direction: rtl;
+  font-size: 1.6em; color: var(--blue-color);
+  margin-bottom: 4px; font-weight: 700;
+}
+.hero h1 { font-size: 2.2em; font-weight: 900; margin: 0 0 8px; letter-spacing: -0.02em; }
+.hero-subtitle { color: var(--text-muted); font-size: 1em; margin: 0; line-height: 1.5; max-width: 500px; }
+.hero-stats { display: flex; gap: 24px; flex-wrap: wrap; }
+.hero-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hero-stat-num { font-size: 2em; font-weight: 900; color: var(--blue-color); line-height: 1; }
+.hero-stat-label { font-size: 0.8em; color: var(--text-muted); font-weight: 700; }
+
+/* SEARCH */
+.search-sticky {
+  position: sticky; top: 72px; z-index: 50;
+  background: var(--bg-color); padding: 12px 0;
+  margin-bottom: 20px;
+}
+.search-box {
+  position: relative;
+  background: white;
+  border: 2px solid var(--border-color);
+  border-radius: 16px;
+  padding: 4px 18px;
+  display: flex; align-items: center; gap: 12px;
+  transition: all 0.2s;
+  box-shadow: var(--card-shadow);
+}
+.search-box:focus-within {
+  border-color: var(--blue-color);
+  box-shadow: 0 4px 12px rgba(28, 176, 246, 0.15);
+}
+.search-icon { font-size: 1.3em; color: var(--text-muted); flex-shrink: 0; }
+.search-input {
+  flex: 1; padding: 12px 0;
+  border: none; outline: none;
+  font-family: inherit; font-size: 1.05em;
+  background: transparent; color: var(--text-color);
+  font-weight: 600;
+}
+.search-input::placeholder { color: #b0b0b0; font-weight: 500; }
+.search-clear {
+  background: var(--border-color); border: none;
+  width: 28px; height: 28px; border-radius: 50%;
+  cursor: pointer; color: var(--text-muted);
+  font-size: 1em; display: flex;
+  align-items: center; justify-content: center;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.search-clear:hover { background: #d0d0d0; color: var(--text-color); }
+
+/* FILTERS */
+.filters-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px; flex-wrap: wrap;
+}
+.filters-label {
+  font-size: 0.85em; color: var(--text-muted);
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  background: white; border: 2px solid var(--border-color);
+  color: var(--text-muted); padding: 6px 14px;
+  border-radius: 999px; font-family: inherit;
+  font-size: 0.85em; font-weight: 800;
+  cursor: pointer; transition: all 0.15s;
+}
+.pill:hover:not(.active) { border-color: #d0d0d0; color: var(--text-color); }
+.pill.active {
+  background: var(--blue-color); border-color: var(--blue-color); color: white;
+}
+.pill.fav-pill.active {
+  background: var(--gold-color); border-color: var(--gold-color); color: #663c00;
+}
+
+/* RESULTS INFO */
+.results-info {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+}
+.results-count {
+  font-size: 0.9em; color: var(--text-muted); font-weight: 700;
+}
+.results-count b { color: var(--text-color); font-size: 1.1em; }
+.sort-select {
+  padding: 6px 12px; border: 2px solid var(--border-color);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.85em; font-weight: 700;
+  background: white; color: var(--text-color);
+  cursor: pointer;
+}
+
+/* GRID */
+.words-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+}
+.word-card {
+  background: white; border: 2px solid var(--border-color);
+  border-radius: 16px; padding: 16px 18px;
+  box-shadow: var(--card-shadow);
+  display: flex; align-items: center; gap: 14px;
+  transition: all 0.2s; position: relative;
+  cursor: pointer;
+}
+.word-card:hover {
+  border-color: var(--blue-color);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(28, 176, 246, 0.15);
+}
+.word-card.favorite {
+  border-color: var(--gold-color);
+  background: linear-gradient(135deg, #ffffff 0%, #fffbea 100%);
+}
+.word-content { flex: 1; min-width: 0; }
+.word-arabic {
+  font-family: 'Noto Naskh Arabic', serif; direction: rtl;
+  font-size: 1.5em; color: var(--blue-color);
+  font-weight: 700; line-height: 1.3;
+  margin-bottom: 4px;
+}
+.word-ru {
+  font-size: 1em; font-weight: 700; color: var(--text-color);
+  line-height: 1.3;
+}
+.word-meta {
+  display: flex; gap: 8px; align-items: center;
+  margin-top: 6px; flex-wrap: wrap;
+}
+.word-lesson-badge {
+  font-size: 0.68em; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--bg-color); color: var(--text-muted);
+}
+.word-cat-badge {
+  font-size: 0.68em; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--blue-bg); color: var(--blue-color);
+}
+.word-cat-badge.adj { background: #f3e0ff; color: #a568d8; }
+.word-cat-badge.verb { background: #ffe8cc; color: #cc7a00; }
+.word-cat-badge.pron { background: #e0f5ff; color: #0074a8; }
+.word-cat-badge.part { background: #e8e8e8; color: #666; }
+.word-cat-badge.place { background: #e0ffe0; color: #2c8c2c; }
+.word-cat-badge.num { background: #ffe0f0; color: #c0006b; }
+
+.word-actions {
+  display: flex; flex-direction: column; gap: 4px;
+  flex-shrink: 0;
+}
+.word-btn {
+  width: 34px; height: 34px; border-radius: 10px;
+  border: 2px solid var(--border-color);
+  background: white; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1em; transition: all 0.15s;
+  padding: 0;
+}
+.word-btn:hover { transform: scale(1.1); }
+.word-btn.speak {
+  border-color: var(--blue-color); color: var(--blue-color);
+}
+.word-btn.speak:hover { background: var(--blue-bg); }
+.word-btn.fav {
+  border-color: var(--border-color); color: #ccc;
+  font-size: 1.1em;
+}
+.word-btn.fav.active {
+  border-color: var(--gold-color); color: var(--gold-color);
+  background: #fffbea;
+}
+.word-btn.fav:hover { border-color: var(--gold-color); color: var(--gold-color); }
+
+/* EMPTY */
+.empty-state {
+  text-align: center; padding: 60px 24px;
+  background: white; border-radius: 20px;
+  border: 2px dashed var(--border-color);
+  color: var(--text-muted);
+}
+.empty-emoji { font-size: 3em; margin-bottom: 12px; }
+.empty-title { font-size: 1.2em; font-weight: 800; color: var(--text-color); margin: 0 0 8px; }
+.empty-text { font-size: 0.95em; margin: 0; line-height: 1.5; }
+
+/* TOAST */
+.audio-toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-color); color: white;
+  padding: 12px 22px; border-radius: 12px;
+  font-weight: 700; font-size: 0.9em;
+  z-index: 1000; max-width: 90%;
+  text-align: center; line-height: 1.4;
+  animation: toastIn 0.3s ease-out;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* FOOTER */
+.footer {
+  border-top: 2px solid var(--border-color);
+  background: white; padding: 32px 24px; text-align: center;
+  color: var(--text-muted); font-size: 0.9em; font-weight: 600;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 780px) {
+  .topbar-inner { padding: 12px 16px; gap: 12px; }
+  .nav-links { display: none; }
+  .container { padding: 20px 16px 48px; }
+  .hero { padding: 24px 20px; margin-bottom: 20px; }
+  .hero h1 { font-size: 1.7em; }
+  .hero-arabic { font-size: 1.3em; }
+  .hero-stats { gap: 16px; }
+  .hero-stat-num { font-size: 1.5em; }
+  .search-sticky { top: 64px; padding: 8px 0; margin-bottom: 12px; }
+  .words-grid { grid-template-columns: 1fr; gap: 8px; }
+  .word-card { padding: 12px 14px; }
+  .word-arabic { font-size: 1.3em; }
+  .word-ru { font-size: 0.92em; }
+  .results-info { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <div v-if="audioError" class="audio-toast">{{ audioError }}</div>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">ع</span>
+        <span class="brand-name">Арабский</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="nav-link">Уроки</a>
+        <a href="dictionary.html" class="nav-link active">Словарь</a>
+        <a href="exam.html" class="nav-link">Экзамен</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-text">
+          <div class="hero-arabic">الْمُعْجَمُ</div>
+          <h1>Словарь курса</h1>
+          <p class="hero-subtitle">
+            Все слова из уроков 1–10. Ищите по арабскому или русскому, слушайте произношение, добавляйте в избранное.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-num">{{ words.length }}</div>
+            <div class="hero-stat-label">слов</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">10</div>
+            <div class="hero-stat-label">уроков</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">{{ favorites.length }}</div>
+            <div class="hero-stat-label">в избранном</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <div class="search-sticky">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          v-model="searchQuery"
+          class="search-input"
+          type="text"
+          :placeholder="searchPlaceholder"
+        />
+        <button v-if="searchQuery" class="search-clear" @click="searchQuery = ''" title="Очистить">✕</button>
+      </div>
+    </div>
+
+    <!-- FILTERS: LESSONS -->
+    <div class="filters-row">
+      <span class="filters-label">Урок:</span>
+      <div class="filter-pills">
+        <button
+          v-for="l in [0,1,2,3,4,5,6,7,8,9,10]"
+          :key="l"
+          class="pill"
+          :class="{ active: activeLesson === l }"
+          @click="activeLesson = l">
+          {{ l === 0 ? 'Все' : l }}
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTERS: CATEGORIES -->
+    <div class="filters-row">
+      <span class="filters-label">Категория:</span>
+      <div class="filter-pills">
+        <button
+          v-for="cat in categories"
+          :key="cat.key"
+          class="pill"
+          :class="{ active: activeCategory === cat.key }"
+          @click="activeCategory = cat.key">
+          {{ cat.label }}
+        </button>
+        <button
+          class="pill fav-pill"
+          :class="{ active: showOnlyFavorites }"
+          @click="showOnlyFavorites = !showOnlyFavorites">
+          ⭐ Избранное
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULTS INFO -->
+    <div class="results-info">
+      <div class="results-count">
+        Найдено: <b>{{ filteredWords.length }}</b> слов
+        <span v-if="searchQuery"> · по запросу «{{ searchQuery }}»</span>
+      </div>
+      <select class="sort-select" v-model="sortBy">
+        <option value="lesson">По уроку</option>
+        <option value="ar">По арабскому (А-Я)</option>
+        <option value="ru">По русскому (А-Я)</option>
+      </select>
+    </div>
+
+    <!-- WORDS GRID -->
+    <div v-if="filteredWords.length > 0" class="words-grid">
+      <div
+        v-for="w in filteredWords"
+        :key="w.id"
+        class="word-card"
+        :class="{ favorite: isFavorite(w.id) }">
+        <div class="word-content">
+          <div class="word-arabic">{{ w.ar }}</div>
+          <div class="word-ru">{{ w.ru }}</div>
+          <div class="word-meta">
+            <span class="word-lesson-badge">Урок {{ w.lesson }}</span>
+            <span class="word-cat-badge" :class="w.cat">{{ categoryLabel(w.cat) }}</span>
+          </div>
+        </div>
+        <div class="word-actions">
+          <button class="word-btn speak" @click="speak(w.ar)" title="Прослушать">🔊</button>
+          <button
+            class="word-btn fav"
+            :class="{ active: isFavorite(w.id) }"
+            @click="toggleFavorite(w.id)"
+            :title="isFavorite(w.id) ? 'Убрать из избранного' : 'В избранное'">
+            ★
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div v-else class="empty-state">
+      <div class="empty-emoji">🔍</div>
+      <h2 class="empty-title">Ничего не найдено</h2>
+      <p class="empty-text">
+        Попробуйте изменить запрос или сбросить фильтры.
+      </p>
+      <button
+        style="margin-top: 16px; padding: 10px 20px; border: 2px solid var(--border-color); background: white; border-radius: 10px; font-family: inherit; font-weight: 800; cursor: pointer;"
+        @click="resetFilters">
+        Сбросить всё
+      </button>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>© 2024 Изучаем арабский · Учитесь с удовольствием 🌙</p>
+  </footer>
+
+</div>
+
+<script>
+new Vue({
+  el: '#app',
+  data: {
+    searchQuery: '',
+    activeLesson: 0,
+    activeCategory: 'all',
+    showOnlyFavorites: false,
+    sortBy: 'lesson',
+    favorites: [],
+
+    // Audio
+    audioSupported: true,
+    voicesLoaded: false,
+    arabicVoice: null,
+    audioError: null,
+    _toastTimer: null,
+
+    categories: [
+      { key: 'all', label: 'Все' },
+      { key: 'noun', label: 'Сущ.' },
+      { key: 'adj', label: 'Прил.' },
+      { key: 'verb', label: 'Глаг.' },
+      { key: 'pron', label: 'Мест.' },
+      { key: 'part', label: 'Служеб.' },
+      { key: 'place', label: 'Места' }
+    ],
+
+    words: [
+      // ===== УРОК 1 =====
+      { id: 1, ar: 'هَذَا', ru: 'это (м.р.)', lesson: 1, cat: 'pron' },
+      { id: 2, ar: 'هَذِهِ', ru: 'это (ж.р.)', lesson: 1, cat: 'pron' },
+      { id: 3, ar: 'بَيْتٌ', ru: 'дом', lesson: 1, cat: 'noun' },
+      { id: 4, ar: 'مَدْرَسَةٌ', ru: 'школа', lesson: 1, cat: 'place' },
+      { id: 5, ar: 'بَابٌ', ru: 'дверь', lesson: 1, cat: 'noun' },
+      { id: 6, ar: 'قَلَمٌ', ru: 'ручка', lesson: 1, cat: 'noun' },
+      { id: 7, ar: 'كِتَابٌ', ru: 'книга', lesson: 1, cat: 'noun' },
+      { id: 8, ar: 'مِفْتَاحٌ', ru: 'ключ', lesson: 1, cat: 'noun' },
+      { id: 9, ar: 'سَرِيرٌ', ru: 'кровать', lesson: 1, cat: 'noun' },
+      { id: 10, ar: 'كُرْسِيٌّ', ru: 'стул', lesson: 1, cat: 'noun' },
+      { id: 11, ar: 'مَكْتَبٌ', ru: 'стол', lesson: 1, cat: 'noun' },
+      { id: 12, ar: 'مَسْجِدٌ', ru: 'мечеть', lesson: 1, cat: 'place' },
+      { id: 13, ar: 'نَجْمٌ', ru: 'звезда', lesson: 1, cat: 'noun' },
+      { id: 14, ar: 'قَمِيصٌ', ru: 'рубашка', lesson: 1, cat: 'noun' },
+      { id: 15, ar: 'مِنْدِيلٌ', ru: 'платок', lesson: 1, cat: 'noun' },
+      { id: 16, ar: 'طَالِبٌ', ru: 'студент', lesson: 1, cat: 'noun' },
+      { id: 17, ar: 'مُدَرِّسٌ', ru: 'учитель', lesson: 1, cat: 'noun' },
+      { id: 18, ar: 'وَلَدٌ', ru: 'мальчик', lesson: 1, cat: 'noun' },
+      { id: 19, ar: 'رَجُلٌ', ru: 'мужчина', lesson: 1, cat: 'noun' },
+      { id: 20, ar: 'تَاجِرٌ', ru: 'торговец', lesson: 1, cat: 'noun' },
+      { id: 21, ar: 'طَيِّبٌ', ru: 'добрый', lesson: 1, cat: 'adj' },
+      { id: 22, ar: 'كَلْبٌ', ru: 'собака', lesson: 1, cat: 'noun' },
+      { id: 23, ar: 'قِطٌّ', ru: 'кот', lesson: 1, cat: 'noun' },
+      { id: 24, ar: 'حِمَارٌ', ru: 'осёл', lesson: 1, cat: 'noun' },
+      { id: 25, ar: 'حِصَانٌ', ru: 'лошадь', lesson: 1, cat: 'noun' },
+      { id: 26, ar: 'جَمَلٌ', ru: 'верблюд', lesson: 1, cat: 'noun' },
+      { id: 27, ar: 'دِيكٌ', ru: 'петух', lesson: 1, cat: 'noun' },
+      { id: 28, ar: 'مَا', ru: 'что (для неодуш.)', lesson: 1, cat: 'part' },
+      { id: 29, ar: 'مَنْ', ru: 'кто (для людей)', lesson: 1, cat: 'part' },
+      { id: 30, ar: 'أَ', ru: 'вопросительная частица', lesson: 1, cat: 'part' },
+      { id: 31, ar: 'تَعَمْ', ru: 'да', lesson: 1, cat: 'part' },
+      { id: 32, ar: 'نَعَمْ', ru: 'да', lesson: 1, cat: 'part' },
+      { id: 33, ar: 'لَا', ru: 'нет', lesson: 1, cat: 'part' },
+      { id: 34, ar: 'وَ', ru: 'и, а', lesson: 1, cat: 'part' },
+      { id: 35, ar: 'الْمُبْتَدَأُ', ru: 'мубтада (подлежащее)', lesson: 1, cat: 'noun' },
+      { id: 36, ar: 'الْخَبَرُ', ru: 'хабар (сказуемое)', lesson: 1, cat: 'noun' },
+      { id: 37, ar: 'الْمَعْرِفَةُ', ru: 'определённое слово', lesson: 1, cat: 'noun' },
+      { id: 38, ar: 'النَّكِرَةُ', ru: 'неопределённое слово', lesson: 1, cat: 'noun' },
+
+      // ===== УРОК 2 =====
+      { id: 39, ar: 'ذَلِكَ', ru: 'тот', lesson: 2, cat: 'pron' },
+      { id: 40, ar: 'تِلْكَ', ru: 'та', lesson: 2, cat: 'pron' },
+      { id: 41, ar: 'حَجَرٌ', ru: 'камень', lesson: 2, cat: 'noun' },
+      { id: 42, ar: 'سُكَّرٌ', ru: 'сахар', lesson: 2, cat: 'noun' },
+      { id: 43, ar: 'لَبَنٌ', ru: 'молоко', lesson: 2, cat: 'noun' },
+      { id: 44, ar: 'مُهَنْدِسٌ', ru: 'инженер', lesson: 2, cat: 'noun' },
+
+      // ===== УРОК 3 =====
+      { id: 45, ar: 'مَكْسُورٌ', ru: 'сломанный', lesson: 3, cat: 'adj' },
+      { id: 46, ar: 'مَفْتُوحٌ', ru: 'открытый', lesson: 3, cat: 'adj' },
+      { id: 47, ar: 'جَدِيدٌ', ru: 'новый', lesson: 3, cat: 'adj' },
+      { id: 48, ar: 'قَدِيمٌ', ru: 'старый', lesson: 3, cat: 'adj' },
+      { id: 49, ar: 'جَمِيلٌ', ru: 'красивый', lesson: 3, cat: 'adj' },
+      { id: 50, ar: 'نَظِيفٌ', ru: 'чистый', lesson: 3, cat: 'adj' },
+      { id: 51, ar: 'وَسِخٌ', ru: 'грязный', lesson: 3, cat: 'adj' },
+      { id: 52, ar: 'بَارِدٌ', ru: 'холодный', lesson: 3, cat: 'adj' },
+      { id: 53, ar: 'حَارٌّ', ru: 'горячий', lesson: 3, cat: 'adj' },
+      { id: 54, ar: 'قَرِيبٌ', ru: 'близкий', lesson: 3, cat: 'adj' },
+      { id: 55, ar: 'بَعِيدٌ', ru: 'далёкий', lesson: 3, cat: 'adj' },
+      { id: 56, ar: 'ثَقِيلٌ', ru: 'тяжёлый', lesson: 3, cat: 'adj' },
+      { id: 57, ar: 'خَفِيفٌ', ru: 'лёгкий', lesson: 3, cat: 'adj' },
+      { id: 58, ar: 'صَغِيرٌ', ru: 'маленький', lesson: 3, cat: 'adj' },
+      { id: 59, ar: 'كَبِيرٌ', ru: 'большой', lesson: 3, cat: 'adj' },
+      { id: 60, ar: 'جَالِسٌ', ru: 'сидящий', lesson: 3, cat: 'adj' },
+      { id: 61, ar: 'وَاقِفٌ', ru: 'стоящий', lesson: 3, cat: 'adj' },
+      { id: 62, ar: 'حُلْوٌ', ru: 'сладкий', lesson: 3, cat: 'adj' },
+      { id: 63, ar: 'لَذِيذٌ', ru: 'вкусный', lesson: 3, cat: 'adj' },
+      { id: 64, ar: 'غَنِيٌّ', ru: 'богатый', lesson: 3, cat: 'adj' },
+      { id: 65, ar: 'فَقِيرٌ', ru: 'бедный', lesson: 3, cat: 'adj' },
+      { id: 66, ar: 'طَوِيلٌ', ru: 'длинный, высокий', lesson: 3, cat: 'adj' },
+      { id: 67, ar: 'قَصِيرٌ', ru: 'короткий, низкий', lesson: 3, cat: 'adj' },
+      { id: 68, ar: 'مَرِيضٌ', ru: 'больной', lesson: 3, cat: 'adj' },
+      { id: 69, ar: 'وَرَقٌ', ru: 'бумага', lesson: 3, cat: 'noun' },
+      { id: 70, ar: 'قَمَرٌ', ru: 'луна', lesson: 3, cat: 'noun' },
+      { id: 71, ar: 'دُكَانٌ', ru: 'магазин', lesson: 3, cat: 'place' },
+      { id: 72, ar: 'دَفْتَرٌ', ru: 'тетрадь', lesson: 3, cat: 'noun' },
+      { id: 73, ar: 'تُفَّاحٌ', ru: 'яблоко', lesson: 3, cat: 'noun' },
+      { id: 74, ar: 'مَاءٌ', ru: 'вода', lesson: 3, cat: 'noun' },
+      { id: 75, ar: 'شَمْسٌ', ru: 'солнце (ж.р.)', lesson: 3, cat: 'noun' },
+
+      // ===== УРОК 4 =====
+      { id: 76, ar: 'فِي', ru: 'в', lesson: 4, cat: 'part' },
+      { id: 77, ar: 'عَلَى', ru: 'на', lesson: 4, cat: 'part' },
+      { id: 78, ar: 'أَيْنَ', ru: 'где?', lesson: 4, cat: 'part' },
+      { id: 79, ar: 'هُوَ', ru: 'он', lesson: 4, cat: 'pron' },
+      { id: 80, ar: 'هِيَ', ru: 'она', lesson: 4, cat: 'pron' },
+      { id: 81, ar: 'غُرْفَةٌ', ru: 'комната', lesson: 4, cat: 'place' },
+      { id: 82, ar: 'حَمَّامٌ', ru: 'ванная', lesson: 4, cat: 'place' },
+      { id: 83, ar: 'مَطْبَخٌ', ru: 'кухня', lesson: 4, cat: 'place' },
+      { id: 84, ar: 'سَاعَةٌ', ru: 'часы', lesson: 4, cat: 'noun' },
+      { id: 85, ar: 'مِنْ', ru: 'из, от', lesson: 4, cat: 'part' },
+      { id: 86, ar: 'إِلَى', ru: 'к, в направлении', lesson: 4, cat: 'part' },
+      { id: 87, ar: 'ذَهَبَ', ru: 'пошёл', lesson: 4, cat: 'verb' },
+      { id: 88, ar: 'خَرَجَ', ru: 'вышел', lesson: 4, cat: 'verb' },
+      { id: 89, ar: 'مُدِيرٌ', ru: 'директор', lesson: 4, cat: 'noun' },
+      { id: 90, ar: 'مِرْجَاضٌ', ru: 'туалет', lesson: 4, cat: 'place' },
+      { id: 91, ar: 'فَصْلٌ', ru: 'класс', lesson: 4, cat: 'place' },
+      { id: 92, ar: 'جَامِعَةٌ', ru: 'университет', lesson: 4, cat: 'place' },
+      { id: 93, ar: 'فَلَّاحٌ', ru: 'фермер', lesson: 4, cat: 'noun' },
+      { id: 94, ar: 'مُسْتَشْفَى', ru: 'больница', lesson: 4, cat: 'place' },
+      { id: 95, ar: 'سَبُّورَةٌ', ru: 'доска', lesson: 4, cat: 'noun' },
+      { id: 96, ar: 'سِكِّينٌ', ru: 'нож', lesson: 4, cat: 'noun' },
+      { id: 97, ar: 'شَارِعٌ', ru: 'улица', lesson: 4, cat: 'place' },
+      { id: 98, ar: 'وَزِيرٌ', ru: 'министр', lesson: 4, cat: 'noun' },
+      { id: 99, ar: 'آنَ', ru: 'сейчас', lesson: 4, cat: 'part' },
+
+      // ===== УРОК 5 =====
+      { id: 100, ar: 'حَقِيبَةٌ', ru: 'портфель', lesson: 5, cat: 'noun' },
+      { id: 101, ar: 'تَحْتَ', ru: 'под', lesson: 5, cat: 'part' },
+      { id: 102, ar: 'هُنَا', ru: 'здесь', lesson: 5, cat: 'part' },
+      { id: 103, ar: 'سَيَّارَةٌ', ru: 'машина', lesson: 5, cat: 'noun' },
+      { id: 104, ar: 'ابْنٌ', ru: 'сын', lesson: 5, cat: 'noun' },
+      { id: 105, ar: 'بِنْتٌ', ru: 'дочь', lesson: 5, cat: 'noun' },
+      { id: 106, ar: 'اسْمٌ', ru: 'имя', lesson: 5, cat: 'noun' },
+      { id: 107, ar: 'يَا', ru: 'о! (обращение)', lesson: 5, cat: 'part' },
+      { id: 108, ar: 'الْمُنَادَى', ru: 'мунада (обращение)', lesson: 5, cat: 'noun' },
+      { id: 109, ar: 'هَمْزَةُ الْقَطْعِ', ru: 'хамза прерывания', lesson: 5, cat: 'noun' },
+      { id: 110, ar: 'هَمْزَةُ الْوَصْلِ', ru: 'хамза соединения', lesson: 5, cat: 'noun' },
+
+      // ===== УРОК 6 =====
+      { id: 111, ar: 'مِكْوَةٌ', ru: 'утюг', lesson: 6, cat: 'noun' },
+      { id: 112, ar: 'دَرَّاجَةٌ', ru: 'велосипед', lesson: 6, cat: 'noun' },
+      { id: 113, ar: 'مِلْعَقَةٌ', ru: 'ложка', lesson: 6, cat: 'noun' },
+      { id: 114, ar: 'قِدْرٌ', ru: 'кастрюля', lesson: 6, cat: 'noun' },
+      { id: 115, ar: 'تَلَّاجَةٌ', ru: 'холодильник', lesson: 6, cat: 'noun' },
+      { id: 116, ar: 'نَافِذَةٌ', ru: 'окно', lesson: 6, cat: 'noun' },
+      { id: 117, ar: 'بَقَرَةٌ', ru: 'корова', lesson: 6, cat: 'noun' },
+      { id: 118, ar: 'دَجَاجَةٌ', ru: 'курица', lesson: 6, cat: 'noun' },
+      { id: 119, ar: 'شَايٌ', ru: 'чай', lesson: 6, cat: 'noun' },
+      { id: 120, ar: 'قَهْوَةٌ', ru: 'кофе', lesson: 6, cat: 'noun' },
+      { id: 121, ar: 'أُمٌّ', ru: 'мать', lesson: 6, cat: 'noun' },
+      { id: 122, ar: 'أُخْتٌ', ru: 'сестра', lesson: 6, cat: 'noun' },
+      { id: 123, ar: 'جِدًّا', ru: 'очень', lesson: 6, cat: 'part' },
+      { id: 124, ar: 'أَنْفٌ', ru: 'нос', lesson: 6, cat: 'noun' },
+      { id: 125, ar: 'فَمٌ', ru: 'рот', lesson: 6, cat: 'noun' },
+      { id: 126, ar: 'أُذُنٌ', ru: 'ухо (ж.р.)', lesson: 6, cat: 'noun' },
+      { id: 127, ar: 'عَيْنٌ', ru: 'глаз (ж.р.)', lesson: 6, cat: 'noun' },
+      { id: 128, ar: 'يَدٌ', ru: 'рука (ж.р.)', lesson: 6, cat: 'noun' },
+      { id: 129, ar: 'رِجْلٌ', ru: 'нога (ж.р.)', lesson: 6, cat: 'noun' },
+      { id: 130, ar: 'لِمَنْ', ru: 'чей? кому?', lesson: 6, cat: 'part' },
+      { id: 131, ar: 'طَبِيبٌ', ru: 'врач', lesson: 6, cat: 'noun' },
+      { id: 132, ar: 'طَبِيبَةٌ', ru: 'врач (ж.р.)', lesson: 6, cat: 'noun' },
+      { id: 133, ar: 'مُسْلِمٌ', ru: 'мусульманин', lesson: 6, cat: 'noun' },
+      { id: 134, ar: 'مُسْلِمَةٌ', ru: 'мусульманка', lesson: 6, cat: 'noun' },
+
+      // ===== УРОК 7 =====
+      { id: 135, ar: 'بَطَّةٌ', ru: 'утка', lesson: 7, cat: 'noun' },
+      { id: 136, ar: 'بَيْضَةٌ', ru: 'яйцо', lesson: 7, cat: 'noun' },
+      { id: 137, ar: 'نَاقَةٌ', ru: 'верблюдица', lesson: 7, cat: 'noun' },
+      { id: 138, ar: 'حَدِيقَةٌ', ru: 'сад', lesson: 7, cat: 'place' },
+      { id: 139, ar: 'مُمَرِّضَةٌ', ru: 'медсестра', lesson: 7, cat: 'noun' },
+
+      // ===== УРОК 8 =====
+      { id: 140, ar: 'أَمَامَ', ru: 'перед', lesson: 8, cat: 'part' },
+      { id: 141, ar: 'خَلْفَ', ru: 'за', lesson: 8, cat: 'part' },
+      { id: 142, ar: 'لِـ', ru: 'для, принадлежит', lesson: 8, cat: 'part' },
+      { id: 143, ar: 'الْبَدَلُ', ru: 'бадаль (приложение)', lesson: 8, cat: 'noun' },
+      { id: 144, ar: 'فَوْقَ', ru: 'над', lesson: 8, cat: 'part' },
+      { id: 145, ar: 'قَبْلَ', ru: 'до', lesson: 8, cat: 'part' },
+      { id: 146, ar: 'بَعْدَ', ru: 'после', lesson: 8, cat: 'part' },
+      { id: 147, ar: 'عِنْدَ', ru: 'у, при', lesson: 8, cat: 'part' },
+      { id: 148, ar: 'مَعَ', ru: 'с (кем-то)', lesson: 8, cat: 'part' },
+      { id: 149, ar: 'مُوسَى', ru: 'Муса (Моисей)', lesson: 8, cat: 'noun' },
+      { id: 150, ar: 'عِيسَى', ru: 'Иса (Иисус)', lesson: 8, cat: 'noun' },
+      { id: 151, ar: 'أَمْرِيكَا', ru: 'Америка', lesson: 8, cat: 'place' },
+      { id: 152, ar: 'أَلْمَانِيَا', ru: 'Германия', lesson: 8, cat: 'place' },
+      { id: 153, ar: 'إِنْكِلْتِرَا', ru: 'Англия', lesson: 8, cat: 'place' },
+      { id: 154, ar: 'فَرَنْسَا', ru: 'Франция', lesson: 8, cat: 'place' },
+      { id: 155, ar: 'الْيَابَانُ', ru: 'Япония', lesson: 8, cat: 'place' },
+      { id: 156, ar: 'الصِّينُ', ru: 'Китай', lesson: 8, cat: 'place' },
+      { id: 157, ar: 'الْهِندُ', ru: 'Индия', lesson: 8, cat: 'place' },
+      { id: 158, ar: 'الْفِلِبِّينُ', ru: 'Филиппины', lesson: 8, cat: 'place' },
+
+      // ===== УРОК 9 =====
+      { id: 159, ar: 'فَاكِهَةٌ', ru: 'фрукт', lesson: 9, cat: 'noun' },
+      { id: 160, ar: 'عُصْفُورٌ', ru: 'воробей', lesson: 9, cat: 'noun' },
+      { id: 161, ar: 'طَائِرٌ', ru: 'птица', lesson: 9, cat: 'noun' },
+      { id: 162, ar: 'لُغَةٌ', ru: 'язык', lesson: 9, cat: 'noun' },
+      { id: 163, ar: 'مُجْتَهِدٌ', ru: 'прилежный', lesson: 9, cat: 'adj' },
+      { id: 164, ar: 'كَسْلَانٌ', ru: 'ленивый', lesson: 9, cat: 'adj' },
+      { id: 165, ar: 'سَهْلٌ', ru: 'лёгкий', lesson: 9, cat: 'adj' },
+      { id: 166, ar: 'صَعْبٌ', ru: 'сложный', lesson: 9, cat: 'adj' },
+      { id: 167, ar: 'شَهِيرٌ', ru: 'известный', lesson: 9, cat: 'adj' },
+      { id: 168, ar: 'حَادٌّ', ru: 'острый', lesson: 9, cat: 'adj' },
+      { id: 169, ar: 'جَوْعَانُ', ru: 'голодный', lesson: 9, cat: 'adj' },
+      { id: 170, ar: 'عَطْشَانُ', ru: 'жаждущий', lesson: 9, cat: 'adj' },
+      { id: 171, ar: 'غَضْبَانُ', ru: 'злой', lesson: 9, cat: 'adj' },
+      { id: 172, ar: 'مَلْآنُ', ru: 'полный', lesson: 9, cat: 'adj' },
+      { id: 173, ar: 'لِمَاذَا', ru: 'почему?', lesson: 9, cat: 'part' },
+      { id: 174, ar: 'مَدِينَةٌ', ru: 'город', lesson: 9, cat: 'place' },
+      { id: 175, ar: 'كُوبٌ', ru: 'стакан', lesson: 9, cat: 'noun' },
+      { id: 176, ar: 'مِرْوَحَةٌ', ru: 'вентилятор', lesson: 9, cat: 'noun' },
+      { id: 177, ar: 'مُسْتَوْصَفٌ', ru: 'поликлиника', lesson: 9, cat: 'place' },
+      { id: 178, ar: 'مَكْتَبَةٌ', ru: 'библиотека', lesson: 9, cat: 'place' },
+      { id: 179, ar: 'الَّذِي', ru: 'который', lesson: 9, cat: 'pron' },
+      { id: 180, ar: 'الَّتِي', ru: 'которая', lesson: 9, cat: 'pron' },
+      { id: 181, ar: 'الصِّفَةُ', ru: 'сыфа (прилагательное)', lesson: 9, cat: 'noun' },
+      { id: 182, ar: 'الْمَوْصُوفُ', ru: 'маусуф', lesson: 9, cat: 'noun' },
+      { id: 183, ar: 'الْمَمْنُوعُ مِنَ الصَّرْفِ', ru: 'мамнуъ мин ас-сарф', lesson: 9, cat: 'noun' },
+      { id: 184, ar: 'عُثْمَانُ', ru: 'Усман (имя)', lesson: 9, cat: 'noun' },
+      { id: 185, ar: 'مَرْوَانُ', ru: 'Марван (имя)', lesson: 9, cat: 'noun' },
+      { id: 186, ar: 'فَاطِمَةُ', ru: 'Фатима (имя)', lesson: 9, cat: 'noun' },
+      { id: 187, ar: 'مَرْيَمُ', ru: 'Марьям (имя)', lesson: 9, cat: 'noun' },
+      { id: 188, ar: 'حَمْزَةُ', ru: 'Хамза (имя)', lesson: 9, cat: 'noun' },
+      { id: 189, ar: 'مُعَاوِيَةُ', ru: 'Муавия (имя)', lesson: 9, cat: 'noun' },
+      { id: 190, ar: 'طَلْحَةُ', ru: 'Тальха (имя)', lesson: 9, cat: 'noun' },
+      { id: 191, ar: 'عِكْرِمَةُ', ru: 'Икрима (имя)', lesson: 9, cat: 'noun' },
+
+      // ===== УРОК 10 =====
+      { id: 192, ar: 'زَمِيلٌ', ru: 'товарищ', lesson: 10, cat: 'noun' },
+      { id: 193, ar: 'زَوْجٌ', ru: 'муж', lesson: 10, cat: 'noun' },
+      { id: 194, ar: 'فَتَى', ru: 'юноша', lesson: 10, cat: 'noun' },
+      { id: 195, ar: 'الْقَاهِرَةُ', ru: 'Каир', lesson: 10, cat: 'place' },
+      { id: 196, ar: 'الرِّيَاضُ', ru: 'Эр-Рияд', lesson: 10, cat: 'place' },
+      { id: 197, ar: 'الطَّائِفُ', ru: 'Таиф', lesson: 10, cat: 'place' },
+      { id: 198, ar: 'جُدَّةُ', ru: 'Джидда', lesson: 10, cat: 'place' },
+      { id: 199, ar: 'الْكُوَيْتُ', ru: 'Кувейт', lesson: 10, cat: 'place' },
+      { id: 200, ar: 'الْعِرَاقُ', ru: 'Ирак', lesson: 10, cat: 'place' },
+      { id: 201, ar: 'أَبِي', ru: 'мой отец', lesson: 10, cat: 'noun' },
+      { id: 202, ar: 'أَبُوكَ', ru: 'твой отец', lesson: 10, cat: 'noun' },
+      { id: 203, ar: 'أَبُوهُ', ru: 'его отец', lesson: 10, cat: 'noun' },
+      { id: 204, ar: 'أَبُوهَا', ru: 'её отец', lesson: 10, cat: 'noun' },
+      { id: 205, ar: 'أَخِي', ru: 'мой брат', lesson: 10, cat: 'noun' },
+      { id: 206, ar: 'أَخُوكَ', ru: 'твой брат', lesson: 10, cat: 'noun' },
+      { id: 207, ar: 'أَخُوهُ', ru: 'его брат', lesson: 10, cat: 'noun' },
+      { id: 208, ar: 'أَخُوهَا', ru: 'её брат', lesson: 10, cat: 'noun' },
+      { id: 209, ar: 'عِنْدِي', ru: 'у меня есть', lesson: 10, cat: 'part' },
+      { id: 210, ar: 'عِنْدَكَ', ru: 'у тебя есть', lesson: 10, cat: 'part' },
+      { id: 211, ar: 'عِنْدَهُ', ru: 'у него есть', lesson: 10, cat: 'part' },
+      { id: 212, ar: 'عِنْدَهَا', ru: 'у неё есть', lesson: 10, cat: 'part' },
+      { id: 213, ar: 'مَعِي', ru: 'со мной', lesson: 10, cat: 'part' },
+      { id: 214, ar: 'مَعَكَ', ru: 'с тобой', lesson: 10, cat: 'part' },
+      { id: 215, ar: 'مَعَهُ', ru: 'с ним', lesson: 10, cat: 'part' },
+      { id: 216, ar: 'مَعَهَا', ru: 'с ней', lesson: 10, cat: 'part' },
+      { id: 217, ar: 'بَيْنِي', ru: 'между мной', lesson: 10, cat: 'part' },
+      { id: 218, ar: 'بَيْنَكَ', ru: 'между тобой', lesson: 10, cat: 'part' },
+      { id: 219, ar: 'بَيْنَهُ', ru: 'между ним', lesson: 10, cat: 'part' },
+      { id: 220, ar: 'بَيْنَهَا', ru: 'между ней', lesson: 10, cat: 'part' },
+      { id: 221, ar: 'لِي', ru: 'мне, у меня', lesson: 10, cat: 'part' },
+      { id: 222, ar: 'لَكَ', ru: 'тебе', lesson: 10, cat: 'part' },
+      { id: 223, ar: 'لَهُ', ru: 'ему', lesson: 10, cat: 'part' },
+      { id: 224, ar: 'لَهَا', ru: 'ей', lesson: 10, cat: 'part' },
+      { id: 225, ar: 'لَنَا', ru: 'нам', lesson: 10, cat: 'part' },
+      { id: 226, ar: 'ذَهَبْتُ', ru: 'я пошёл', lesson: 10, cat: 'verb' },
+      { id: 227, ar: 'ذَهَبْتَ', ru: 'ты пошёл', lesson: 10, cat: 'verb' },
+      { id: 228, ar: 'ذَهَبْتِ', ru: 'ты пошла', lesson: 10, cat: 'verb' },
+      { id: 229, ar: 'ذَهَبْنَا', ru: 'мы пошли', lesson: 10, cat: 'verb' },
+      { id: 230, ar: 'ذَهَبَتْ', ru: 'она пошла', lesson: 10, cat: 'verb' },
+      { id: 231, ar: 'ذَهَبُوا', ru: 'они пошли', lesson: 10, cat: 'verb' },
+      { id: 232, ar: 'ذَهَبْنَ', ru: 'они (ж.р.) пошли', lesson: 10, cat: 'verb' },
+      { id: 233, ar: 'ذَهَبَا', ru: 'они двое пошли', lesson: 10, cat: 'verb' },
+      { id: 234, ar: 'ذَهَبْتُمْ', ru: 'вы пошли', lesson: 10, cat: 'verb' },
+      { id: 235, ar: 'هُمْ', ru: 'они (м.р.)', lesson: 10, cat: 'pron' },
+      { id: 236, ar: 'هُنَّ', ru: 'они (ж.р.)', lesson: 10, cat: 'pron' },
+      { id: 237, ar: 'أَنْتَ', ru: 'ты (м.р.)', lesson: 10, cat: 'pron' },
+      { id: 238, ar: 'أَنْتِ', ru: 'ты (ж.р.)', lesson: 10, cat: 'pron' },
+      { id: 239, ar: 'أَنْتُمْ', ru: 'вы', lesson: 10, cat: 'pron' },
+      { id: 240, ar: 'أَنَا', ru: 'я', lesson: 10, cat: 'pron' },
+      { id: 241, ar: 'نَحْنُ', ru: 'мы', lesson: 10, cat: 'pron' }
+    ]
+  },
+
+  computed: {
+    searchPlaceholder() {
+      return 'Поиск по арабскому или русскому...';
+    },
+
+    filteredWords() {
+      let result = this.words;
+
+      // Filter by favorites
+      if (this.showOnlyFavorites) {
+        result = result.filter(w => this.favorites.includes(w.id));
+      }
+
+      // Filter by lesson
+      if (this.activeLesson !== 0) {
+        result = result.filter(w => w.lesson === this.activeLesson);
+      }
+
+      // Filter by category
+      if (this.activeCategory !== 'all') {
+        result = result.filter(w => w.cat === this.activeCategory);
+      }
+
+      // Search
+      if (this.searchQuery.trim()) {
+        const q = this.searchQuery.trim();
+        const qNorm = this.normalizeArabic(q);
+        const qRu = q.toLowerCase();
+        result = result.filter(w => {
+          const arNorm = this.normalizeArabic(w.ar);
+          const ruLower = w.ru.toLowerCase();
+          return arNorm.includes(qNorm) || ruLower.includes(qRu);
+        });
+      }
+
+      // Sort
+      if (this.sortBy === 'lesson') {
+        result = [...result].sort((a, b) => a.lesson - b.lesson || a.id - b.id);
+      } else if (this.sortBy === 'ar') {
+        result = [...result].sort((a, b) => this.normalizeArabic(a.ar).localeCompare(this.normalizeArabic(b.ar)));
+      } else if (this.sortBy === 'ru') {
+        result = [...result].sort((a, b) => a.ru.localeCompare(b.ru));
+      }
+
+      return result;
+    }
+  },
+
+  mounted() {
+    this.initSpeech();
+    this.loadFavorites();
+  },
+
+  methods: {
+    /* ============ NORMALIZATION ============ */
+    normalizeArabic(text) {
+      return text
+        .replace(/[\u064B-\u065F\u0670]/g, '') // харакаты
+        .replace(/[أإآٱا]/g, 'ا')
+        .replace(/[ىي]/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/ؤ/g, 'و')
+        .replace(/ئ/g, 'ي')
+        .toLowerCase();
+    },
+
+    /* ============ SPEECH ============ */
+    initSpeech() {
+      if (!('speechSynthesis' in window)) {
+        this.audioSupported = false;
+        return;
+      }
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        this.arabicVoice = voices.find(v => v.lang.startsWith('ar')) || null;
+        this.voicesLoaded = true;
+      };
+      loadVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    },
+    speak(text) {
+      if (!text) return;
+      if (!this.audioSupported) {
+        this.showToast('Озвучка не поддерживается браузером');
+        return;
+      }
+      if (!this.voicesLoaded) {
+        this.initSpeech();
+        this.showToast('Загружаем голоса, попробуйте ещё раз');
+        return;
+      }
+      if (!this.arabicVoice) {
+        this.showToast('В системе нет арабского голоса');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA';
+      u.rate = 0.8;
+      u.voice = this.arabicVoice;
+      u.onerror = () => this.showToast('Не удалось воспроизвести');
+      window.speechSynthesis.speak(u);
+    },
+    showToast(msg) {
+      this.audioError = msg;
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => { this.audioError = null; }, 3500);
+    },
+
+    /* ============ FAVORITES ============ */
+    loadFavorites() {
+      try {
+        const raw = localStorage.getItem('arabic_dict_favorites');
+        if (raw) this.favorites = JSON.parse(raw);
+      } catch (e) {}
+    },
+    saveFavorites() {
+      try {
+        localStorage.setItem('arabic_dict_favorites', JSON.stringify(this.favorites));
+      } catch (e) {}
+    },
+    isFavorite(id) {
+      return this.favorites.includes(id);
+    },
+    toggleFavorite(id) {
+      if (this.favorites.includes(id)) {
+        this.favorites = this.favorites.filter(x => x !== id);
+      } else {
+        this.favorites = [...this.favorites, id];
+      }
+      this.saveFavorites();
+    },
+
+    /* ============ FILTERS ============ */
+    resetFilters() {
+      this.searchQuery = '';
+      this.activeLesson = 0;
+      this.activeCategory = 'all';
+      this.showOnlyFavorites = false;
+    },
+
+    /* ============ LABELS ============ */
+    categoryLabel(cat) {
+      return {
+        'noun': 'сущ.',
+        'adj': 'прил.',
+        'verb': 'глаг.',
+        'pron': 'мест.',
+        'part': 'служ.',
+        'place': 'место'
+      }[cat] || cat;
+    }
+  }
+});
+</script>
+
+</body>
+</html>
